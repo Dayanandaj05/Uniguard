@@ -1,0 +1,21 @@
+# UniGuard default configuration
+# Dataset root is a read-only NTFS external drive symlinked at `data/`.
+# Never write caches, checkpoints, logs, or outputs inside `data_root`.
+
+data_root: data
+data_root_readonly: true
+
+# All writable paths live on the Mac internal disk.
+cache_dir: cache
+output_dir: outputs
+weights_dir: weights
+
+# Sliding window & frame sampling parameters (CONTEXT.md section 12)
+window_seconds: 5
+stride_seconds: 2.5
+frames_per_window: 16
+frame_size: 224
+
+# Reproducibility
+seed: 42
+
