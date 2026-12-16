@@ -13,3 +13,4 @@ matplotlib>=3.8.0
 pytest>=8.0.0
 joblib>=1.3.0
 
+# optional, for scripts/kaggle_train.py: kaggle six
