@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./cache/uniguard_out/rwf_features/test.npz)",
+      "Read(./outputs/results/preds_test_*)",
+      "Edit(./cache/uniguard_out/results/**)",
+      "Edit(./cache/uniguard_out/ckpt/**)",
+      "Edit(./cache/uniguard_out/splits/**)",
+      "Edit(./UniGuard_MASTER_CONTEXT_v2.md)",
+      "Bash(python scripts/eval_test.py:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.kaggle/**)"
+    ]
+  }
+}
