@@ -22,8 +22,9 @@ DONE
 - Fusion adopted by the pre-declared rule (grouped CV 0.833 vs max rule 0.815), but on held-out falls it scores AUC 0.70 vs max rule 0.87 and fall rule 0.85 (`system_heldout_falls.json`). VideoMAE 0.42 there.
 - Single-window videos now alert on one window (before, violence could never alert on a 5 s clip).
 - Speed on M4: about 2 to 5 fps with people tracked; not real time.
+- False alarms on MEVA (0.67 h, 15% of windows with a person): full system 3 alerts (4.5/h), fall only 2, violence only 4 (`false_alarms.json`; footage not hand-checked).
 IN PROGRESS
-- Kaggle `meva` (false alarms). Then `scripts/false_alarms.py score` and finish `outputs/report/REPORT_DRAFT.md`.
+- Nothing running. Report draft filled except the final RWF test comparison, citations and template.
 FOR DAYA TO DECIDE
 - Keep fusion, or switch the demo to the max rule? Switching now is a choice made after seeing held-out results, so say so in the report if you do. (Delete or rename `cache/fusion/fusion_model.joblib` to get the max rule.)
 - Run the final RWF comparison once: `python scripts/kaggle_job.py --user dayanandaj --name final-rwf-test --datasets vulamnguyen/rwf2000 -- scripts/final_rwf_test.py --confirm_frozen`
@@ -31,10 +32,8 @@ DECISIONS made unsupervised
 - UTD-MHAD used although its page states no terms of use (approved by Daya). KTH: non-commercial. MEVA: CC BY 4.0.
 - Crouch gained a hip-to-ankle height cue (tuning data only). Only the fall rule raises alerts.
 - Hands over face stays not evaluated: no public dataset found.
-NEXT (priority order)
-1. Front-end: `run_frontend.py` and tracks file.
-2. Pose rules and window pose features.
-3. Runtime scorer, plus a check that its features match the cached ones on validation clips only.
-4. Distress clips split by person/source; Telegram bot; UCF normal test zip for false-alarm rate.
-5. Fusion + alert state machine, then E2, E4, E5, E8 and failure analysis.
-6. Report, claim audit, demo recording. TODO: confirm scope (lite T1 or full T1) once hours and deadline are known.
+NEXT
+1. Daya: the two decisions above.
+2. Check the report draft against the college template; add the source paper citations.
+3. Slides and demo recording (demo videos in `outputs/demos/`).
+4. Telegram bot (create it and set TELEGRAM_BOT_TOKEN yourself).
