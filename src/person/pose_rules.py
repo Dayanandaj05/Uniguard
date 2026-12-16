@@ -236,8 +236,13 @@ def _eval_crouch(
     pts: np.ndarray,
     valid: np.ndarray,
     cfg: Mapping[str, Any],
+    ref_torso_len: float | None = None,
 ) -> RuleResult:
-    """Evaluate crouch rule: hip-knee-ankle interior angle below crouch_angle_deg."""
+    """Evaluate crouch: knee angle below crouch_angle_deg, or (torso upright) hips close to the ankles.
+
+    The height cue covers front views, where a bent knee barely changes the 2D angle.
+    """
+    height_ratio = float(cfg.get("crouch_height_ratio", 0.0))
     crouch_angle_deg = float(cfg["crouch_angle_deg"])
     num_frames = pts.shape[0]
     frame_states: list[RuleState] = []
@@ -256,6 +261,21 @@ def _eval_crouch(
                 if ang is not None:
                     leg_angles.append(ang)
 
+        low_hips = False
+        if height_ratio > 0 and ref_torso_len:
+            sh = [i for i in (LEFT_SHOULDER, RIGHT_SHOULDER) if valid[t, i]]
+            hp = [i for i in (LEFT_HIP, RIGHT_HIP) if valid[t, i]]
+            an = [i for i in (LEFT_ANKLE, RIGHT_ANKLE) if valid[t, i]]
+            if sh and hp and an:
+                torso = pts[t, sh, :2].mean(0) - pts[t, hp, :2].mean(0)
+                upright = -torso[1] > 0.7 * np.linalg.norm(torso)  # within about 45 deg of vertical
+                drop = (pts[t, an, 1].mean() - pts[t, hp, 1].mean()) / ref_torso_len
+                low_hips = bool(upright and drop < height_ratio)
+
+        if low_hips:
+            frame_states.append("yes")
+            frame_scores.append(0.75)
+            continue
         if not leg_angles:
             frame_states.append("unknown")
             frame_scores.append(0.0)
@@ -443,7 +463,7 @@ def evaluate_track_pose(
         fps,
         cfg,
     )
-    crouch_res = _eval_crouch(pts, valid, cfg)
+    crouch_res = _eval_crouch(pts, valid, cfg, ref_torso_len)
     hands_res = _eval_hands_over_face(pts, valid, cfg)
     motion_res = _eval_aggressive_motion(pts, valid, ref_torso_len, fps, cfg)
 

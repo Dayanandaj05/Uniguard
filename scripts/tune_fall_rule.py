@@ -21,12 +21,13 @@ GRIDS = {
     "fall": {"fall_angle_deg": [35.0, 45.0, 55.0, 65.0],
              "fall_drop_rate": [0.4, 0.6, 0.8, 1.0, 1.3, 1.6, 2.0],
              "fall_window_seconds": [0.5, 1.0, 1.5]},
-    "crouch": {"crouch_angle_deg": [60.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0, 130.0]},
+    "crouch": {"crouch_angle_deg": [60.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0],
+               "crouch_height_ratio": [0.0, 0.5, 0.7, 0.9, 1.0, 1.1, 1.2, 1.3]},
     "aggressive_motion": {"aggressive_speed_threshold": [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0],
                           "aggressive_smooth_frames": [1, 3, 5, 9]},
 }
 # Which clips count for a rule, as (positive actions, negative actions); fall uses the clip labels.
-ACTIONS = {"crouch": ({"squat"}, {"walk_in_place", "walking"}),
+ACTIONS = {"crouch": ({"squat"}, {"walk_in_place", "walking", "sit_stand"}),
            "aggressive_motion": ({"boxing"}, {"walking", "walk_in_place", "sit_stand"})}
 
 
@@ -72,7 +73,7 @@ def tune(clips: list[dict[str, Any]], base: Mapping[str, Any],
     for values in itertools.product(*grid.values()):
         params = dict(zip(grid, values))
         m = score(clips, {**base, **params}, rule)
-        distance = sum(abs(params[k] - base[k]) / base[k] for k in grid)
+        distance = sum(abs(params[k] - base[k]) / max(base[k], 1.0) for k in grid)
         if best is None or (m["f1"], -distance) > (best[0], -best[1]):
             best = (m["f1"], distance, params, m)
     assert best is not None
@@ -85,17 +86,19 @@ def main() -> None:
     ap.add_argument("--rule", choices=list(GRIDS), default="fall")
     ap.add_argument("--data_source", default="public_fall_clips_tuning (UR Fall, GMDCSA24 subjects 2 and 3)")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--sources", nargs="+", help="tune on these sources only; others are reported separately")
     a = ap.parse_args()
     out = Path(a.out or f"outputs/results/pose_tuning_{a.rule}.json")
     clips = for_rule(load_clips(Path(a.input_dir)), a.rule)
     base = load_pose_rules_config()
-    params, tuned = tune(clips, base, a.rule)
+    fit = [c for c in clips if not a.sources or c.get("source") in a.sources]
+    params, tuned = tune(fit, base, a.rule)
     result = {
         "data_source": a.data_source, "rule": a.rule,
         "split": "tuning", "note": "In-sample: thresholds were chosen on these clips.",
-        "num_clips": len(clips), "positives": sum(int(c["label"]) for c in clips),
+        "tuned_on_sources": a.sources or "all", "num_clips": len(fit), "positives": sum(int(c["label"]) for c in fit),
         "clips_without_tracks": sum(not c["tracks"] for c in clips),
-        "starting_point": {**{k: base[k] for k in GRIDS[a.rule]}, "metrics": score(clips, base, a.rule)},
+        "starting_point": {**{k: base[k] for k in GRIDS[a.rule]}, "metrics": score(fit, base, a.rule)},
         "tuned": {**params, "metrics": tuned},
         "by_source": {s: score([c for c in clips if c["source"] == s], {**base, **params}, a.rule)
                       for s in sorted({c["source"] for c in clips})},

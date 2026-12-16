@@ -39,18 +39,45 @@ def extract(out: Path, work: Path) -> None:
     YOLO("yolov8n-pose.pt")
     detector = yolo_pose_detector("yolov8n-pose.pt", "cuda" if torch.cuda.is_available() else "cpu")
     scorer = ViolenceScorer()
+    from scripts.fusion_features import videomae_scorer
+    from src.features.windows import sample_indices
+
+    pretrained = videomae_scorer("cuda" if torch.cuda.is_available() else "cpu")
     for key in CLIPS:
         video = work / (key.split("/")[1] + ".avi")
         if not video.is_file():
             subprocess.run(["curl", "-sSfL", "--retry", "5", "-o", str(video), BASE + key + ".r13.avi"], check=True)
         tracked = track_video(video, detector, deepsort_tracker())
         bounds = window_bounds(tracked["num_frames"], tracked["fps"])
-        violence = [scorer.score(*scorer.features(w))[0] for w in read_windows(video, bounds)]
-        (out / f"{video.stem}.json").write_text(json.dumps(to_json(tracked, path=video.name, violence=violence)))
+        feats = [scorer.features(w) for w in read_windows(video, bounds)]
+        violence = [scorer.score(*f)[0] for f in feats]
+        motion = [float(f[1].mean()) for f in feats]
+        vmae = []
+        for s, e in bounds:  # decode one window at a time: the clips are 1080p
+            frames = window_frames(video, [s + int(j) for j in sample_indices(e - s)])
+            vmae.append(pretrained(frames))
+        (out / f"{video.stem}.json").write_text(json.dumps(to_json(
+            tracked, path=video.name, violence=violence, motion=motion, pretrained=vmae)))
         print(video.stem, len(tracked["tracks"]), "tracks", flush=True)
 
 
-def summarise(files: list[Path]) -> dict[str, Any]:
+def window_frames(video: Path, indices: list[int]) -> list[np.ndarray]:
+    """The requested RGB frames, without holding the whole video in memory."""
+    import cv2
+
+    cap, got = cv2.VideoCapture(str(video)), {}
+    cap.set(cv2.CAP_PROP_POS_FRAMES, indices[0])
+    for i in range(indices[0], indices[-1] + 1):
+        ok, f = cap.read()
+        if not ok:
+            break
+        if i in indices:
+            got[i] = cv2.cvtColor(f, cv2.COLOR_BGR2RGB)
+    cap.release()
+    return [got[min(got, key=lambda k: abs(k - i))] for i in indices]
+
+
+def summarise(files: list[Path], fusion: Any = None) -> dict[str, Any]:
     """Alerts per hour for the whole system, the fall rule alone and the violence head alone."""
     modes = ("full", "fall_only", "violence_only")
     totals = {m: 0 for m in modes}
@@ -59,7 +86,8 @@ def summarise(files: list[Path]) -> dict[str, Any]:
         d = json.loads(f.read_text())
         d["tracks"] = [np.asarray(t, dtype=np.float32) for t in d["tracks"]]
         fn = lambda i, v=d["violence"]: (v[i], None)
-        results = {"full": analyse(d, fn), "fall_only": analyse(d),
+        ex = (lambda i, v=d: (v["pretrained"][i], v["motion"][i])) if "pretrained" in d else None
+        results = {"full": analyse(d, fn, extras=ex, fusion=fusion), "fall_only": analyse(d),
                    "violence_only": analyse({**d, "track_ids": [], "tracks": [], "boxes": []}, fn)}
         hours += d["num_frames"] / d["fps"] / 3600
         for w in results["full"]["windows"]:
@@ -84,7 +112,10 @@ def main() -> None:
     if a.mode == "extract":
         extract(Path(a.out), Path(a.work))
     else:
-        result = summarise(sorted(Path(a.tracks).glob("*.json")))
+        from src.fusion.fusion import FusionModel
+
+        result = summarise(sorted(Path(a.tracks).glob("*.json")),
+                           FusionModel.load("cache/fusion/fusion_model.joblib"))
         Path(a.out).write_text(json.dumps(result, indent=2))
         print(json.dumps(result, indent=2))
 

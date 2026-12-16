@@ -16,5 +16,5 @@ def test_split_by_subject() -> None:
 
 def test_rule_labels_only_use_relevant_actions() -> None:
     clips = [{"action": a} for a in ("squat", "walking", "boxing", "sit_stand")]
-    assert [(c["action"], c["label"]) for c in for_rule(clips, "crouch")] == [("squat", 1), ("walking", 0)]
+    assert [(c["action"], c["label"]) for c in for_rule(clips, "crouch")] == [("squat", 1), ("walking", 0), ("sit_stand", 0)]
     assert [c["label"] for c in for_rule(clips, "aggressive_motion")] == [0, 1, 0]

@@ -1,6 +1,7 @@
 # UniGuard Pose-Based Distress Rule Thresholds (YOLOv8-pose COCO-17 keypoints)
 #
-# IMPORTANT: All threshold values below are STARTING POINTS ONLY, derived from
+# FROZEN 2026-12-17 after tuning (outputs/results/pose_tuning_*.json); do not change after test runs.
+# Original note: values were STARTING POINTS ONLY, derived from
 # CONTEXT.md section 12. They MUST be tuned on the consented distress TUNING
 # set only, and NEVER tuned on the held-out test clips.
 
@@ -15,17 +16,19 @@ min_shoulder_width_px: 8.0
 
 # Fall rule (STARTING POINT): torso angle from vertical > fall_angle_deg AND
 # downward hip drop rate > fall_drop_rate (torso lengths / sec) within fall_window_seconds.
-fall_angle_deg: 45.0
+fall_angle_deg: 55.0
 fall_drop_rate: 0.80
 fall_window_seconds: 1.0
 
 # Crouch rule (STARTING POINT): hip-knee-ankle angle < crouch_angle_deg.
 crouch_angle_deg: 90.0
+# Also crouching if (ankle height - hip height) / torso length < this, torso upright. 0 disables.
+crouch_height_ratio: 1.1
 
 # Hands-over-face rule (STARTING POINT): min(wrist-to-nose dist) / shoulder_width < ratio.
 hand_face_ratio: 0.60
 
 # Aggressive motion rule (STARTING POINT): smoothed peak wrist speed > threshold (torso lengths / sec).
 aggressive_speed_threshold: 2.50
-aggressive_smooth_frames: 3
+aggressive_smooth_frames: 5
 

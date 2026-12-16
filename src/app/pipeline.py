@@ -1,8 +1,8 @@
 """Video -> tracks -> windows -> scores -> alerts.
 
-P(abnormal) is the larger of the own-model violence score and the fall-rule score (transparent rule;
-the logistic-regression fusion is not used until there is data to train it for runtime inputs).
-Only the fall rule contributes to alerts: the other pose rules are logged but have no evaluation data.
+P(abnormal) comes from the logistic-regression fusion when the model and both violence scores are
+available, else from the larger of the own violence score and the fall score. A fired fall rule is
+always Critical. Only the fall rule contributes to alerts: the other pose rules are logged but have no evaluation data.
 A missing violence scorer is recorded as null, never as 0.
 """
 from __future__ import annotations
@@ -26,7 +26,8 @@ def _boxes_array(boxes: list, start: int, end: int) -> np.ndarray:
 
 
 def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
-            pose_cfg: Mapping[str, Any] | None = None, alert_cfg: Any = None) -> dict[str, Any]:
+            pose_cfg: Mapping[str, Any] | None = None, alert_cfg: Any = None,
+            extras: Callable[[int], "tuple[float, float]"] | None = None, fusion: Any = None) -> dict[str, Any]:
     """Score every window of a `track_video` result and run the alert state machine."""
     fps, n = float(tracked["fps"]), int(tracked["num_frames"])
     machine = AlertStateMachine(alert_cfg)
@@ -45,7 +46,12 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
                 other[tid] = fired
         v_score, attn = violence(i) if violence else (None, None)
         fall_score = max(falls.values(), default=0.0)
-        p = max(fall_score, v_score or 0.0)
+        p, used = max(fall_score, v_score or 0.0), "max_rule"
+        if fusion is not None and extras is not None and v_score is not None:
+            pretrained, motion = extras(i)
+            people = max((sum(b[f] is not None for b in tracked["boxes"]) for f in range(s, e)), default=0)
+            p = float(fusion.predict_proba(np.array([[v_score, pretrained, fall_score, motion, people]]))[0])
+            used = "fusion"
         t = e / fps
         step = machine.update(timestamp_s=t, p_abnormal=p, fall_fired=bool(falls))
         if falls:
@@ -59,7 +65,10 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             attribution = attribute_violence_event(present)
             who = attribution["track_id"]
             why = "violence score unavailable" if v_score is None else f"violence score {v_score:.2f}"
+        if used == "fusion" and not falls:
+            why = f"fused score {p:.2f} (own {v_score:.2f}, VideoMAE {pretrained:.2f})"
         window = {"index": i, "start_frame": s, "end_frame": e, "p_abnormal": p, "violence_score": v_score,
+                  "scored_by": used,
                   "fall_score": fall_score, "other_rules": other, "level": step.level, "why": why,
                   "category": category if step.level != "Normal" else None, "track_id": who,
                   "attention_peak_frame": None if attn is None else

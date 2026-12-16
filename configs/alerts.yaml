@@ -4,8 +4,8 @@
 # `select_thresholds_for_recall(...)` for a stated operating recall.
 
 # Probability thresholds for graded alert levels
-t1_potential: 0.45
-t2_critical: 0.75
+t1_potential: 0.46  # fusion out-of-fold scores, 0.80 recall (RWF val + distress tuning)
+t2_critical: 0.74   # precision 0.85 on the same scores
 
 # Hysteresis: active alerts remain engaged until P(abnormal) drops below this value
 release_threshold: 0.30
