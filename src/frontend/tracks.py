@@ -59,7 +59,10 @@ def deepsort_tracker() -> Any:
     _ensure_pkg_resources()
     from deep_sort_realtime.deepsort_tracker import DeepSort
 
-    return DeepSort(max_age=30, n_init=3, embedder="mobilenet", half=False, embedder_gpu=False)
+    import torch
+
+    return DeepSort(max_age=30, n_init=3, embedder="mobilenet", half=False,
+                    embedder_gpu=torch.cuda.is_available())
 
 
 def track_video(path: str | Path, detector: Detector, tracker: Any) -> dict[str, Any]:
