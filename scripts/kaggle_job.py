@@ -44,7 +44,14 @@ def main() -> None:
         "id": f"{a.user}/{slug}", "title": slug, "code_file": "run.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
         "dataset_sources": [], "competition_sources": [], "kernel_sources": []}, indent=2))
-    print(kaggle("kernels", "push", "-p", str(job), "--accelerator", "NvidiaTeslaT4"), flush=True)
+    while True:  # Kaggle allows two GPU batch sessions; wait for a free one
+        reply = kaggle("kernels", "push", "-p", str(job), "--accelerator", "NvidiaTeslaT4")
+        print(reply.strip(), flush=True)
+        if "push error" not in reply.lower():
+            break
+        if "maximum" not in reply.lower():
+            raise SystemExit("Push failed.")
+        time.sleep(600)
     while True:
         time.sleep(60)
         status = kaggle("kernels", "status", f"{a.user}/{slug}").lower()
