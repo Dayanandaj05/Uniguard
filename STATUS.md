@@ -16,16 +16,15 @@ DONE
 - Public repo: github.com/Dayanandaj05/Uniguard (`main` = local branch `overnight`). Not pushed: RWF video, train/test npz, test predictions, videos, weights, CONTEXT.md. Move those with `python scripts/pack_private.py` (see WINDOWS_SETUP.md).
 - Code written, tested on synthetic data only: front-end, runtime scorer, video-to-alerts pipeline, annotated MP4, fall-rule tuning script.
 - Kaggle runner works (`scripts/kaggle_train.py`). Rerun of attn seed 0: val AUC 0.8506 vs saved 0.8483, accuracy 0.750 vs 0.770 (`cache/kaggle_runs/verify-attn/`). The saved run stays the reference.
+- MobileNetV2 and VideoMAE cached on the Mac; `transformers` installed. Feature-match check on 8 validation clips: max score difference 0.0034 (`outputs/results/feature_parity.json`).
+- Pipeline runs end to end on real video (`outputs/demos/`).
 IN PROGRESS
-- Front-end on the 161 distress tuning clips -> `cache/distress_keypoints/tuning/`. Then: `python scripts/tune_fall_rule.py`.
-BLOCKED (needs Daya)
-- MobileNetV2 ImageNet weights are not on the Mac, so the own violence scorer and feature-match check cannot run. Fix (about 14 MB): `.venv/bin/python -c "import torchvision as t; t.models.mobilenet_v2(weights='IMAGENET1K_V1')"` then `.venv/bin/python scripts/check_feature_parity.py`.
-- Pretrained VideoMAE cannot run locally (`transformers` not installed).
-DECISIONS made unsupervised (change if you disagree)
-- Alerts use P = max(own violence score, fall score). Logistic fusion is not trained: no data has all the runtime inputs.
-- Only the fall rule affects alerts; crouch, hands-over-face and arm-speed are logged only (no evaluation data).
-- Alert state is per scene, not per track (CONTEXT says per track): the attributed track is recorded.
-- GAP: no crouch / hands-over-face / aggressive-motion clips.
+- Kaggle `fusion-fusion1` (fusion inputs), `kp-actions-tuning` (KTH + UTD keypoints), `meva` (queued, 2 GPU slot limit). Outputs land in `cache/kaggle_runs/`.
+- Then: tune fall / crouch / arm-motion on tuning subjects, freeze, run held-out subjects once, `scripts/train_fusion.py`, `scripts/false_alarms.py score`, demos, finish `outputs/report/REPORT_DRAFT.md`.
+DECISIONS made unsupervised
+- Alerts use max(own violence, fall score) unless fusion beats it in grouped CV (rule fixed in advance).
+- UTD-MHAD used although its page states no terms of use (approved by Daya). KTH: non-commercial. MEVA: CC BY 4.0.
+- Hands over face stays not evaluated: no public dataset found (the crying dataset needs a request to its author).
 NEXT (priority order)
 1. Front-end: `run_frontend.py` and tracks file.
 2. Pose rules and window pose features.
