@@ -70,3 +70,11 @@ Checklist derived from `CONTEXT.md` sections 16 (Seven-day schedule) and 23 (Hum
 - [ ] Finalize `README.md`, slides, report, and backup demo video recording.
 - [ ] Rehearse viva explanations for every module and limitation.
 
+---
+
+## Binding Evaluation & Model-Selection Rules
+
+- **Operating points:** Compute two thresholds on validation—**max-F1** (stored in `e1_*.json`) and **max balanced accuracy**—and report both on test. **ROC-AUC** is the headline comparison metric.
+- **Variant for fusion:** Pick the variant with the highest mean validation AUC (`attn`: `0.8503 ± 0.0048` vs `cata`: `0.8484 ± 0.0027`, `mean`: `0.8448 ± 0.0072` — a coin-flip margin). State honestly in the report that the variants are tied; do not pick `cata` just to match the paper's narrative.
+- **Flip augmentation:** Adopt flip augmentation only if it raises mean validation AUC by clearly more than the seed std (> ~0.01); otherwise keep it off (`use_flip=False`).
+

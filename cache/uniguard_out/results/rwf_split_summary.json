@@ -1,0 +1,62 @@
+{
+  "data_source": "rwf2000_real",
+  "seed": 42,
+  "val_frac": 0.15,
+  "device": "cpu",
+  "counts_before_decode_failures": {
+    "train": {
+      "0": 689,
+      "1": 655
+    },
+    "val": {
+      "0": 111,
+      "1": 145
+    },
+    "test": {
+      "0": 200,
+      "1": 200
+    }
+  },
+  "group_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "decode_failures": 0,
+  "shapes": {
+    "train_npz": {
+      "feats": [
+        1600,
+        16,
+        1280
+      ],
+      "motion": [
+        1600,
+        16
+      ],
+      "labels": [
+        1600
+      ],
+      "feats_flip": [
+        1600,
+        16,
+        1280
+      ]
+    },
+    "test_npz": {
+      "feats": [
+        400,
+        16,
+        1280
+      ],
+      "motion": [
+        400,
+        16
+      ],
+      "labels": [
+        400
+      ]
+    }
+  },
+  "sec_per_clip": 1.3315328967571258
+}

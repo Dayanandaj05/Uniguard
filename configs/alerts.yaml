@@ -1,0 +1,18 @@
+# UniGuard Alert State Machine Parameters (CONTEXT.md section 12)
+#
+# Thresholds T1 and T2 should be selected on validation/tuning scores using
+# `select_thresholds_for_recall(...)` for a stated operating recall.
+
+# Probability thresholds for graded alert levels
+t1_potential: 0.45
+t2_critical: 0.75
+
+# Hysteresis: active alerts remain engaged until P(abnormal) drops below this value
+release_threshold: 0.30
+
+# Consecutive abnormal windows required to trigger Potential or threshold-based Critical
+persistence_windows: 2
+
+# Per-track cooldown (seconds) and deduplication window
+cooldown_seconds: 30.0
+

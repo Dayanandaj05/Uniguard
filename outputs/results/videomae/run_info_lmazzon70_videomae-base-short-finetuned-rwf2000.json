@@ -1,0 +1,26 @@
+{
+  "data_source": "rwf2000_real",
+  "model_id": "lmazzon70/videomae-base-short-finetuned-rwf2000",
+  "device": "cpu",
+  "id2label": {
+    "0": "Fight",
+    "1": "NonFight"
+  },
+  "fight_index": 0,
+  "num_frames": 16,
+  "transformers": "5.20.2",
+  "torch": "2.11.0+cpu",
+  "splits": {
+    "val": {
+      "n_scored": 256,
+      "n_failed": 0,
+      "sec_per_clip": 3.595421902835369
+    },
+    "test": {
+      "n_scored": 400,
+      "n_failed": 0,
+      "sec_per_clip": 3.57670228600502
+    }
+  },
+  "warning": "Training data of this checkpoint is UNDOCUMENTED. If it saw RWF-2000 train and/or val clips, these scores are optimistic and this is a reference baseline, not a clean comparison."
+}

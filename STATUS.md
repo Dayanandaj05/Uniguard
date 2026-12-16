@@ -10,14 +10,15 @@ DONE
 - Attention vs motion correlation is near 0 (-0.24 to +0.03); deleting top-3 attended frames drops the score by 0.027 to 0.062 vs 0.003 to 0.009 for random frames.
 - Balanced-accuracy threshold did worse on test (recall 0.57 to 0.64, accuracy 0.70 to 0.72).
 - HF model cards reviewed; only the lmazzon70 VideoMAE is usable.
+- VideoMAE full run, 256 val + 400 test, 0 failures (`outputs/results/e2_videomae_summary.json`): val AUC 0.934, test AUC 0.886 (95% CI 0.841 to 0.927). Validation threshold 0.985 (max-F1 and max balanced accuracy give the same one): val accuracy 0.902; test accuracy 0.800 (CI 0.751 to 0.853), recall 0.845, precision 0.775.
+- Gate 1: passes (val AUC above 0.70; val minus test = 0.048, just under the 0.05 leak limit). Training data is undocumented, so it stays a reference baseline.
 IN PROGRESS
-- VideoMAE scoring on Kaggle: first run scored 0 clips because `ROOT` was still a placeholder. Fix with the glob, smoke test (`scored 8, failed 0`), then the full run.
-- Distress clips (40 to 60, own filming with consent) and a licence-only web source list: not collected yet.
+- Distress clips: public staged datasets replace own filming (a deviation; report as public data). 230 clips in `cache/distress/clips/` (manifest.csv): tuning 161 (76 fall, 85 normal), test 69 (33 fall, 36 normal). Sources: UR Fall (CC BY-NC-SA 4.0), GMDCSA24 (MIT / CC BY 4.0). Test = GMDCSA24 subjects 1 and 4.
+- GAP: no clips for crouch, hands over face or aggressive motion, so those rules cannot be tuned or evaluated yet.
 NEXT (priority order)
-1. Finish VideoMAE and apply the rules in section 9 (Gate 1).
-2. Front-end: `run_frontend.py` and tracks file.
-3. Pose rules and window pose features.
-4. Runtime scorer, plus a check that its features match the cached ones on validation clips only.
-5. Distress clips split by person/source; Telegram bot; UCF normal test zip for false-alarm rate.
-6. Fusion + alert state machine, then E2, E4, E5, E8 and failure analysis.
-7. Report, claim audit, demo recording. TODO: confirm scope (lite T1 or full T1) once hours and deadline are known.
+1. Front-end: `run_frontend.py` and tracks file.
+2. Pose rules and window pose features.
+3. Runtime scorer, plus a check that its features match the cached ones on validation clips only.
+4. Distress clips split by person/source; Telegram bot; UCF normal test zip for false-alarm rate.
+5. Fusion + alert state machine, then E2, E4, E5, E8 and failure analysis.
+6. Report, claim audit, demo recording. TODO: confirm scope (lite T1 or full T1) once hours and deadline are known.

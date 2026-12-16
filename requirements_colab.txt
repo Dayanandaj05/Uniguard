@@ -1,0 +1,6 @@
+# Additional dependencies for running VideoMAE evaluation on Google Colab (GPU)
+# Install on Colab alongside requirements.txt:
+#   pip install -r requirements.txt -r requirements_colab.txt
+transformers>=4.38.0
+huggingface_hub>=0.20.0
+

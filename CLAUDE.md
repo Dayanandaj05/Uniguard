@@ -6,11 +6,11 @@
   - P2: Multi-modal distress detection (face emotion + pose rules + Telegram alerts).
   - P3: Explainable suspicious-activity recognition (YOLOv8 + DeepSORT + CNN-LSTM + Grad-CAM).
 - Owner: Daya, MCA, PSG Tech. Deadline: end of Dec 2026 (about one week of working time left as of 15 Dec).
-- Hours per day and exact submission date: TODO (not given yet).
+- Hours per day and exact submission date: not sure I work whenever I can so just have a sequential work flow.
 - Tiers: T1 = front-end, pretrained expert, pose rules, fusion, alerts, demo. T2 = own BiLSTM + CATA-style head. T3 = UCF MIL, Grad-CAM, emotion. T3 stays parked until T1 passes its checks.
 
 ## 2. Source of truth
-- `UniGuard_MASTER_CONTEXT_v2.md` (earlier prompts call it `CONTEXT.md`; TODO: confirm a copy is in the repo root).
+- `UniGuard_MASTER_CONTEXT_v2.md`. In the repo root it is saved as `CONTEXT.md` (titled "MASTER CONTEXT v2"); no file under the longer name was there on 16 Dec.
 - Read it before any non-trivial task. Do not edit it unless asked.
 - If this file and it disagree, ask; do not guess.
 
@@ -24,11 +24,11 @@
 ## 4. Where work runs
 - Kaggle notebooks do the heavy and online jobs. Colab was abandoned (GPU quota; changing runtime wiped `/content`).
 - Dataset: RWF-2000 Kaggle copy, 2,000 clips, `train/` 800 Fight + 800 NonFight, `val/` 200 + 200.
-  - Slug used: TODO (candidates were `vulamnguyen/rwf2000`, `daniazehra/rwf-2000`; not recorded). Provenance unverified; the official release needs an author agreement.
+  - Slug used: `vulamnguyen/rwf2000` (from the Kaggle notebooks). Provenance unverified; the official release needs an author agreement.
   - Find the root with `glob("/kaggle/input/**/train/Fight")`; the root is the folder containing `train/` and `val/`.
 - Preprocessing ran as a committed Kaggle run (Save & Run All). Its output was downloaded as `uniguard_out.zip` and unzipped to `cache/uniguard_out/`.
 - Committed output is NOT in `/kaggle/working` of a new session; attach it via Add Input > Your Work and copy it.
-- Pending on Kaggle: pretrained VideoMAE scoring (needs Internet on, dataset attached, preprocessing output attached for `rwf_split.csv`).
+- Pretrained VideoMAE scoring ran on Kaggle CPU, about 3.6 s per clip (needs Internet on, dataset attached, preprocessing output attached for `rwf_split.csv`). Notebooks are in `kaggle/`.
 - Local Mac: BiLSTM training (about 5 s per run on CPU), the frozen test evaluation, pose rules, fusion, front-end on local clips, demo.
 
 ## 5. Architecture
@@ -47,7 +47,18 @@
 - `OFFLINE_RULES.md`: rules for agents (no web, synthetic-data and test-set rules).
 - `PLAN.md`: checkbox plan from CONTEXT sections 16 and 23.
 - `configs/default.yaml`: paths, window settings, seed 42, `data_root_readonly`.
-- `src/common/paths.py`: config loader; refuses outputs inside `data_root`. `src/` also has other packages from the first prompts; TODO (Claude Code): list real contents here.
+- `src/common/paths.py`: config loader; refuses outputs inside `data_root`.
+- `src/models/violence_head.py`: BiLSTM head (`mean`, `attn`, `cata`).
+- `src/eval/{metrics,analysis,cost}.py`: metrics and thresholds; failure and attention analysis; latency and parameter count.
+- `src/person/pose_rules.py`: COCO-17 distress rules.
+- `src/fusion/{fusion,alerts,attribution}.py`: logistic-regression fusion, alert state machine, heuristic attribution.
+- `src/actions/{alert_record,telegram}.py`: alert JSON and Telegram sender (dry-run by default).
+- `src/{app,experts,features,frontend,ingest,xai}/`: empty packages (only `__init__.py`).
+- `scripts/predict.py`: inference with a trained head checkpoint. `scripts/eval_pose_rules.py`: pose-rule evaluation on labelled keypoint JSON.
+- `scripts/eval_videomae.py`: first-prompt VideoMAE script, separate from the Kaggle one.
+- `scripts/preprocess_rwf.py`, `scripts/eval_pretrained_videomae.py`: the Kaggle preprocessing and VideoMAE scoring scripts.
+- `scripts/eval_videomae_metrics.py`: thresholds (validation only) and metrics for the saved VideoMAE predictions.
+- `scripts/prepare_distress_clips.py`: builds tuning/test clips from the public fall datasets in `cache/distress/raw/`.
 - `scripts/check_env.py`: env and MPS check. `scripts/verify_dataset.py`: manifest check for the NTFS drive.
 - `scripts/train_violence_kaggle.py`: the training script actually used (train + our validation only, never opens test).
 - `scripts/train_violence.py`, `scripts/evaluate.py`: first-prompt versions, never run on real data; may expect different `.npz` keys.
@@ -55,7 +66,6 @@
 - `cache/uniguard_out/rwf_features/{train,test}.npz`: cached features. `splits/rwf_split.csv`: path,label,group,split. `results/`, `ckpt/`: the 9 no-flip runs (backups `results_noflip`, `ckpt_noflip`, `results_flip`, `ckpt_flip`).
 - `outputs/results/`: test predictions, tables, `e1_test_summary.json`, `failure_cases.csv`, `test_access_log.csv`.
 - `tests/`, `requirements.txt`, `.gitignore` (ignores cache/, outputs/, weights, .env).
-- Not in the repo yet: the Kaggle `preprocess_rwf.py` and `eval_pretrained_videomae.py` (they exist only in Kaggle notebooks; TODO save them here).
 
 ## 7. Commands
 ```

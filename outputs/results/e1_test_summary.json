@@ -1,0 +1,99 @@
+{
+  "data_source": "rwf2000_real",
+  "split": "official_val_as_test",
+  "n_test": 400,
+  "best_variant_by_val_auc": "attn",
+  "val_auc_mean": {
+    "mean": 0.8448379413896655,
+    "attn": 0.8502640571606088,
+    "cata": 0.8484208346277312
+  },
+  "ensemble_ci": {
+    "mean": {
+      "auc": 0.828925,
+      "acc": 0.735,
+      "auc_ci95": [
+        0.7784789152001733,
+        0.8819288058435387
+      ],
+      "acc_ci95": [
+        0.6759751972151259,
+        0.7901646466734717
+      ]
+    },
+    "attn": {
+      "auc": 0.823325,
+      "acc": 0.745,
+      "auc_ci95": [
+        0.7698064576167452,
+        0.8770619072543051
+      ],
+      "acc_ci95": [
+        0.6918253088072202,
+        0.7930289764718638
+      ]
+    },
+    "cata": {
+      "auc": 0.8287,
+      "acc": 0.7525,
+      "auc_ci95": [
+        0.7763569039105573,
+        0.8820422680571306
+      ],
+      "acc_ci95": [
+        0.6932088997267476,
+        0.8081332243176149
+      ]
+    }
+  },
+  "mcnemar": {
+    "mean_vs_attn": {
+      "only_first_correct": 7,
+      "only_second_correct": 11,
+      "p": 0.480682373046875
+    },
+    "mean_vs_cata": {
+      "only_first_correct": 9,
+      "only_second_correct": 16,
+      "p": 0.2295229434967041
+    },
+    "attn_vs_cata": {
+      "only_first_correct": 13,
+      "only_second_correct": 16,
+      "p": 0.711071103811264
+    }
+  },
+  "attention": {
+    "attn_seed0": {
+      "mean_corr_attn_vs_motion": 0.019612442702054977,
+      "drop_top3": 0.062041349709033966,
+      "drop_random3": 0.00935693085193634
+    },
+    "attn_seed1": {
+      "mean_corr_attn_vs_motion": -0.004349136259406805,
+      "drop_top3": 0.028856223449110985,
+      "drop_random3": 0.004315006313845515
+    },
+    "attn_seed2": {
+      "mean_corr_attn_vs_motion": 0.028529396280646324,
+      "drop_top3": 0.038953110575675964,
+      "drop_random3": 0.005138006526976824
+    },
+    "cata_seed0": {
+      "mean_corr_attn_vs_motion": -0.03872343897819519,
+      "drop_top3": 0.03569740429520607,
+      "drop_random3": 0.004085357999429107
+    },
+    "cata_seed1": {
+      "mean_corr_attn_vs_motion": -0.23575203120708466,
+      "drop_top3": 0.038369856774806976,
+      "drop_random3": 0.005921367400636275
+    },
+    "cata_seed2": {
+      "mean_corr_attn_vs_motion": 0.018637366592884064,
+      "drop_top3": 0.027366317808628082,
+      "drop_random3": 0.0029057234060019255
+    }
+  },
+  "note": "ensemble = mean score over seeds, threshold = mean of per-seed validation max-F1 thresholds; CIs are cluster bootstrap over source-video groups; McNemar ignores group correlation; deletion test uses Fight clips only"
+}
