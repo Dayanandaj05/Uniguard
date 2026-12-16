@@ -29,7 +29,8 @@ def main() -> None:
     for name, url in URLS.items():
         dest = work / name
         if not dest.exists():
-            subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(dest) + ".zip", url], check=True)
+            subprocess.run(["curl", "-sSfL", "--http1.1", "-C", "-", "--retry", "5", "--retry-all-errors",
+                            "-o", str(dest) + ".zip", url], check=True)
             with zipfile.ZipFile(str(dest) + ".zip") as z:
                 z.extractall(dest)
     if not Path("yolov8n-pose.pt").is_file():
