@@ -18,13 +18,19 @@ DONE
 - Kaggle runner works (`scripts/kaggle_train.py`). Rerun of attn seed 0: val AUC 0.8506 vs saved 0.8483, accuracy 0.750 vs 0.770 (`cache/kaggle_runs/verify-attn/`). The saved run stays the reference.
 - MobileNetV2 and VideoMAE cached on the Mac; `transformers` installed. Feature-match check on 8 validation clips: max score difference 0.0034 (`outputs/results/feature_parity.json`).
 - Pipeline runs end to end on real video (`outputs/demos/`).
+- Pose thresholds frozen, then run once on held-out subjects (`outputs/results/pose_rules_heldout.json`): fall P 0.62 R 0.94 F1 0.75; crouch (UTD) P/R 0.64; arm motion fires on all KTH clips (too low resolution), UTD P 0.48 R 0.92.
+- Fusion adopted by the pre-declared rule (grouped CV 0.833 vs max rule 0.815), but on held-out falls it scores AUC 0.70 vs max rule 0.87 and fall rule 0.85 (`system_heldout_falls.json`). VideoMAE 0.42 there.
+- Single-window videos now alert on one window (before, violence could never alert on a 5 s clip).
+- Speed on M4: about 2 to 5 fps with people tracked; not real time.
 IN PROGRESS
-- Kaggle `fusion-fusion1` (fusion inputs), `kp-actions-tuning` (KTH + UTD keypoints), `meva` (queued, 2 GPU slot limit). Outputs land in `cache/kaggle_runs/`.
-- Then: tune fall / crouch / arm-motion on tuning subjects, freeze, run held-out subjects once, `scripts/train_fusion.py`, `scripts/false_alarms.py score`, demos, finish `outputs/report/REPORT_DRAFT.md`.
+- Kaggle `meva` (false alarms). Then `scripts/false_alarms.py score` and finish `outputs/report/REPORT_DRAFT.md`.
+FOR DAYA TO DECIDE
+- Keep fusion, or switch the demo to the max rule? Switching now is a choice made after seeing held-out results, so say so in the report if you do. (Delete or rename `cache/fusion/fusion_model.joblib` to get the max rule.)
+- Run the final RWF comparison once: `python scripts/kaggle_job.py --user dayanandaj --name final-rwf-test --datasets vulamnguyen/rwf2000 -- scripts/final_rwf_test.py --confirm_frozen`
 DECISIONS made unsupervised
-- Alerts use max(own violence, fall score) unless fusion beats it in grouped CV (rule fixed in advance).
 - UTD-MHAD used although its page states no terms of use (approved by Daya). KTH: non-commercial. MEVA: CC BY 4.0.
-- Hands over face stays not evaluated: no public dataset found (the crying dataset needs a request to its author).
+- Crouch gained a hip-to-ankle height cue (tuning data only). Only the fall rule raises alerts.
+- Hands over face stays not evaluated: no public dataset found.
 NEXT (priority order)
 1. Front-end: `run_frontend.py` and tracks file.
 2. Pose rules and window pose features.
