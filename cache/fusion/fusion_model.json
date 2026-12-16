@@ -1,0 +1,43 @@
+{
+  "data_source": "rwf2000_val + distress_tuning",
+  "feature_names": [
+    "own_violence_score",
+    "pretrained_violence_score",
+    "max_distress_score",
+    "motion_summary",
+    "person_count"
+  ],
+  "submodels": {
+    "11111": {
+      "features": [
+        "own_violence_score",
+        "pretrained_violence_score",
+        "max_distress_score",
+        "motion_summary",
+        "person_count"
+      ],
+      "coefficients": {
+        "own_violence_score": 0.7450513350720441,
+        "pretrained_violence_score": 1.0166870236583594,
+        "max_distress_score": 0.5841190881389511,
+        "motion_summary": 0.48813831011429537,
+        "person_count": -0.03130573106047895
+      },
+      "intercept": -0.1391643290110341,
+      "scaler_mean": {
+        "own_violence_score": 0.4320966110727137,
+        "pretrained_violence_score": 0.7943189953692811,
+        "max_distress_score": 0.3010284203992567,
+        "motion_summary": 0.025216465374249385,
+        "person_count": 2.551558752997602
+      },
+      "scaler_scale": {
+        "own_violence_score": 0.33372199643687006,
+        "pretrained_violence_score": 0.35264586774553797,
+        "max_distress_score": 0.3994834372250121,
+        "motion_summary": 0.023428987612244902,
+        "person_count": 1.9348758545930471
+      }
+    }
+  }
+}
