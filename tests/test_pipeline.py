@@ -37,6 +37,11 @@ def test_violence_needs_two_windows() -> None:
     assert [w["level"] for w in res["windows"]] == ["Normal", "Normal", "Potential"]
 
 
+def test_single_window_video_can_alert_on_violence() -> None:
+    res = analyse(_tracked(False, 150), violence=lambda i: (0.9, None))
+    assert [w["level"] for w in res["windows"]] == ["Critical"] and len(res["alerts"]) == 1
+
+
 def test_render_writes_all_frames(tmp_path: Path) -> None:
     src = tmp_path / "in.mp4"
     out = cv2.VideoWriter(str(src), cv2.VideoWriter_fourcc(*"mp4v"), 30, (64, 64))

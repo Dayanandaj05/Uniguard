@@ -7,6 +7,7 @@ A missing violence scorer is recorded as null, never as 0.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any, Callable, Mapping
 
 import numpy as np
@@ -31,8 +32,11 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
     """Score every window of a `track_video` result and run the alert state machine."""
     fps, n = float(tracked["fps"]), int(tracked["num_frames"])
     machine = AlertStateMachine(alert_cfg)
+    bounds = window_bounds(n, fps)
+    if len(bounds) == 1:  # a single window cannot show persistence, so it decides on its own
+        machine.cfg = replace(machine.cfg, persistence_windows=1)
     windows, alerts = [], []
-    for i, (s, e) in enumerate(window_bounds(n, fps)):
+    for i, (s, e) in enumerate(bounds):
         falls, other = {}, {}
         for tid, kpts, boxes in zip(tracked["track_ids"], tracked["tracks"], tracked["boxes"]):
             if all(b is None for b in boxes[s:e]):
