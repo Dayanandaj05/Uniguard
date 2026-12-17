@@ -30,3 +30,19 @@ def test_mil_head_learns_a_single_informative_segment() -> None:
     X[y == 1, 5, 0] += 3.0
     _, f1 = fit(torch.from_numpy(X), torch.from_numpy(y).long(), np.arange(60), np.arange(60, 80), 2, 0, epochs=250)
     assert f1 > 0.9 and MILHead(3, 8)(torch.zeros(2, 32, 8)).shape == (2, 3)
+
+
+def test_range_file_lets_zipfile_read_one_member() -> None:
+    import io
+    import zipfile
+
+    from scripts.ucf_normal import RangeFile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("a.bin", b"a" * 5000)
+        z.writestr("b.bin", bytes(range(256)) * 40)
+    data = buf.getvalue()
+    f = io.BufferedReader(RangeFile(lambda s, e: data[s:e + 1], len(data)), 512)
+    with zipfile.ZipFile(f) as z:
+        assert z.read("b.bin") == bytes(range(256)) * 40

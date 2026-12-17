@@ -52,13 +52,18 @@ def fit(X: torch.Tensor, y: torch.Tensor, tr: np.ndarray, va: np.ndarray, classe
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--features", required=True)
+    ap.add_argument("--features", required=True, nargs="+", help="one or more feature .npz files")
     ap.add_argument("--out", default="outputs/results/e3_ucf.json")
     a = ap.parse_args()
     out = Path(a.out)
     if out.exists():
         raise SystemExit(f"{out} exists: the test videos are evaluated once.")
-    z = np.load(a.features)
+    parts = [np.load(f) for f in a.features]
+    z = {k: np.concatenate([p[k] for p in parts]) for k in ("paths", "split", "labels", "feats", "videomae")}
+    z["classes"] = parts[0]["classes"]
+    missing = [str(c) for i, c in enumerate(z["classes"]) if not ((z["split"] == "train") & (z["labels"] == i)).any()]
+    if missing:
+        raise SystemExit(f"no training videos for {missing}; not evaluating on test.")
     classes = [str(c) for c in z["classes"]]
     X, y = torch.from_numpy(z["feats"].astype(np.float32)), torch.from_numpy(z["labels"]).long()
     train, test = np.where(z["split"] == "train")[0], np.where(z["split"] == "test")[0]
