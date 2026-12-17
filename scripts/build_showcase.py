@@ -27,9 +27,18 @@ def table(title: str, source: str, head: list[str], rows: list[list]) -> str:
 
 def results_html() -> str:
     parts = []
-    if d := load("category_fusion_cv.json"):
-        parts.append(table("Fusion (tuning and validation data, optimistic)", "category_fusion_cv.json",
-                           ["Set", "AUC"], [[k, v] for k, v in d["auc"].items()]))
+    if d := load("category_fusion_ft_cv.json"):
+        old = load("e2_videomae_summary.json")
+        ft = load("finetune_history.json")
+        rows = [["Fine-tuned VideoMAE (in use; epoch chosen on these clips)", ft["history"][-1]["val_auc"]],
+                ["Fusion of it with our BiLSTM (rejected)", d["auc"]["violence"]]]
+        if old:
+            rows.insert(0, ["Pretrained VideoMAE (before)", old["val"]["maxF1"]["auc"]])
+        parts.append(table("Violence models on validation clips (test run pending)",
+                           "finetune_history.json, category_fusion_ft_cv.json", ["Model", "AUC"], rows))
+    if d := load("e3_ucf.json"):
+        parts.append(table("Crime categories on UCF-Crime test videos", "e3_ucf.json", ["Class", "F1", "AUC"],
+                           [[c, m["f1"], m["auc_one_vs_rest"]] for c, m in d["per_class"].items()]))
     if d := load("pose_rules_heldout.json"):
         rows = [["fall", d["fall"]["precision"], d["fall"]["recall"]]]
         rows += [[f"{r} ({s})", m["precision"], m["recall"]] for r in ("crouch", "aggressive_motion")
