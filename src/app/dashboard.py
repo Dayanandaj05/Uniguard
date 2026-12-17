@@ -1,0 +1,112 @@
+"""Streamlit interface: analyse a video, then review the alerts it raised.
+
+    streamlit run src/app/dashboard.py
+"""
+from __future__ import annotations
+
+import csv
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from src.actions.telegram import format_alert_message, send_telegram_alert
+
+RUNS = ROOT / "outputs" / "app"
+REVIEWS = RUNS / "reviews.csv"
+
+
+def analyse_tab() -> None:
+    upload = st.file_uploader("Video file", type=["mp4", "avi", "mov", "mkv"])
+    samples = sorted((ROOT / "cache" / "distress" / "clips" / "tuning").glob("*.mp4")) \
+        + sorted((ROOT / "cache" / "sample_clips").rglob("*.avi"))
+    pick = st.selectbox("...or a sample clip (training / tuning data)", [None, *samples],
+                        format_func=lambda p: "-" if p is None else f"{p.parent.name}/{p.name}")
+    if st.button("Analyse", type="primary", disabled=upload is None and pick is None):
+        folder = RUNS / time.strftime("%Y%m%d-%H%M%S")
+        folder.mkdir(parents=True)
+        if upload is not None:
+            video = folder / f"input{Path(upload.name).suffix.lower()}"
+            video.write_bytes(upload.getbuffer())
+        else:
+            video = pick
+        with st.spinner("Tracking and scoring. This is slower than real time."):
+            done = subprocess.run([sys.executable, "scripts/run_pipeline.py", str(video), "--out", str(folder)],
+                                  cwd=ROOT, capture_output=True, text=True)
+        if done.returncode:
+            st.error(done.stderr[-2000:])
+        else:
+            st.session_state["run"] = str(folder)
+    if "run" in st.session_state:
+        show_run(Path(st.session_state["run"]))
+
+
+def show_run(folder: Path) -> None:
+    result = json.loads((folder / "alerts.json").read_text())
+    st.video(str(folder / "annotated.mp4"))
+    levels = [w["level"] for w in result["windows"]]
+    top = max(levels, key=["Normal", "Potential", "Critical"].index)
+    st.subheader(f"{top}: {len(result['alerts'])} alert(s)")
+    st.line_chart({"P(abnormal)": [w["p_abnormal"] for w in result["windows"]]})
+    st.dataframe([{"from (s)": round(w["start_frame"] / result["fps"], 1),
+                   "to (s)": round(w["end_frame"] / result["fps"], 1), "level": w["level"],
+                   "P(abnormal)": round(w["p_abnormal"], 2), "why": w["why"]} for w in result["windows"]])
+
+
+def review_tab() -> None:
+    done = {}
+    if REVIEWS.is_file():
+        with REVIEWS.open(newline="") as fh:
+            done = {r["alert"]: r["verdict"] for r in csv.DictReader(fh)}
+    live = st.checkbox("Send real Telegram messages (needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)",
+                       disabled=not os.environ.get("TELEGRAM_BOT_TOKEN"))
+    found = False
+    for f in sorted(RUNS.glob("*/alerts.json"), reverse=True):
+        for k, alert in enumerate(json.loads(f.read_text())["alerts"]):
+            found, key = True, f"{f.parent.name}#{k}"
+            with st.container(border=True):
+                st.write(f"**{alert.get('level')}** {alert.get('category')} - {alert.get('rule_fired')} "
+                         f"({f.parent.name}, {alert.get('timestamp')})")
+                left, right = st.columns([3, 1])
+                if alert.get("clip_path") and Path(alert["clip_path"]).is_file():
+                    left.video(alert["clip_path"])
+                if alert.get("crop_path") and Path(alert["crop_path"]).is_file():
+                    right.image(alert["crop_path"], caption="heuristic attribution")
+                if key in done:
+                    st.write(f"Reviewed: **{done[key]}**")
+                a, b, c = st.columns(3)
+                for col, verdict in ((a, "confirmed"), (b, "false alarm")):
+                    if col.button(verdict.capitalize(), key=f"{key}{verdict}"):
+                        new = not REVIEWS.is_file()
+                        with REVIEWS.open("a", newline="") as fh:
+                            w = csv.writer(fh)
+                            if new:
+                                w.writerow(["alert", "verdict", "time"])
+                            w.writerow([key, verdict, time.strftime("%Y-%m-%d %H:%M:%S")])
+                        st.rerun()
+                if c.button("Notify", key=f"{key}tg"):
+                    message = format_alert_message(alert)
+                    try:
+                        sent = send_telegram_alert(message, dry_run=not live)
+                        st.success("Sent." if sent["sent"] else "Dry run, nothing sent:")
+                        st.code(message)
+                    except RuntimeError as exc:
+                        st.error(str(exc))
+    if not found:
+        st.info("No alerts yet. Analyse a video first.")
+
+
+st.set_page_config(page_title="UniGuard", layout="wide")
+st.title("UniGuard")
+st.caption("Violence and fall detection on recorded video. A prototype: alerts ask a person to look.")
+first, second = st.tabs(["Analyse", "Review alerts"])
+with first:
+    analyse_tab()
+with second:
+    review_tab()

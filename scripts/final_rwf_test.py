@@ -41,7 +41,7 @@ def main() -> None:
     mode.add_argument("--smoke", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers"], check=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers", "scikit-learn==1.9.1"], check=True)
     import torch
     import torchvision
     from ultralytics import YOLO

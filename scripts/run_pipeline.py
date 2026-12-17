@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.actions.evidence import save_evidence
 from src.app.pipeline import analyse
 from src.person.fall_classifier import load_fall_model
 from src.frontend.tracks import deepsort_tracker, track_video, yolo_pose_detector
@@ -62,8 +63,9 @@ def main() -> None:
     violence, extras, fusion = load_scorers(video, tracked["num_frames"], tracked["fps"], device)
     result = analyse(tracked, violence, extras=extras, fusion=fusion, fall_model=load_fall_model())
     out.mkdir(parents=True, exist_ok=True)
-    (out / "alerts.json").write_text(json.dumps({"data_source": str(video), **result}, indent=2))
     render(video, tracked, result, out / "annotated.mp4")
+    save_evidence(video, out / "annotated.mp4", tracked, result, out / "evidence")
+    (out / "alerts.json").write_text(json.dumps({"data_source": str(video), **result}, indent=2))
     print(f"{len(result['windows'])} windows, {len(result['alerts'])} alerts -> {out}")
 
 
