@@ -34,15 +34,16 @@ def compare(df: pd.DataFrame, fusion: Any) -> dict[str, Any]:
     systems = {"own_violence": (df.own, own_t), "videomae": (df.pretrained, VIDEOMAE_THRESHOLD),
                "fall_rule": (df.fall, 1e-9), "max_rule": (np.maximum(df.own, df.fall), t1),
                "fusion": (fused, t1), "fusion_or_fall": (np.maximum(fused, (df.fall > 0).astype(float)), t1)}
-    out = {}
-    for name, (score, thr) in systems.items():
-        y, p = df.label.to_numpy(), (np.asarray(score) >= thr).astype(int)
-        out[name] = {"auc": float(roc_auc_score(y, score)), "threshold": float(thr),
-                     "precision": float(precision_score(y, p, zero_division=0)),
-                     "recall": float(recall_score(y, p, zero_division=0)),
-                     "f1": float(f1_score(y, p, zero_division=0)),
-                     "confusion_matrix": confusion_matrix(y, p, labels=[0, 1]).tolist()}
-    return out
+    return {name: metrics(df.label.to_numpy(), np.asarray(score), thr) for name, (score, thr) in systems.items()}
+
+
+def metrics(y: np.ndarray, score: np.ndarray, thr: float) -> dict[str, Any]:
+    """AUC plus thresholded metrics."""
+    p = (score >= thr).astype(int)
+    return {"auc": float(roc_auc_score(y, score)), "threshold": float(thr), "accuracy": float((p == y).mean()),
+            "precision": float(precision_score(y, p, zero_division=0)),
+            "recall": float(recall_score(y, p, zero_division=0)), "f1": float(f1_score(y, p, zero_division=0)),
+            "confusion_matrix": confusion_matrix(y, p, labels=[0, 1]).tolist()}
 
 
 def main() -> None:

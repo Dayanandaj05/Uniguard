@@ -46,3 +46,17 @@ class CategoryFusion:
         if not isinstance(model, CategoryFusion):
             raise TypeError(f"Expected CategoryFusion, got {type(model).__name__}.")
         return model
+
+
+class VideoMAEOrFall:
+    """P(abnormal) = max(fine-tuned VideoMAE violence score, fall score).
+
+    Replaces learned fusion: on validation the fine-tuned model alone (AUC 0.991) beat fusion with
+    our BiLSTM head (0.978). Same five-column input as the other fusion models.
+    """
+
+    name = "videomae_or_fall"
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        X = np.nan_to_num(np.asarray(X, dtype=np.float64))
+        return np.maximum(X[:, PRETRAINED], X[:, FALL])

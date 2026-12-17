@@ -4,11 +4,11 @@
 # `select_thresholds_for_recall(...)` for a stated operating recall.
 
 # Probability thresholds for graded alert levels
-t1_potential: 0.74  # category fusion, 0.80 recall (category_fusion_cv.json)
-t2_critical: 0.93   # false-positive rate 0.05 on the same scores
+t1_potential: 0.30  # max-F1 of the fine-tuned VideoMAE on RWF validation
+t2_critical: 0.80   # false-positive rate under 0.01 on the same clips
 
 # Hysteresis: active alerts remain engaged until P(abnormal) drops below this value
-release_threshold: 0.30
+release_threshold: 0.20
 
 # Consecutive abnormal windows required to trigger Potential or threshold-based Critical
 persistence_windows: 2

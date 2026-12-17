@@ -77,3 +77,14 @@ def clip_score(model: Any, clip: Mapping[str, Any], cfg: Mapping[str, Any]) -> f
     """Highest fall probability over tracks; 0 if no track is usable."""
     feats = clip_features(clip, cfg)
     return float(model.predict_proba(np.stack(feats))[:, 1].max()) if feats else 0.0
+
+
+def video_fall_score(tracked: Mapping[str, Any], bounds: list[tuple[int, int]], cfg: Mapping[str, Any],
+                     saved: Mapping[str, Any]) -> float:
+    """Highest fall probability of any track in any window, 0 unless it reaches the saved threshold."""
+    feats = [f for t in tracked["tracks"] for s, e in bounds
+             if (f := track_features(np.asarray(t)[s:e], tracked["fps"], cfg)) is not None]
+    if not feats:
+        return 0.0
+    best = float(saved["model"].predict_proba(np.stack(feats))[:, 1].max())
+    return best if best >= saved["threshold"] else 0.0

@@ -30,12 +30,13 @@ def load_scorers(video: Path, n_frames: int, fps: float, device: str):
     feats = [scorer.features(w) for w in windows]
     violence = lambda i: scorer.score(*feats[i])
     try:
-        from scripts.fusion_features import all_frames, videomae_scorer
+        from scripts.fusion_features import all_frames
+        from src.features.videomae import finetuned_scorer
         from src.features.windows import sample_indices
-        from src.fusion.category import CategoryFusion
+        from src.fusion.category import VideoMAEOrFall
 
-        fusion = CategoryFusion.load("cache/fusion/category_fusion.joblib")
-        pretrained, frames = videomae_scorer(device), all_frames(video)
+        fusion = VideoMAEOrFall()
+        pretrained, frames = finetuned_scorer(device), all_frames(video)
     except (FileNotFoundError, ImportError, OSError) as exc:
         print(f"fusion unavailable, using the max rule: {exc}", file=sys.stderr)
         return violence, None, None

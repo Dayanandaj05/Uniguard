@@ -21,7 +21,7 @@ from src.fusion.category import CategoryFusion
 from src.person.pose_rules import load_pose_rules_config
 from train_fusion import COLUMNS, fall_score
 
-F = Path("cache/fusion/features")
+F = Path("cache/fusion/features_ft")  # pretrained = our fine-tuned VideoMAE (score_finetuned.py)
 
 
 def main() -> None:
@@ -49,9 +49,10 @@ def main() -> None:
               "weights": {"own_logit": float(model.clf.coef_[0, 0]), "videomae_logit": float(model.clf.coef_[0, 1]),
                           "intercept": float(model.clf.intercept_[0])},
               "alert_levels": levels,
-              "note": "Optimistic: experts and fall thresholds were selected on these clips."}
-    joblib.dump(model, "cache/fusion/category_fusion.joblib")
-    Path("outputs/results/category_fusion_cv.json").write_text(json.dumps(result, indent=2))
+              "videomae_alone_violence_auc": float(roc_auc_score(y[rwf], X[rwf, 1])),
+              "note": "Optimistic: the fine-tuned epoch was picked on these validation clips; experts and fall thresholds were selected on these clips."}
+    joblib.dump(model, "cache/fusion/category_fusion_ft.joblib")
+    Path("outputs/results/category_fusion_ft_cv.json").write_text(json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))
 
 

@@ -40,10 +40,10 @@ def extract(out: Path, work: Path) -> None:
     YOLO("yolov8n-pose.pt")
     detector = yolo_pose_detector("yolov8n-pose.pt", "cuda" if torch.cuda.is_available() else "cpu")
     scorer = ViolenceScorer()
-    from scripts.fusion_features import videomae_scorer
+    from src.features.videomae import finetuned_scorer
     from src.features.windows import sample_indices
 
-    pretrained = videomae_scorer("cuda" if torch.cuda.is_available() else "cpu")
+    pretrained = finetuned_scorer("cuda" if torch.cuda.is_available() else "cpu")
     for key in CLIPS:
         video = work / (key.split("/")[1] + ".avi")
         if not video.is_file():
@@ -90,7 +90,7 @@ def summarise(files: list[Path], fusion: Any = None, fall_model: Any = None) -> 
         ex = (lambda i, v=d: (v["pretrained"][i], v["motion"][i])) if "pretrained" in d else None
         results = {"full": analyse(d, fn, extras=ex, fusion=fusion, fall_model=fall_model),
                    "fall_only": analyse(d, fall_model=fall_model),
-                   "violence_only": analyse({**d, "track_ids": [], "tracks": [], "boxes": []}, fn)}
+                   "violence_only": analyse({**d, "track_ids": [], "tracks": [], "boxes": []}, fn, extras=ex, fusion=fusion)}
         hours += d["num_frames"] / d["fps"] / 3600
         for w in results["full"]["windows"]:
             windows += 1
@@ -114,10 +114,10 @@ def main() -> None:
     if a.mode == "extract":
         extract(Path(a.out), Path(a.work))
     else:
-        from src.fusion.category import CategoryFusion
+        from src.fusion.category import VideoMAEOrFall
 
         result = summarise(sorted(Path(a.tracks).glob("*.json")),
-                           CategoryFusion.load("cache/fusion/category_fusion.joblib"), load_fall_model())
+                           VideoMAEOrFall(), load_fall_model())
         Path(a.out).write_text(json.dumps(result, indent=2))
         print(json.dumps(result, indent=2))
 

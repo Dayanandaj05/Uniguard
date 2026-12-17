@@ -65,7 +65,7 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             pretrained, motion = extras(i)
             people = max((sum(b[f] is not None for b in tracked["boxes"]) for f in range(s, e)), default=0)
             p = float(fusion.predict_proba(np.array([[v_score, pretrained, fall_score, motion, people]]))[0])
-            used = "fusion"
+            used = getattr(fusion, "name", "fusion")
         t = e / fps
         step = machine.update(timestamp_s=t, p_abnormal=p, fall_fired=bool(falls))
         if falls:
@@ -79,8 +79,9 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             attribution = attribute_violence_event(present)
             who = attribution["track_id"]
             why = "violence score unavailable" if v_score is None else f"violence score {v_score:.2f}"
-        if used == "fusion" and not falls:
-            why = f"fused score {p:.2f} (own {v_score:.2f}, VideoMAE {pretrained:.2f})"
+        if used != "max_rule" and not falls:
+            why = f"violence score {pretrained:.2f} (fine-tuned VideoMAE)" if used == "videomae_or_fall" \
+                else f"fused score {p:.2f}"
         window = {"index": i, "start_frame": s, "end_frame": e, "p_abnormal": p, "violence_score": v_score,
                   "scored_by": used,
                   "fall_score": fall_score, "other_rules": other, "level": step.level, "why": why,

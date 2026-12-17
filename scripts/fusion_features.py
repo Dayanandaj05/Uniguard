@@ -31,7 +31,7 @@ def person_count(boxes: list[list]) -> int:
 
 
 def videomae_scorer(device: str):
-    """(frames of one window, RGB) -> P(fight)."""
+    """(frames of one window, RGB) -> P(fight), from the old undocumented checkpoint."""
     from transformers import VideoMAEForVideoClassification, VideoMAEImageProcessor
 
     model = VideoMAEForVideoClassification.from_pretrained(MODEL_ID).to(device).eval()
