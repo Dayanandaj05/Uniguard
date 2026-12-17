@@ -32,7 +32,7 @@ def _boxes_array(boxes: list, start: int, end: int) -> np.ndarray:
 def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             pose_cfg: Mapping[str, Any] | None = None, alert_cfg: Any = None,
             extras: Callable[[int], "tuple[float, float]"] | None = None, fusion: Any = None,
-            fall_model: Mapping[str, Any] | None = None) -> dict[str, Any]:
+            fall_model: Mapping[str, Any] | None = None, suspicious: Any = None) -> dict[str, Any]:
     """Score every window of a `track_video` result and run the alert state machine."""
     fps, n = float(tracked["fps"]), int(tracked["num_frames"])
     pose_cfg = pose_cfg or load_pose_rules_config()
@@ -109,6 +109,20 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
                   "attention_peak_frame": None if attn is None else
                   int(s + np.linspace(0, e - s - 1, len(attn)).round()[int(np.argmax(attn))])}
         windows.append(window)
+        if suspicious is not None:  # paper 3: scored person by person, so no guessing who
+            for tid, r in suspicious(s, e).items():
+                if r["p"] < suspicious.threshold or (r["class"], tid) in reported:
+                    continue
+                reported.add((r["class"], tid))
+                if window["level"] == "Normal":
+                    window.update(level="Potential", module="Suspicious activity", category=r["class"],
+                                  track_id=tid, why=f"possible {r['class'].lower()} by ID {tid}")
+                record = build_alert_record(
+                    category=r["class"], level="Potential", track_id=tid, expert_scores={"suspicious": r["p"]},
+                    rule_fired=f"possible {r['class'].lower()} by ID {tid} (score {r['p']:.2f})",
+                    timestamp=f"video+{t:.2f}s",
+                    attribution={"attribution_label": "scored individually", "track_ids": [tid]})
+                alerts.append(record | {"module": "Suspicious activity", "cue": "", "heat": r})
         posture_only = module == "Distress" and not falls and level != "Normal"
         if step.emit_alert or (posture_only and (cue, str(who)) not in reported):
             reported.add((cue, str(who)))

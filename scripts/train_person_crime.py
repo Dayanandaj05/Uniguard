@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -16,19 +17,8 @@ import torch
 from sklearn.metrics import confusion_matrix, f1_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 
-
-class PersonCrime(torch.nn.Module):
-    """BiLSTM over 16 per-frame features of one person."""
-
-    def __init__(self, classes: int = 6, dim: int = 1280, hidden: int = 128) -> None:
-        super().__init__()
-        self.drop = torch.nn.Dropout(0.5)
-        self.lstm = torch.nn.LSTM(dim, hidden, batch_first=True, bidirectional=True)
-        self.out = torch.nn.Linear(hidden * 2, classes)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        h, _ = self.lstm(self.drop(x))
-        return self.out(self.drop(h.mean(1)))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.models.person_crime import PersonCrime
 
 
 def video_probs(model: PersonCrime, feats: torch.Tensor, mask: torch.Tensor, k: int = 3) -> torch.Tensor:

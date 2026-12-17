@@ -85,10 +85,24 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
     return np.vstack([banner, img])
 
 
+def _in_frame(person: Mapping[str, Any], shape: tuple[int, int]) -> "tuple[np.ndarray, np.ndarray]":
+    """Place one person's crop heatmaps back at their boxes, as (frame numbers, full-frame heatmaps)."""
+    cams = np.zeros((len(person["picks"]), *shape), np.float32)
+    for k, (box, cam) in enumerate(zip(person["boxes"], person["cams"])):
+        if box is None:
+            continue
+        x1, y1, x2, y2 = (max(0, int(v)) for v in box)
+        area = cams[k, y1:y2, x1:x2]
+        if area.size:
+            area[:] = cv2.resize(cam.astype(np.float32), (area.shape[1], area.shape[0]))
+    return np.asarray(person["picks"]), cams
+
+
 def save_evidence(video: Path, tracked: Mapping[str, Any], result: Mapping[str, Any], out: Path,
                   heat_fn: HeatFn | None = None) -> None:
     """Write clip, person image and heatmap under `out` and record their paths on the alerts."""
     for n, alert in enumerate(result["alerts"]):
+        person = alert.pop("heat", None)  # per-person heatmaps from the suspicious-activity module
         w = alert_window(alert, result)
         out.mkdir(parents=True, exist_ok=True)
         cap = cv2.VideoCapture(str(video))
@@ -116,6 +130,8 @@ def save_evidence(video: Path, tracked: Mapping[str, Any], result: Mapping[str, 
             alert["track_id"] = ",".join(ids) or None
             label = "heuristic: heatmap and movement" if ids else "no one tracked long enough to single out"
             alert["attribution"] = {"attribution_label": label, "track_ids": ids, "scores": dict(ranked[:5])}
+        if person is not None:
+            heat = _in_frame(person, frames[0].shape[:2])
         clip = []
         for k, f in enumerate(frames):
             i = w["start_frame"] + k

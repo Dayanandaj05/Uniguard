@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.actions.evidence import save_evidence
 from scripts.preprocess_rwf import motion_energy
 from src.app.pipeline import analyse
+from src.experts.suspicious import SuspiciousExpert
 from src.features.runtime import read_windows
 from src.features.windows import sample_indices, window_bounds
 from src.fusion.alerts import load_alerts_config
@@ -73,7 +74,12 @@ def main() -> None:
     video, out = Path(a.video), Path(a.out)
     tracked = track_video(video, yolo_pose_detector(a.weights, device), deepsort_tracker())
     violence = load_violence(video)
-    result = analyse(tracked, violence, alert_cfg=alert_config(), fall_model=load_fall_model())
+    try:
+        suspicious = SuspiciousExpert(video, tracked)
+    except FileNotFoundError as exc:
+        print(f"suspicious-activity module off: {exc}", file=sys.stderr)
+        suspicious = None
+    result = analyse(tracked, violence, alert_cfg=alert_config(), fall_model=load_fall_model(), suspicious=suspicious)
     out.mkdir(parents=True, exist_ok=True)
     render(video, tracked, result, out / "annotated.mp4")
     save_evidence(video, tracked, result, out / "evidence", getattr(violence, "heat", None))
