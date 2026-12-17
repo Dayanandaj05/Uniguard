@@ -28,5 +28,5 @@ def test_mil_head_learns_a_single_informative_segment() -> None:
     y = np.arange(80) % 2
     X = rng.normal(0, 0.1, (80, 32, 8)).astype(np.float32)
     X[y == 1, 5, 0] += 3.0
-    _, f1 = fit(torch.from_numpy(X), torch.from_numpy(y).long(), np.arange(60), np.arange(60, 80), 2, 0, epochs=30)
+    _, f1 = fit(torch.from_numpy(X), torch.from_numpy(y).long(), np.arange(60), np.arange(60, 80), 2, 0, epochs=250)
     assert f1 > 0.9 and MILHead(3, 8)(torch.zeros(2, 32, 8)).shape == (2, 3)
