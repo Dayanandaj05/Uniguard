@@ -7,9 +7,12 @@ REALIGNED 2026-12-17 (Daya): the project unifies the three papers; fall detectio
 - Paper-1 on RWF validation (256 clips, one seed, epoch picked on val; `cache/kaggle_runs/cata-rwf/out/cata_rwf.json`): AUC baseline 0.861, fine-tuned 0.871, CATA 0.912. CATA (`weights/cata_rwf.pt`) now decides violence alerts; VideoMAE is out of the live path.
 - Paper-1 on RLVS (own 70/15/15 split by file, 300 test clips scored once; `cache/kaggle_runs/cata-rlvs2/out/cata_rlvs.json`): test accuracy baseline 0.950, fine-tuned 0.977, CATA 0.957 (AUC 0.997 to 0.999). Paper reports 97%. Variants not clearly separated. `weights/cata_rlvs.pt` kept; the live pipeline uses the RWF weights.
 - Paper-3 per-person CNN-LSTM trained (`e4_person_crime.json`): video-level suspicious AUC val 0.862, test 0.829; 6-class macro F1 0.30 (category naming unreliable). Live threshold 0.840 set on val for "any person" use (`e4_person_live_threshold.json`): test recall 0.66, false alarms 8% of normal videos. All three modules are on in the pipeline.
-- PROBLEM: all 3 normal indoor tuning clips raise alerts (posture, fall and suspicious-activity); falls also raise violence "Potential". NEXT: cut false alarms on tuning/validation data, then measure on MEVA.
+- False alarms cut (17 Dec) by a rule fixed beforehand: each module fires on at most 5% of normal tuning clips (`alarm_tuning.json`). Fall threshold 0.841, violence Potential 0.959, suspicious 0.976; postures: lying 3 s, hands over face 2 s, raising hands 1 s, crouching off.
+  - Replayed alerts (`alarm_replay_before.json`, `alarm_replay_after.json`): normal tuning clips with an alert 72% -> 12% (tuned on these, so optimistic); fall clips 100% -> 72%; MEVA (not tuned on, not hand-checked) 29 -> 2 alerts in 0.67 h (43 -> 3 per hour).
+  - Cost: fall classifier recall 91% -> 38% (leave-one-subject-out); violence recall 88% -> 70% (RWF val); suspicious recall 68% -> 41% (UCF val).
+  - Held-out fall results reported earlier used the old fall threshold. `weights/person_crime.pt` holds its threshold and is not in git: copy it (pack_private) before using another machine.
 - Violence Grad-CAM does not localise the fighters in crowds; the pipeline names nobody when no one is tracked for a third of the window.
-- CATA alert thresholds applied from validation: Potential 0.204, Critical 0.994 (`configs/cata_thresholds.json`).
+- CATA Critical threshold 0.994 from validation; Potential now set by the false-alarm rule above (`configs/cata_thresholds.json`).
 - Hold the final RWF test until the realigned system is frozen (scripts/final_rwf_test.py still tests the old one).
 
 DONE

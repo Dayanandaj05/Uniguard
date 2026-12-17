@@ -15,7 +15,10 @@ from src.person.pose_rules import evaluate_track_pose
 # posture -> COCO joints that decide it (highlighted in the evidence clip)
 JOINTS = {"lying down": (5, 6, 11, 12), "crouching": (11, 12, 13, 14, 15, 16),
           "hands covering face": (0, 9, 10), "raising hands": (5, 6, 9, 10), "fall": (5, 6, 11, 12)}
-HOLD_SECONDS = 1.0
+# seconds a posture must be held before it alerts; None switches the cue off. Chosen on the tuning clips
+# so that posture alerts fire on at most 5% of normal ones (crouching never fitted within that).
+HOLD_SECONDS: dict[str, float | None] = {"lying down": 3.0, "crouching": None,
+                                         "hands covering face": 2.0, "raising hands": 1.0}
 
 
 def _held(states: list[str], frames: int) -> bool:
@@ -47,12 +50,13 @@ def _raising(k: np.ndarray, conf: float) -> list[str]:
     return ["unknown" if not s else "yes" if u else "no" for s, u in zip(seen, up)]
 
 
-def distress_cues(keypoints: np.ndarray, fps: float, cfg: Mapping[str, Any]) -> list[str]:
+def distress_cues(keypoints: np.ndarray, fps: float, cfg: Mapping[str, Any],
+                  holds: Mapping[str, float | None] = HOLD_SECONDS) -> list[str]:
     """Names of the distress postures one track holds somewhere in this window."""
     k = np.asarray(keypoints, dtype=np.float64)
     res = evaluate_track_pose(k, fps=fps, config=cfg)
     states = {"lying down": _lying(k, cfg["conf_min"]), "crouching": res.crouch.frame_states,
               "hands covering face": res.hands_over_face.frame_states,
               "raising hands": _raising(k, cfg["conf_min"])}
-    need = max(1, int(round(HOLD_SECONDS * fps)))
-    return [name for name, s in states.items() if _held(s, need)]
+    return [name for name, s in states.items()
+            if holds.get(name) is not None and _held(s, max(1, int(round(holds[name] * fps))))]

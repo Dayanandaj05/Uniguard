@@ -27,6 +27,11 @@ def test_raising_hands_needs_a_full_second_and_hidden_person_has_no_cue() -> Non
     assert distress_cues(np.zeros((60, 17, 3)), 30, CFG) == []
 
 
+def test_raising_hands_still_needs_only_one_second_and_crouching_is_off() -> None:
+    assert distress_cues(_person(20, frames=30), 30, CFG) == ["raising hands"]
+    assert distress_cues(_person(20), 30, CFG, {"raising hands": None}) == []
+
+
 def test_posture_alone_is_potential_and_alerts_once() -> None:
     tracked = {"fps": 30.0, "num_frames": 300, "track_ids": ["7"], "tracks": [_person(20, 300)],
                "boxes": [[[70, 20, 130, 280]] * 300]}

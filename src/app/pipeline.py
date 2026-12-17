@@ -2,8 +2,8 @@
 
 P(abnormal) comes from the logistic-regression fusion when the model and both violence scores are
 available, else from the larger of the own violence score and the fall score. A detected fall is
-always Critical. Distress postures held for a second
-(lying, crouching, hands over face, raising hands) raise Potential on their own.
+always Critical. Held distress postures (lying, hands over face,
+raising hands; see distress.HOLD_SECONDS) raise Potential on their own.
 A missing violence scorer is recorded as null, never as 0.
 """
 from __future__ import annotations
