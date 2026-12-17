@@ -13,7 +13,8 @@ alerts for a person to check, works on recorded video and is not real time.
    review queue, with optional Telegram messages.
 
 Also included: a small BiLSTM violence head with Grad-CAM (research comparison), crouch and arm-motion pose
-rules (logged, no alerts), and experiments on UCF-Crime categories and face emotion (in progress).
+rules (logged, no alerts), and experiments on UCF-Crime categories and face emotion. These experiments do not raise alerts; the emotion cue did not separate falls from
+normal activity.
 
 ## Run it
 
@@ -36,6 +37,8 @@ produced by `scripts/finetune_videomae.py`.
 | Violence, BiLSTM heads, ROC-AUC | 0.82 to 0.83 | RWF-2000 official validation folder, used as test |
 | Fall classifier, precision / recall | 0.85 / 0.78 | CAUCAFall, 100 clips never used for training |
 | Threshold fall rule, precision / recall | 0.67 / 0.90 | Same clips |
+| UCF-Crime, anomaly vs normal, ROC-AUC | 0.91 | 197 test videos, 47 of them anomalies in 5 categories |
+| UCF-Crime, 6-class macro F1 | 0.33 | Weak: some classes have only 3 to 5 test videos |
 | False alarms | 5 in 0.67 hours | MEVA school cameras; small sample |
 
 ## Limitations

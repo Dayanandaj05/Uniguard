@@ -29,9 +29,10 @@ DONE
 - Fine-tuned VideoMAE on our train split (Kaggle `finetune-vmae`): val AUC 0.991, acc 0.96 at 0.5 (epoch picked on val). Weights `weights/videomae_finetuned.pt` (also in that notebook's output). Beat fusion (0.978), so system = max(fine-tuned VideoMAE, fall). Alert thresholds 0.30 / 0.80.
 - MEVA false alarms rose to 5 in 0.67 h (violence 2: groups hurrying on stairs / through a door), `false_alarms_current.json`.
 - Interface with evidence clips and review queue done; README rewritten. Second smoke run of the final test passed.
+- UCF-Crime (`e3_ucf.json`): anomaly vs normal AUC 0.91, 6-class macro F1 0.33; test has only 3 Assault, 5 Fighting, 5 Robbery. RWF model on Fighting vs Normal AUC 0.99 (5 positives). Test list used once.
+- Emotion cue (`emotion_fer2013.json`, `emotion_cue.json`): FER test accuracy 0.67; on distress tuning AUC 0.43. Not used in alerts.
 IN PROGRESS
-- Kaggle `ucf` (then `scripts/train_mil.py --features <unzipped>/ucf_features.npz`) and `fer` (then emotion cue check on distress tuning clips).
-- Daya to run once: final RWF test (command in `scripts/final_rwf_test.py`); try the interface; put Telegram details in `.env`.
+- Nothing running. Daya: final RWF test (once), try the interface, Telegram `.env`. Then report and slides.
 SCOPE (16-17 Dec)
 - Daya asked for the full build, finished ASAP, presentable at each stage. Submission 30+ days away. 27 h Kaggle GPU left.
 - Awaiting yes/no: Streamlit, UCF-Crime ~17 GB on Kaggle, FER-2013. Daya is creating the Telegram bot (token stays in their own terminal).
