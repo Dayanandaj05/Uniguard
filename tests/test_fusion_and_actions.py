@@ -7,6 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib import error as urllib_error
 
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -82,7 +84,7 @@ def test_fusion_missing_masks_and_grouped_cv(tmp_path: Path) -> None:
 
 def test_alert_state_machine_persistence_single_spike_hysteresis_dedupe_cooldown() -> None:
     """Verify persistence, single-spike rejection, hysteresis, dedupe, cooldown, and fall bypass."""
-    cfg = load_alerts_config()
+    cfg = replace(load_alerts_config(), t1_potential=0.45, t2_critical=0.75)
     sm = AlertStateMachine(cfg)
 
     # 1. Single spike above T2 does NOT alert.

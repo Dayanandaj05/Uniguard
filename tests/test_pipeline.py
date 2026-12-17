@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import cv2
 import numpy as np
 
 from src.app.pipeline import analyse
+from src.fusion.alerts import load_alerts_config
 from src.xai.render import render
+
+
+CFG = replace(load_alerts_config(), t1_potential=0.45, t2_critical=0.75)  # independent of the tuned values
 
 
 def _tracked(fall: bool, n: int = 300) -> dict:
@@ -33,12 +38,12 @@ def test_fall_is_critical_once_and_names_the_track() -> None:
 
 
 def test_violence_needs_two_windows() -> None:
-    res = analyse(_tracked(False), violence=lambda i: (0.6 if i else 0.0, None))
+    res = analyse(_tracked(False), violence=lambda i: (0.6 if i else 0.0, None), alert_cfg=CFG)
     assert [w["level"] for w in res["windows"]] == ["Normal", "Normal", "Potential"]
 
 
 def test_single_window_video_can_alert_on_violence() -> None:
-    res = analyse(_tracked(False, 150), violence=lambda i: (0.9, None))
+    res = analyse(_tracked(False, 150), violence=lambda i: (0.9, None), alert_cfg=CFG)
     assert [w["level"] for w in res["windows"]] == ["Critical"] and len(res["alerts"]) == 1
 
 
