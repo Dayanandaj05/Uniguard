@@ -1,10 +1,23 @@
-"""Evidence for each alert: the annotated window as a short clip and a crop of the attributed person."""
+"""Evidence for each alert: a clip that tags the person and says why, their image, and a heatmap.
+
+The tagged person is a heuristic choice unless a module scored people individually, and every frame
+says so. The heatmap shows where the violence CNN-LSTM looked; posture alerts highlight the joints
+that triggered them.
+"""
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 import cv2
+import numpy as np
+
+from src.experts.distress import JOINTS
+from src.xai.gradcam import overlay
+from src.xai.render import COLOURS, EDGES
+
+# (start_frame, end_frame) -> (frame numbers, heatmaps), for violence alerts
+HeatFn = Callable[[int, int], "tuple[np.ndarray, np.ndarray]"]
 
 
 def alert_window(alert: Mapping[str, Any], result: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -13,46 +26,111 @@ def alert_window(alert: Mapping[str, Any], result: Mapping[str, Any]) -> Mapping
     return min(result["windows"], key=lambda w: abs(w["end_frame"] / result["fps"] - t))
 
 
-def save_evidence(video: Path, annotated: Path, tracked: Mapping[str, Any], result: Mapping[str, Any],
-                  out: Path) -> None:
-    """Write clips and crops under `out` and record their paths on the alerts (in place).
+def _write(path: Path, frames: list[np.ndarray], fps: float) -> None:
+    size = (frames[0].shape[1], frames[0].shape[0])
+    for codec in ("avc1", "mp4v"):
+        writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*codec), fps, size)
+        if writer.isOpened():
+            break
+    for f in frames:
+        writer.write(f)
+    writer.release()
 
-    The crop comes from the original video; the attribution behind it is heuristic.
-    """
-    for k, alert in enumerate(result["alerts"]):
+
+def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[str, Any], ids: list[str],
+         heat: np.ndarray | None) -> np.ndarray:
+    img = frame.copy()
+    if heat is not None:
+        img = overlay(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), heat, strength=0.45)
+    colour = COLOURS[alert["level"]]
+    role = "PERSON" if alert.get("module") == "Distress" else "SUSPECT"
+    for other, boxes in zip(tracked["track_ids"], tracked["boxes"]):
+        if boxes[i] is None:
+            continue
+        x1, y1, x2, y2 = (int(v) for v in boxes[i])
+        main = other in ids
+        cv2.rectangle(img, (x1, y1), (x2, y2), colour if main else (170, 170, 170), 3 if main else 1)
+        if main:
+            label = f"{role} ID {other}"
+            y = max(18, y1 - 6)
+            cv2.rectangle(img, (x1, y - 16), (x1 + 9 * len(label) + 8, y + 4), colour, -1)
+            cv2.putText(img, label, (x1 + 4, y), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+    for tid in ids:
+        if "tracks" not in tracked or tid not in tracked["track_ids"]:
+            continue
+        idx = tracked["track_ids"].index(tid)
+        if tracked["boxes"][idx][i] is None:
+            continue
+        k = np.asarray(tracked["tracks"][idx][i])
+        hot = set(JOINTS.get(alert.get("cue", ""), ()))
+        for a, b in EDGES:
+            if k[a, 2] >= 0.3 and k[b, 2] >= 0.3:
+                cv2.line(img, (int(k[a, 0]), int(k[a, 1])), (int(k[b, 0]), int(k[b, 1])), (255, 255, 255), 1,
+                         cv2.LINE_AA)
+        for j in hot:
+            if k[j, 2] >= 0.3:
+                cv2.circle(img, (int(k[j, 0]), int(k[j, 1])), 5, (0, 255, 255), -1, cv2.LINE_AA)
+    note = "heatmap: where the CNN-LSTM looked" if heat is not None else "yellow: joints that triggered it"
+    lines = [f"{alert.get('module', '')} module: {alert['level']} - {alert.get('rule_fired', '')}",
+             f"person chosen: {alert.get('attribution', {}).get('attribution_label', 'n/a')}; {note}"]
+    banner = np.full((44, img.shape[1], 3), 25, np.uint8)
+    scale = min(0.55, img.shape[1] / 1100)
+    for n, text in enumerate(lines):
+        cv2.putText(banner, text, (6, 17 + 19 * n), cv2.FONT_HERSHEY_SIMPLEX, max(0.32, scale), (255, 255, 255), 1,
+                    cv2.LINE_AA)
+    return np.vstack([banner, img])
+
+
+def save_evidence(video: Path, tracked: Mapping[str, Any], result: Mapping[str, Any], out: Path,
+                  heat_fn: HeatFn | None = None) -> None:
+    """Write clip, person image and heatmap under `out` and record their paths on the alerts."""
+    for n, alert in enumerate(result["alerts"]):
         w = alert_window(alert, result)
         out.mkdir(parents=True, exist_ok=True)
-        cap = cv2.VideoCapture(str(annotated))
+        cap = cv2.VideoCapture(str(video))
         cap.set(cv2.CAP_PROP_POS_FRAMES, w["start_frame"])
-        writer, clip = None, out / f"alert_{k}.mp4"
+        frames = []
         for _ in range(w["start_frame"], w["end_frame"]):
-            ok, frame = cap.read()
+            ok, f = cap.read()
             if not ok:
                 break
-            if writer is None:
-                size = (frame.shape[1], frame.shape[0])
-                writer = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"avc1"), result["fps"], size)
-                if not writer.isOpened():
-                    writer = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"mp4v"), result["fps"], size)
-            writer.write(frame)
+            frames.append(f)
         cap.release()
-        if writer is not None:
-            writer.release()
-            alert["clip_path"] = str(clip)
-        tid = str(w["track_id"])
-        if tid not in tracked["track_ids"]:
+        if not frames:
             continue
-        boxes = tracked["boxes"][tracked["track_ids"].index(tid)]
-        seen = [i for i in range(w["start_frame"], w["end_frame"]) if boxes[i] is not None]
+        ids = [t for t in str(alert.get("track_id")).split(",") if t in tracked["track_ids"]]
+        # the tagged person seen longest in this window goes first
+        ids.sort(key=lambda t: -sum(b is not None for b in
+                                    tracked["boxes"][tracked["track_ids"].index(t)][w["start_frame"]:w["end_frame"]]))
+        heat = None
+        if heat_fn is not None and alert.get("module") == "Violence":
+            heat = heat_fn(w["start_frame"], w["end_frame"])
+        clip = []
+        for k, f in enumerate(frames):
+            i = w["start_frame"] + k
+            cam = None if heat is None else heat[1][int(np.argmin(np.abs(heat[0] - i)))]
+            clip.append(_tag(f, i, tracked, alert, ids, cam))
+        _write(out / f"alert_{n}.mp4", clip, result["fps"])
+        alert["clip_path"] = str(out / f"alert_{n}.mp4")
+        if not ids:
+            continue
+        boxes = tracked["boxes"][tracked["track_ids"].index(ids[0])]
+        seen = [i for i in range(w["start_frame"], w["start_frame"] + len(frames)) if boxes[i] is not None]
         if not seen:
             continue
-        i = seen[len(seen) // 2]
-        cap = cv2.VideoCapture(str(video))
-        cap.set(cv2.CAP_PROP_POS_FRAMES, i)
-        ok, frame = cap.read()
-        cap.release()
+        if alert.get("module") == "Distress":
+            i = seen[-1]  # the posture they ended up in
+        else:  # the clearest view: the largest box
+            i = max(seen, key=lambda j: (boxes[j][2] - boxes[j][0]) * (boxes[j][3] - boxes[j][1]))
         x1, y1, x2, y2 = (max(0, int(v)) for v in boxes[i])
-        if ok and x2 > x1 and y2 > y1:
-            crop = out / f"alert_{k}_person.jpg"
-            cv2.imwrite(str(crop), frame[y1:y2, x1:x2])
-            alert["crop_path"] = str(crop)
+        crop = frames[i - w["start_frame"]][y1:y2, x1:x2]
+        if crop.size == 0:
+            continue
+        cv2.imwrite(str(out / f"alert_{n}_person.jpg"), crop)
+        alert["crop_path"] = str(out / f"alert_{n}_person.jpg")
+        if heat is not None:
+            cam = heat[1][int(np.argmin(np.abs(heat[0] - i)))]
+            full = overlay(cv2.cvtColor(frames[i - w["start_frame"]], cv2.COLOR_BGR2RGB), cam)
+            cv2.rectangle(full, (x1, y1), (x2, y2), COLOURS[alert["level"]], 2)
+            cv2.imwrite(str(out / f"alert_{n}_heatmap.jpg"), full)
+            alert["heatmap_path"] = str(out / f"alert_{n}_heatmap.jpg")

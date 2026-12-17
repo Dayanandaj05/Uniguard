@@ -2,7 +2,8 @@
 
 P(abnormal) comes from the logistic-regression fusion when the model and both violence scores are
 available, else from the larger of the own violence score and the fall score. A detected fall is
-always Critical. Only fall detection contributes to alerts: the other pose rules are logged but have no evaluation data.
+always Critical. Distress postures held for a second
+(lying, crouching, hands over face, raising hands) raise Potential on their own.
 A missing violence scorer is recorded as null, never as 0.
 """
 from __future__ import annotations
@@ -13,6 +14,7 @@ from typing import Any, Callable, Mapping
 import numpy as np
 
 from src.actions.alert_record import build_alert_record
+from src.experts.distress import distress_cues
 from src.features.windows import window_bounds
 from src.fusion.alerts import AlertStateMachine
 from src.fusion.attribution import attribute_violence_event
@@ -39,8 +41,9 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
     if len(bounds) == 1:  # a single window cannot show persistence, so it decides on its own
         machine.cfg = replace(machine.cfg, persistence_windows=1)
     windows, alerts = [], []
+    reported: set[tuple[str, str]] = set()  # (posture, track) already alerted
     for i, (s, e) in enumerate(bounds):
-        falls, other = {}, {}
+        falls, other, postures = {}, {}, {}
         for tid, kpts, boxes in zip(tracked["track_ids"], tracked["tracks"], tracked["boxes"]):
             if all(b is None for b in boxes[s:e]):
                 continue
@@ -54,8 +57,10 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
                     prob = float(fall_model["model"].predict_proba(feats[None])[0, 1])
                     if prob >= fall_model["threshold"]:
                         falls[tid] = prob
-            fired = [r for r in ("crouch", "hands_over_face", "aggressive_motion")
-                     if getattr(res, r).state == "yes"]
+            cues = distress_cues(np.asarray(kpts)[s:e], fps, pose_cfg)
+            if cues:
+                postures[tid] = cues
+            fired = [r for r in ("aggressive_motion",) if getattr(res, r).state == "yes"]
             if fired:
                 other[tid] = fired
         v_score, attn = violence(i) if violence else (None, None)
@@ -76,23 +81,38 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             category = "violence"
             present = {tid: _boxes_array(b, s, e) for tid, b in zip(tracked["track_ids"], tracked["boxes"])
                        if any(x is not None for x in b[s:e])}
+            # tag only people visible for at least a third of the window, when there are any
+            present = {t_: b for t_, b in present.items() if np.isfinite(b[:, 0]).mean() >= 1 / 3} or present
             attribution = attribute_violence_event(present)
             who = attribution["track_id"]
             why = "violence score unavailable" if v_score is None else f"violence score {v_score:.2f}"
         if used != "max_rule" and not falls:
             why = f"violence score {pretrained:.2f} (fine-tuned VideoMAE)" if used == "videomae_or_fall" \
                 else f"fused score {p:.2f}"
+        level = step.level
+        module = "Distress" if falls else "Violence"
+        cue = "fall" if falls else ""
+        if postures and not falls and level == "Normal":  # posture alone: Potential Distress
+            who = next(iter(postures))
+            cue = postures[who][0]
+            level, module, category = "Potential", "Distress", cue
+            why = f"{cue} held by ID {who}"
+            attribution = {"attribution_label": "person whose posture fired", "track_ids": [who]}
         window = {"index": i, "start_frame": s, "end_frame": e, "p_abnormal": p, "violence_score": v_score,
                   "scored_by": used,
-                  "fall_score": fall_score, "other_rules": other, "level": step.level, "why": why,
-                  "category": category if step.level != "Normal" else None, "track_id": who,
+                  "fall_score": fall_score, "other_rules": other, "postures": postures, "level": level, "why": why,
+                  "module": module if level != "Normal" else None,
+                  "category": category if level != "Normal" else None, "track_id": who,
                   "attention_peak_frame": None if attn is None else
                   int(s + np.linspace(0, e - s - 1, len(attn)).round()[int(np.argmax(attn))])}
         windows.append(window)
-        if step.emit_alert:
+        posture_only = module == "Distress" and not falls and level != "Normal"
+        if step.emit_alert or (posture_only and (cue, str(who)) not in reported):
+            reported.add((cue, str(who)))
             scores = {"fall": fall_score} | ({} if v_score is None else {"violence": v_score})
-            alerts.append(build_alert_record(
-                category=category, level=step.level, track_id=who, expert_scores=scores,
-                rule_fired=why, timestamp=f"video+{t:.2f}s", attribution=attribution))
+            record = build_alert_record(
+                category=category, level=level, track_id=who, expert_scores=scores,
+                rule_fired=why, timestamp=f"video+{t:.2f}s", attribution=attribution)
+            alerts.append(record | {"module": module, "cue": cue})
     return {"fps": fps, "num_frames": n, "windows": windows, "alerts": alerts,
             "violence_scorer": violence is not None}

@@ -18,7 +18,7 @@ def test_clip_and_crop_are_written(tmp_path: Path) -> None:
     w.release()
     tracked = {"track_ids": ["1"], "boxes": [[[5, 5, 30, 40]] * 30]}
     result = {"fps": 10.0, "windows": [{"start_frame": 0, "end_frame": 30, "track_id": "1"}],
-              "alerts": [{"timestamp": "video+3.00s"}]}
-    save_evidence(video, video, tracked, result, tmp_path / "e")
+              "alerts": [{"timestamp": "video+3.00s", "level": "Critical", "track_id": "1"}]}
+    save_evidence(video, tracked, result, tmp_path / "e")
     alert = result["alerts"][0]
     assert Path(alert["clip_path"]).is_file() and cv2.imread(alert["crop_path"]).shape[:2] == (35, 25)

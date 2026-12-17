@@ -71,13 +71,15 @@ def review_tab() -> None:
         for k, alert in enumerate(json.loads(f.read_text())["alerts"]):
             found, key = True, f"{f.parent.name}#{k}"
             with st.container(border=True):
-                st.write(f"**{alert.get('level')}** {alert.get('category')} - {alert.get('rule_fired')} "
+                st.write(f"**{alert.get('level')}** {alert.get('module', '')}: {alert.get('rule_fired')} "
                          f"({f.parent.name}, {alert.get('timestamp')})")
                 left, right = st.columns([3, 1])
                 if alert.get("clip_path") and Path(alert["clip_path"]).is_file():
                     left.video(alert["clip_path"])
                 if alert.get("crop_path") and Path(alert["crop_path"]).is_file():
-                    right.image(alert["crop_path"], caption="heuristic attribution")
+                    right.image(alert["crop_path"], caption="person image")
+                if alert.get("heatmap_path") and Path(alert["heatmap_path"]).is_file():
+                    right.image(alert["heatmap_path"], caption="where the CNN-LSTM looked")
                 if key in done:
                     st.write(f"Reviewed: **{done[key]}**")
                 a, b, c = st.columns(3)
