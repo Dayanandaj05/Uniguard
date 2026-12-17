@@ -1,20 +1,25 @@
 # UniGuard
 
-Explainable detection of violent behaviour and falls in surveillance video. A student prototype: it raises
-alerts for a person to check, works on recorded video and is not real time.
+A unified, explainable framework for abnormal behaviour in recorded surveillance video, combining three
+PSG College of Technology papers. A student prototype: it raises alerts for a person to check and is not
+real time.
 
 ## How it works
 
-1. YOLOv8-pose and DeepSORT find and track people.
-2. Each 5-second window gets a violence score (VideoMAE fine-tuned on RWF-2000) and a fall score
-   (a classifier over pose keypoints).
-3. The larger of the two drives Normal / Potential / Critical alerts.
-4. The video is annotated with tracks, levels and reasons. Alerts keep a short evidence clip and go to a
-   review queue, with optional Telegram messages.
+YOLOv8-pose and DeepSORT find and track people once; three modules then look at each 5-second window.
 
-Also included: a small BiLSTM violence head with Grad-CAM (research comparison), crouch and arm-motion pose
-rules (logged, no alerts), and experiments on UCF-Crime categories and face emotion. These experiments do not raise alerts; the emotion cue did not separate falls from
-normal activity.
+| Module | Source idea | What it does |
+|---|---|---|
+| Violence | Context-aware temporal attention (MobileNetV2 + BiLSTM) | Scores the whole window |
+| Distress | Multi-modal distress detection | Posture rules (lying, hands over face, raising hands) and a learned fall classifier |
+| Suspicious activity | YOLOv8 + DeepSORT + CNN-LSTM + Grad-CAM | Scores each tracked person |
+
+Alerts are Normal, Potential or Critical. Each keeps a tagged clip, an image of the person where one can be
+singled out, a heatmap where the model produces one, and the rule or score that fired. They go to a review
+queue, with optional Telegram messages.
+
+Face emotion and gender from the second paper are left out of alerts: the emotion cue did not separate falls
+from normal activity, and gender adds an ethical risk without being used by any rule.
 
 ## Run it
 
@@ -26,26 +31,40 @@ streamlit run src/app/dashboard.py                       # interface
 python scripts/run_pipeline.py video.mp4 --out outputs/x # command line
 ```
 
-Model weights are not in the repository. YOLOv8 pose weights go in `weights/`; the fine-tuned VideoMAE is
-produced by `scripts/finetune_videomae.py`.
+Model weights are not in the repository. They go in `weights/`: the YOLOv8 files, `cata_rwf.pt`
+(`scripts/train_cata.py`) and `person_crime.pt` (`scripts/person_ucf.py` then `scripts/train_person_crime.py`).
 
 ## Results so far
 
+Each model on its own. Validation figures choose the training epoch, so they are optimistic.
+
 | Measure | Result | Data |
 |---|---|---|
-| Violence, fine-tuned VideoMAE, ROC-AUC | 0.991 | RWF-2000 validation split. The epoch was chosen on it, so it is optimistic. Test run pending. |
-| Violence, BiLSTM heads, ROC-AUC | 0.82 to 0.83 | RWF-2000 official validation folder, used as test |
-| Fall classifier, precision / recall | 0.85 / 0.78 | CAUCAFall, 100 clips never used for training |
-| Threshold fall rule, precision / recall | 0.67 / 0.90 | Same clips |
-| UCF-Crime, anomaly vs normal, ROC-AUC | 0.91 | 197 test videos, 47 of them anomalies in 5 categories |
-| UCF-Crime, 6-class macro F1 | 0.33 | Weak: some classes have only 3 to 5 test videos |
-| False alarms | 5 in 0.67 hours | MEVA school cameras; small sample |
+| Violence with context-aware attention, ROC-AUC | 0.912 | RWF-2000 validation split (baseline 0.861, fine-tuned 0.871) |
+| Violence with context-aware attention, accuracy | 0.957 | RLVS, own split, 300 test clips |
+| Fine-tuned VideoMAE (benchmark only), ROC-AUC | 0.991 | RWF-2000 validation split |
+| Suspicious activity, video-level ROC-AUC | 0.83 | UCF-Crime subset, authors' test list |
+| Naming the crime type, macro F1 | 0.30 | Same; too weak to rely on |
+
+At the alert thresholds, which are set to limit false alarms:
+
+| Measure | Result | Data |
+|---|---|---|
+| Violence recall | 0.70 | RWF-2000 validation |
+| Fall classifier recall | 0.38 | UR Fall and GMDCSA24, leave one subject out |
+| Suspicious activity recall | 0.41 | UCF-Crime validation |
+| Normal clips with any alert | 12% | 85 tuning clips; thresholds were set on these |
+| Alerts on normal footage | 2 in 0.67 hours | MEVA school cameras; not used for tuning, not hand-checked |
+
+The final RWF-2000 test of the whole system has not been run yet.
 
 ## Limitations
 
+- Few false alarms is bought with missed events: see the recall figures above.
 - Fast-moving groups can be read as fights.
 - Falls and distress data are staged, with few subjects. Nothing has been tested on real incidents.
 - Person attribution is a heuristic. Grad-CAM and attention are not causal explanations.
+- The attention design is our reading of an abstract; the authors' code and equations were not available.
 - No gender or identity inference.
 
 ## Datasets

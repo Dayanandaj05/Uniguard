@@ -53,10 +53,34 @@ def show_run(folder: Path) -> None:
     levels = [w["level"] for w in result["windows"]]
     top = max(levels, key=["Normal", "Potential", "Critical"].index)
     st.subheader(f"{top}: {len(result['alerts'])} alert(s)")
-    st.line_chart({"P(abnormal)": [w["p_abnormal"] for w in result["windows"]]})
+    for alert in result["alerts"]:
+        with st.container(border=True):
+            show_alert(alert)
+    if not result["alerts"]:
+        st.info("Nothing crossed an alert threshold. That is not proof that nothing happened: the thresholds "
+                "are set for few false alarms and miss some events.")
+    st.markdown("**Scores over time**")
+    st.line_chart({"violence": [w.get("violence_score") or 0.0 for w in result["windows"]],
+                   "fall (0 unless over its threshold)": [w.get("fall_score") or 0.0 for w in result["windows"]]})
     st.dataframe([{"from (s)": round(w["start_frame"] / result["fps"], 1),
                    "to (s)": round(w["end_frame"] / result["fps"], 1), "level": w["level"],
                    "P(abnormal)": round(w["p_abnormal"], 2), "why": w["why"]} for w in result["windows"]])
+
+
+def show_alert(alert: dict) -> None:
+    """One alert with its evidence: what fired, the tagged clip, the person and the heatmap."""
+    st.write(f"**{alert.get('level')}** · {alert.get('module', '')}: {alert.get('rule_fired')} "
+             f"({alert.get('timestamp')})")
+    who = alert.get("track_id")
+    st.caption(f"Person: {'no one singled out' if who is None else 'ID ' + str(who)} "
+               f"({alert.get('attribution', {}).get('attribution_label', 'unlabelled')})")
+    left, right = st.columns([3, 1])
+    if alert.get("clip_path") and Path(alert["clip_path"]).is_file():
+        left.video(alert["clip_path"])
+    if alert.get("crop_path") and Path(alert["crop_path"]).is_file():
+        right.image(alert["crop_path"], caption="person image")
+    if alert.get("heatmap_path") and Path(alert["heatmap_path"]).is_file():
+        right.image(alert["heatmap_path"], caption="Grad-CAM: where the model looked")
 
 
 def review_tab() -> None:
@@ -71,15 +95,8 @@ def review_tab() -> None:
         for k, alert in enumerate(json.loads(f.read_text())["alerts"]):
             found, key = True, f"{f.parent.name}#{k}"
             with st.container(border=True):
-                st.write(f"**{alert.get('level')}** {alert.get('module', '')}: {alert.get('rule_fired')} "
-                         f"({f.parent.name}, {alert.get('timestamp')})")
-                left, right = st.columns([3, 1])
-                if alert.get("clip_path") and Path(alert["clip_path"]).is_file():
-                    left.video(alert["clip_path"])
-                if alert.get("crop_path") and Path(alert["crop_path"]).is_file():
-                    right.image(alert["crop_path"], caption="person image")
-                if alert.get("heatmap_path") and Path(alert["heatmap_path"]).is_file():
-                    right.image(alert["heatmap_path"], caption="where the CNN-LSTM looked")
+                st.caption(f"run {f.parent.name}")
+                show_alert(alert)
                 if key in done:
                     st.write(f"Reviewed: **{done[key]}**")
                 a, b, c = st.columns(3)
@@ -109,7 +126,8 @@ def review_tab() -> None:
 
 st.set_page_config(page_title="UniGuard", layout="wide")
 st.title("UniGuard")
-st.caption("Violence and fall detection on recorded video. A prototype: alerts ask a person to look.")
+st.caption("Violence, distress posture and suspicious activity in recorded video. "
+           "A prototype: alerts ask a person to look.")
 first, second = st.tabs(["Analyse", "Review alerts"])
 with first:
     analyse_tab()
