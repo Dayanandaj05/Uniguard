@@ -117,5 +117,20 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
                 category=category, level=level, track_id=who, expert_scores=scores,
                 rule_fired=why, timestamp=f"video+{t:.2f}s", attribution=attribution)
             alerts.append(record | {"module": module, "cue": cue})
+        # a fall must not hide violence in the same window: report that separately
+        t1 = machine.cfg.t1_potential
+        fighting = v_score is not None and v_score >= t1 and (
+            machine.cfg.persistence_windows == 1 or (windows[-2:-1] and (windows[-2]["violence_score"] or 0) >= t1))
+        if falls and fighting and not any(a["module"] == "Violence" for a in alerts):
+            present = {tid: _boxes_array(b, s, e) for tid, b in zip(tracked["track_ids"], tracked["boxes"])
+                       if any(x is not None for x in b[s:e])}
+            pair = attribute_violence_event(present)
+            record = build_alert_record(
+                category="violence", level="Critical" if v_score >= machine.cfg.t2_critical else "Potential",
+                track_id=pair["track_id"], expert_scores={"violence": v_score},
+                rule_fired=f"violence score {v_score:.2f}" + (
+                    f" ({violence.name})" if hasattr(violence, "name") else ""),
+                timestamp=f"video+{t:.2f}s", attribution=pair)
+            alerts.append(record | {"module": "Violence", "cue": ""})
     return {"fps": fps, "num_frames": n, "windows": windows, "alerts": alerts,
             "violence_scorer": violence is not None}

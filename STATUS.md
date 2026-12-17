@@ -1,6 +1,14 @@
 # UniGuard status
 Updated: 2026-12-16. Keep this short: newest results first; move finished items to DONE.
 
+REALIGNED 2026-12-17 (Daya): the project unifies the three papers; fall detection is only one posture of paper 2.
+- Plan: shared YOLOv8 + DeepSORT; violence = paper 1 CATA (VideoMAE becomes a benchmark); distress = paper 2 postures (emotion left out for now); suspicious activity = paper 3 per-person CNN-LSTM with Grad-CAM. Gender detection: only later, if feasible.
+- Done: posture alerts (lying, crouching, hands over face, raising hands; not yet evaluated), tagged evidence clip + person image + heatmap (`src/actions/evidence.py`).
+- Paper-1 on RWF validation (256 clips, one seed, epoch picked on val; `cache/kaggle_runs/cata-rwf/out/cata_rwf.json`): AUC baseline 0.861, fine-tuned 0.871, CATA 0.912. CATA (`weights/cata_rwf.pt`) now decides violence alerts; VideoMAE is out of the live path.
+- Violence Grad-CAM does not localise the fighters in crowds; the pipeline names nobody when no one is tracked for a third of the window.
+- Running on Kaggle: `cata-rlvs2`, `ucf-person`, `cata-thresholds` (copy its json to `configs/cata_thresholds.json`; until then VideoMAE's 0.30/0.80 are used). Then scripts/train_person_crime.py locally and wire it in.
+- Hold the final RWF test until the realigned system is frozen (scripts/final_rwf_test.py still tests the old one).
+
 DONE
 - Split: 1,344 train (689 NonFight / 655 Fight), 256 val (111 / 145), 400 test (200 / 200). Group = filename minus final `_<digits>`. Group overlap train/val, train/test, val/test = 0.
 - 9 BiLSTM runs, mean validation AUC: attn 0.8503, cata 0.8484, mean 0.8448 (seed std 0.003 to 0.007).

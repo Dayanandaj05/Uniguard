@@ -1,0 +1,8 @@
+{
+  "data_source": "RWF-2000 train folder, our validation split",
+  "n": 256,
+  "val_auc": 0.9116495806150978,
+  "t1_potential": 0.20354995131492615,
+  "t2_critical": 0.9936487078666688,
+  "val_f1_at_t1": 0.8668941979522184
+}
