@@ -96,7 +96,8 @@ def review_tab() -> None:
                     message = format_alert_message(alert)
                     try:
                         sent = send_telegram_alert(message, dry_run=not live)
-                        files = send_telegram_evidence(alert, dry_run=not live)
+                        full = Path(alert.get("clip_path") or "").parent.parent / "annotated.mp4"
+                        files = send_telegram_evidence(alert | {"video_path": str(full)}, dry_run=not live)
                         st.success(("Sent" if sent["sent"] else "Dry run, nothing sent")
                                    + f". Attachments: {', '.join(files) or 'none'}")
                         st.code(message)

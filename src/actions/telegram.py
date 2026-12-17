@@ -80,7 +80,9 @@ def send_telegram_alert(
 
 
 # alert field -> (Bot API method, form field, caption)
-ATTACHMENTS = {"crop_path": ("sendPhoto", "photo", "Person image"), "clip_path": ("sendVideo", "video", "Alert clip")}
+ATTACHMENTS = {"crop_path": ("sendPhoto", "photo", "Person image"), "clip_path": ("sendVideo", "video", "Alert clip"),
+               "video_path": ("sendVideo", "video", "Full annotated video")}
+MAX_BYTES = 50_000_000  # Bot API upload limit
 
 
 def _multipart(fields: Mapping[str, str], name: str, path: Path) -> tuple[bytes, str]:
@@ -105,6 +107,9 @@ def send_telegram_evidence(record: Mapping[str, Any], *, dry_run: bool = True,
         if not record.get(key) or not Path(record[key]).is_file():
             continue
         path = Path(record[key])
+        if path.stat().st_size > MAX_BYTES:
+            done.append(f"{path.name} skipped (over 50 MB)")
+            continue
         if not dry_run:
             body, kind = _multipart({"chat_id": chat, "caption": caption}, field, path)
             req = urllib_request.Request(f"https://api.telegram.org/bot{token}/{method}", data=body,
