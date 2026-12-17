@@ -116,10 +116,10 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
                 reported.add((r["class"], tid))
                 if window["level"] == "Normal":
                     window.update(level="Potential", module="Suspicious activity", category=r["class"],
-                                  track_id=tid, why=f"possible {r['class'].lower()} by ID {tid}")
+                                  track_id=tid, why=f"suspicious behaviour by ID {tid}")
                 record = build_alert_record(
                     category=r["class"], level="Potential", track_id=tid, expert_scores={"suspicious": r["p"]},
-                    rule_fired=f"possible {r['class'].lower()} by ID {tid} (score {r['p']:.2f})",
+                    rule_fired=f"suspicious behaviour by ID {tid} (score {r['p']:.2f}, closest class {r['class'].lower()})",
                     timestamp=f"video+{t:.2f}s",
                     attribution={"attribution_label": "scored individually", "track_ids": [tid]})
                 alerts.append(record | {"module": "Suspicious activity", "cue": "", "heat": r})
