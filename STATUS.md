@@ -26,8 +26,10 @@ DONE
 - Category fusion (violence on log-odds, max with fall): violence AUC 0.92, falls 0.81 on tuning (`category_fusion_cv.json`). Replaces the old fusion.
 - Fall classifier beat the rule on new held-out CAUCAFall (`fall_heldout_cauca.json`): F1 0.81 vs 0.77, precision 0.85 vs 0.67, recall 0.78 vs 0.90. Adopted by the pre-set rule. On MEVA it raised 3 alerts against the rule's 2 (`false_alarms_current.json`).
 - Grad-CAM (`outputs/gradcam/`), local showcase page (`python scripts/build_showcase.py` -> `outputs/showcase/index.html`).
+- Fine-tuned VideoMAE on our train split (Kaggle `finetune-vmae`): val AUC 0.991, acc 0.96 at 0.5 (epoch picked on val). Weights `weights/videomae_finetuned.pt` (also in that notebook's output). Beat fusion (0.978), so system = max(fine-tuned VideoMAE, fall). Alert thresholds 0.30 / 0.80.
+- MEVA false alarms rose to 5 in 0.67 h (violence 2: groups hurrying on stairs / through a door), `false_alarms_current.json`.
 IN PROGRESS
-- Kaggle `finetune-vmae`. Then compare on validation, refit fusion, give Daya the final RWF test command (update `final_rwf_test.py` for the classifier first).
+- Kaggle smoke run of `scripts/final_rwf_test.py`. Then Daya runs the final test once (command in that script).
 SCOPE (16-17 Dec)
 - Daya asked for the full build, finished ASAP, presentable at each stage. Submission 30+ days away. 27 h Kaggle GPU left.
 - Awaiting yes/no: Streamlit, UCF-Crime ~17 GB on Kaggle, FER-2013. Daya is creating the Telegram bot (token stays in their own terminal).
