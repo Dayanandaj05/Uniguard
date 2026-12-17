@@ -37,7 +37,7 @@ def main() -> None:
     from src.features.runtime import ViolenceScorer, read_windows
     from src.features.windows import sample_indices, window_bounds
     from src.frontend.tracks import deepsort_tracker, to_json, track_video, yolo_pose_detector
-    from src.fusion.fusion import FusionModel
+    from src.fusion.category import CategoryFusion
     from src.person.pose_rules import load_pose_rules_config
     from train_fusion import fall_score
 
@@ -69,7 +69,7 @@ def main() -> None:
     df = pd.DataFrame(rows)
     df.to_csv(out / "system_rwf_test.csv", index=False)
     result = {"data_source": "RWF-2000 official val as test", "n": len(df),
-              "systems": compare(df, FusionModel.load("cache/fusion/fusion_model.joblib"))}
+              "systems": compare(df, CategoryFusion.load("cache/fusion/category_fusion.joblib"))}
     (out / "system_rwf_test.json").write_text(json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))
 

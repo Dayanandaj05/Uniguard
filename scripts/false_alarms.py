@@ -112,10 +112,10 @@ def main() -> None:
     if a.mode == "extract":
         extract(Path(a.out), Path(a.work))
     else:
-        from src.fusion.fusion import FusionModel
+        from src.fusion.category import CategoryFusion
 
         result = summarise(sorted(Path(a.tracks).glob("*.json")),
-                           FusionModel.load("cache/fusion/fusion_model.joblib"))
+                           CategoryFusion.load("cache/fusion/category_fusion.joblib"))
         Path(a.out).write_text(json.dumps(result, indent=2))
         print(json.dumps(result, indent=2))
 

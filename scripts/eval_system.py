@@ -59,7 +59,7 @@ def main() -> None:
     from fusion_features import all_frames, person_count, videomae_scorer
     from src.features.runtime import ViolenceScorer, read_windows
     from src.features.windows import sample_indices, window_bounds
-    from src.fusion.fusion import FusionModel
+    from src.fusion.category import CategoryFusion
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     scorer, pretrained, cfg = ViolenceScorer(), videomae_scorer(device), load_pose_rules_config()
@@ -78,7 +78,7 @@ def main() -> None:
         print(len(rows), d["path"], flush=True)
     df = pd.DataFrame(rows)
     result = {"data_source": "held-out GMDCSA24 subjects 1 and 4 (staged falls vs daily activity)",
-              "n": len(df), "falls": int(df.label.sum()), "systems": compare(df, FusionModel.load("cache/fusion/fusion_model.joblib"))}
+              "n": len(df), "falls": int(df.label.sum()), "systems": compare(df, CategoryFusion.load("cache/fusion/category_fusion.joblib"))}
     df.to_csv(out.with_suffix(".csv"), index=False)
     out.write_text(json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))

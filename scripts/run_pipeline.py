@@ -31,9 +31,9 @@ def load_scorers(video: Path, n_frames: int, fps: float, device: str):
     try:
         from scripts.fusion_features import all_frames, videomae_scorer
         from src.features.windows import sample_indices
-        from src.fusion.fusion import FusionModel
+        from src.fusion.category import CategoryFusion
 
-        fusion = FusionModel.load("cache/fusion/fusion_model.joblib")
+        fusion = CategoryFusion.load("cache/fusion/category_fusion.joblib")
         pretrained, frames = videomae_scorer(device), all_frames(video)
     except (FileNotFoundError, ImportError, OSError) as exc:
         print(f"fusion unavailable, using the max rule: {exc}", file=sys.stderr)
