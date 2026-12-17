@@ -56,7 +56,10 @@ def main() -> None:
         time.sleep(600)
     while True:
         time.sleep(60)
-        status = kaggle("kernels", "status", f"{a.user}/{slug}").lower()
+        try:
+            status = kaggle("kernels", "status", f"{a.user}/{slug}").lower()
+        except subprocess.CalledProcessError:
+            continue  # a network hiccup must not abandon a running job
         print(status.strip(), flush=True)
         if any(x in status for x in ("complete", "error", "cancel")):
             break
