@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import uuid
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 from urllib import error as urllib_error
 from urllib import parse as urllib_parse
@@ -25,13 +27,12 @@ def format_alert_message(record: Mapping[str, Any]) -> str:
     lines = [
         f"[UniGuard {record.get('level', 'Alert')}] {record.get('category', 'abnormal')}",
         f"Time: {record.get('timestamp', 'unknown')}",
-        f"Track: {record.get('track_id')} (heuristic attribution)",
+        f"Track: {record.get('track_id') or 'no one singled out'} "
+        f"({dict(record.get('attribution') or {}).get('attribution_label', 'heuristic attribution')})",
         f"Rule: {record.get('rule_fired', 'threshold')}",
     ]
     if scores_str:
         lines.append(f"Scores: {scores_str}")
-    if record.get("clip_path"):
-        lines.append(f"Clip: {record['clip_path']}")
     return "\n".join(lines)
 
 
@@ -76,6 +77,47 @@ def send_telegram_alert(
         # Scrub token before raising so secrets never appear in logs/tracebacks.
         safe_reason = str(exc.reason).replace(token, "[REDACTED]")
         raise RuntimeError(f"Telegram send failed: {safe_reason}") from None
+
+
+# alert field -> (Bot API method, form field, caption)
+ATTACHMENTS = {"crop_path": ("sendPhoto", "photo", "Person image"), "clip_path": ("sendVideo", "video", "Alert clip")}
+
+
+def _multipart(fields: Mapping[str, str], name: str, path: Path) -> tuple[bytes, str]:
+    """(body, content type) of a form upload with one file."""
+    edge = uuid.uuid4().hex
+    body = b"".join(f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+                    for k, v in fields.items())
+    body += (f'--{edge}\r\nContent-Disposition: form-data; name="{name}"; filename="{path.name}"\r\n'
+             "Content-Type: application/octet-stream\r\n\r\n").encode()
+    return body + path.read_bytes() + f"\r\n--{edge}--\r\n".encode(), f"multipart/form-data; boundary={edge}"
+
+
+def send_telegram_evidence(record: Mapping[str, Any], *, dry_run: bool = True,
+                           timeout_s: float = 60.0) -> list[str]:
+    """Upload the alert's person image and clip, when they exist. Returns the file names sent (or that would be)."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not dry_run and not (token and chat):
+        raise RuntimeError("TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set.")
+    done = []
+    for key, (method, field, caption) in ATTACHMENTS.items():
+        if not record.get(key) or not Path(record[key]).is_file():
+            continue
+        path = Path(record[key])
+        if not dry_run:
+            body, kind = _multipart({"chat_id": chat, "caption": caption}, field, path)
+            req = urllib_request.Request(f"https://api.telegram.org/bot{token}/{method}", data=body,
+                                         headers={"Content-Type": kind}, method="POST")
+            try:
+                with urllib_request.urlopen(req, timeout=timeout_s) as resp:
+                    if not json.loads(resp.read().decode("utf-8")).get("ok"):
+                        raise RuntimeError(f"Telegram rejected {path.name}")
+            except urllib_error.URLError as exc:
+                safe_reason = str(exc.reason).replace(token, "[REDACTED]")
+                raise RuntimeError(f"Telegram upload of {path.name} failed: {safe_reason}") from None
+        done.append(path.name)
+    return done
 
 
 def main(argv: Sequence[str] | None = None) -> int:

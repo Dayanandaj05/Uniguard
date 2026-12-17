@@ -16,7 +16,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from src.actions.telegram import format_alert_message, send_telegram_alert
+from src.actions.telegram import format_alert_message, send_telegram_alert, send_telegram_evidence
 
 RUNS = ROOT / "outputs" / "app"
 REVIEWS = RUNS / "reviews.csv"
@@ -96,7 +96,9 @@ def review_tab() -> None:
                     message = format_alert_message(alert)
                     try:
                         sent = send_telegram_alert(message, dry_run=not live)
-                        st.success("Sent." if sent["sent"] else "Dry run, nothing sent:")
+                        files = send_telegram_evidence(alert, dry_run=not live)
+                        st.success(("Sent" if sent["sent"] else "Dry run, nothing sent")
+                                   + f". Attachments: {', '.join(files) or 'none'}")
                         st.code(message)
                     except RuntimeError as exc:
                         st.error(str(exc))
