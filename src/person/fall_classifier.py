@@ -5,6 +5,7 @@ single threshold rule cannot: how fast the hips drop, the final posture and whet
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Mapping
 
 import numpy as np
@@ -56,6 +57,13 @@ def track_features(track: np.ndarray, fps: float, cfg: Mapping[str, Any]) -> np.
     return np.array([drop, angle.max(), np.median(angle[end]), end_height, (angle > 60).mean(),
                      np.median(aspect[end]), np.median(aspect[end]) - np.percentile(aspect, 10), motion,
                      rule.score if rule.state == "yes" else 0.0])
+
+
+def load_fall_model(path: str | Path = "cache/fall/fall_classifier.joblib") -> dict[str, Any] | None:
+    """Saved {model, threshold}, or None so callers keep the threshold rule."""
+    import joblib
+
+    return joblib.load(path) if Path(path).is_file() else None
 
 
 def clip_features(clip: Mapping[str, Any], cfg: Mapping[str, Any]) -> list[np.ndarray]:

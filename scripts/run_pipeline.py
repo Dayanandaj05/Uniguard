@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.app.pipeline import analyse
+from src.person.fall_classifier import load_fall_model
 from src.frontend.tracks import deepsort_tracker, track_video, yolo_pose_detector
 from src.xai.render import render
 
@@ -58,7 +59,7 @@ def main() -> None:
     video, out = Path(a.video), Path(a.out)
     tracked = track_video(video, yolo_pose_detector(a.weights, device), deepsort_tracker())
     violence, extras, fusion = load_scorers(video, tracked["num_frames"], tracked["fps"], device)
-    result = analyse(tracked, violence, extras=extras, fusion=fusion)
+    result = analyse(tracked, violence, extras=extras, fusion=fusion, fall_model=load_fall_model())
     out.mkdir(parents=True, exist_ok=True)
     (out / "alerts.json").write_text(json.dumps({"data_source": str(video), **result}, indent=2))
     render(video, tracked, result, out / "annotated.mp4")

@@ -17,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.app.pipeline import analyse
+from src.person.fall_classifier import load_fall_model
 
 BASE = "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-05/"
 CLIPS = ["10/2018-03-05.09-55-00.10-00-00.school.G330", "10/2018-03-05.09-55-00.10-00-00.school.G419",
@@ -77,7 +78,7 @@ def window_frames(video: Path, indices: list[int]) -> list[np.ndarray]:
     return [got[min(got, key=lambda k: abs(k - i))] for i in indices]
 
 
-def summarise(files: list[Path], fusion: Any = None) -> dict[str, Any]:
+def summarise(files: list[Path], fusion: Any = None, fall_model: Any = None) -> dict[str, Any]:
     """Alerts per hour for the whole system, the fall rule alone and the violence head alone."""
     modes = ("full", "fall_only", "violence_only")
     totals = {m: 0 for m in modes}
@@ -87,7 +88,8 @@ def summarise(files: list[Path], fusion: Any = None) -> dict[str, Any]:
         d["tracks"] = [np.asarray(t, dtype=np.float32) for t in d["tracks"]]
         fn = lambda i, v=d["violence"]: (v[i], None)
         ex = (lambda i, v=d: (v["pretrained"][i], v["motion"][i])) if "pretrained" in d else None
-        results = {"full": analyse(d, fn, extras=ex, fusion=fusion), "fall_only": analyse(d),
+        results = {"full": analyse(d, fn, extras=ex, fusion=fusion, fall_model=fall_model),
+                   "fall_only": analyse(d, fall_model=fall_model),
                    "violence_only": analyse({**d, "track_ids": [], "tracks": [], "boxes": []}, fn)}
         hours += d["num_frames"] / d["fps"] / 3600
         for w in results["full"]["windows"]:
@@ -115,7 +117,7 @@ def main() -> None:
         from src.fusion.category import CategoryFusion
 
         result = summarise(sorted(Path(a.tracks).glob("*.json")),
-                           CategoryFusion.load("cache/fusion/category_fusion.joblib"))
+                           CategoryFusion.load("cache/fusion/category_fusion.joblib"), load_fall_model())
         Path(a.out).write_text(json.dumps(result, indent=2))
         print(json.dumps(result, indent=2))
 

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_pipeline import load_scorers
 from src.app.pipeline import analyse
+from src.person.fall_classifier import load_fall_model
 from src.frontend.tracks import deepsort_tracker, track_video, yolo_pose_detector
 from src.xai.render import render
 
@@ -32,7 +33,7 @@ def main() -> None:
         tracked = track_video(v, detector, deepsort_tracker())
         t1 = time.time()
         violence, extras, fusion = load_scorers(v, tracked["num_frames"], tracked["fps"], device)
-        result = analyse(tracked, violence, extras=extras, fusion=fusion)
+        result = analyse(tracked, violence, extras=extras, fusion=fusion, fall_model=load_fall_model())
         t2 = time.time()
         out = Path(a.demo_dir) / f"{v.parent.name}_{v.stem}"
         out.mkdir(parents=True, exist_ok=True)

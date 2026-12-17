@@ -65,8 +65,11 @@ def render(video: str | Path, tracked: Mapping[str, Any], result: Mapping[str, A
             break
         img = draw_frame(frame, i, tracked, result)
         if writer is None:
-            writer = cv2.VideoWriter(str(out), cv2.VideoWriter_fourcc(*"mp4v"), result["fps"],
-                                     (img.shape[1], img.shape[0]))
+            for codec in ("avc1", "mp4v"):  # avc1 plays in browsers; not every OpenCV build has it
+                writer = cv2.VideoWriter(str(out), cv2.VideoWriter_fourcc(*codec), result["fps"],
+                                         (img.shape[1], img.shape[0]))
+                if writer.isOpened():
+                    break
         writer.write(img)
         i += 1
     cap.release()
