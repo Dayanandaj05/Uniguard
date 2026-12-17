@@ -67,6 +67,11 @@
 - `outputs/results/`: test predictions, tables, `e1_test_summary.json`, `failure_cases.csv`, `test_access_log.csv`.
 - `tests/`, `requirements.txt`, `.gitignore` (ignores cache/, outputs/, weights, .env).
 
+### Changes since this layout was written (17 Dec)
+- System now: max(fine-tuned VideoMAE, fall classifier). Weights `weights/videomae_finetuned.pt` (Kaggle `finetune-vmae`), `cache/fall/fall_classifier.joblib`. Learned fusion and the BiLSTM head are comparisons only.
+- New: `src/app/dashboard.py` (Streamlit), `src/actions/evidence.py`, `src/xai/gradcam.py`, `src/experts/emotion.py`, `scripts/{kaggle_job,finetune_videomae,final_rwf_test,ucf_features,train_mil,train_emotion,build_showcase}.py`.
+- Held-out sets already used once: CAUCAFall, GMDCSA24 subjects 1 and 4, UTD/KTH test subjects. Do not tune on them.
+
 ## 7. Commands
 ```
 cd ~/unigaurd && source .venv/bin/activate
