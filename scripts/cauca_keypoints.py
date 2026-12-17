@@ -37,7 +37,9 @@ def main() -> None:
     archive = work / "cauca.zip"
     subprocess.run(["curl", "-sSfL", "--http1.1", "--retry", "5", "-C", "-", "-o", str(archive), URL], check=True)
     import torch
+    from ultralytics import YOLO
 
+    YOLO("yolov8n-pose.pt")  # downloads the weights on Kaggle
     detector = yolo_pose_detector("yolov8n-pose.pt", "cuda" if torch.cuda.is_available() else "cpu")
     with zipfile.ZipFile(archive) as z:
         videos = sorted(m for m in z.namelist() if m.lower().endswith((".avi", ".mp4")))
