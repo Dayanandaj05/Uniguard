@@ -56,6 +56,13 @@ At the alert thresholds, which are set to limit false alarms:
 | Normal clips with any alert | 12% | 85 tuning clips; thresholds were set on these |
 | Alerts on normal footage | 2 in 0.67 hours | MEVA school cameras; not used for tuning, not hand-checked |
 
+Explanations of the violence model, deletion test on 120 validation fight clips: removing the three most
+attended frames lowers the violence logit by 1.03 (random frames: 0.05); greying the hottest fifth of the
+Grad-CAM lowers it by 2.17 (a random rectangle of the same size: 0.91). This shows the highlights matter to
+the model, not that they are causes in the scene.
+
+Speed with all modules on an Apple M4: about 4 to 5 frames per second on 720p video.
+
 The final RWF-2000 test of the whole system has not been run yet.
 
 ## Limitations

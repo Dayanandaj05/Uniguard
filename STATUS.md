@@ -1,5 +1,15 @@
 # UniGuard status
-Updated: 2026-12-16. Keep this short: newest results first; move finished items to DONE.
+Updated: 2026-12-18. Keep this short: newest results first; move finished items to DONE.
+
+NEXT (Daya): run the final RWF test once (command in the docstring of `scripts/final_rwf_test.py`; smoke run passed 17 Dec; models and thresholds unchanged since). Then report and slides.
+
+OVERNIGHT 17-18 Dec (nothing below changed the live models; rules were set before results, `outputs/results/`)
+- Violence retraining, 11 models (`cache/kaggle_runs/cata2-{a,b}`): not adopted. RWF val AUC means: current 0.912; stronger augmentation 0.899; + RLVS 0.867; + RLVS + UCF normals 0.873. RLVS test AUC 0.92 (RWF only) vs 0.999 (RLVS mixed in). One pre-declared 3-model ensemble: AUC 0.906, not adopted (`cata_ensemble.json`).
+- Fall: motion features raise recall at 5% false alarms from 38% to 44%; under the 10-point bar, not adopted (`fall_model_compare.json`).
+- Suspicious: normal-vs-suspicious model won cross-validation (63% vs 54%) but at the live budget gave 27% vs 41% val recall; not adopted (`person_model_compare.json`, `person_binary.json`).
+- Explanations of CATA pass a deletion test on 120 validation fight clips (`faithfulness.json`): logit drop 1.03 vs 0.05 (top-3 attention frames vs random), 2.17 vs 0.91 (top-20% Grad-CAM area vs random rectangle).
+- Speed on M4 with all modules: about 4 to 5 fps on 720p (`speed.json`); not real time.
+- Dashboard shows each alert's evidence right after analysis; README rewritten.
 
 REALIGNED 2026-12-17 (Daya): the project unifies the three papers; fall detection is only one posture of paper 2.
 - Plan: shared YOLOv8 + DeepSORT; violence = paper 1 CATA (VideoMAE becomes a benchmark); distress = paper 2 postures (emotion left out for now); suspicious activity = paper 3 per-person CNN-LSTM with Grad-CAM. Gender detection: only later, if feasible.
@@ -45,9 +55,5 @@ DONE
 - Interface with evidence clips and review queue done; README rewritten. Second smoke run of the final test passed.
 - UCF-Crime (`e3_ucf.json`): anomaly vs normal AUC 0.91, 6-class macro F1 0.33; test has only 3 Assault, 5 Fighting, 5 Robbery. RWF model on Fighting vs Normal AUC 0.99 (5 positives). Test list used once.
 - Emotion cue (`emotion_fer2013.json`, `emotion_cue.json`): FER test accuracy 0.67; on distress tuning AUC 0.43. Not used in alerts.
-IN PROGRESS
-- Nothing running. Daya: final RWF test (once), try the interface, Telegram `.env`. Then report and slides.
-SCOPE (16-17 Dec)
-- Daya asked for the full build, finished ASAP, presentable at each stage. Submission 30+ days away. 27 h Kaggle GPU left.
-- Awaiting yes/no: Streamlit, UCF-Crime ~17 GB on Kaggle, FER-2013. Daya is creating the Telegram bot (token stays in their own terminal).
-- Then: interface, Telegram live, review queue + evidence clips, UCF MIL, emotion, E3/E7, report, slides.
+OPEN
+- Telegram: token stays in `.env`. Posture rules not evaluated on their own. Gender detection only if wanted later.
