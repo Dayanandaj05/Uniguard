@@ -74,7 +74,8 @@ def main() -> None:
         ".Critical{color:#c00}.Potential{color:#b70}.Normal{color:#080}</style>"
         "<h1>UniGuard: work in progress</h1><p>Violence and distress detection on recorded video. Clips are from "
         "public research datasets; not for redistribution. Not real time.</p>"
-        f"<h2>Demos</h2><div class=grid>{demos}</div><h2>Where the violence model looks (Grad-CAM)</h2>"
+        f"<h2>Demos</h2><p><b>These clips come from data used to train or tune the models. They show how the system "
+        "behaves, not how accurate it is; accuracy figures are in the tables below.</b></p><div class=grid>{demos}</div><h2>Where the violence model looks (Grad-CAM)</h2>"
         "<p>It is focused in some frames and misses the action in others.</p>"
         f"{cams}<h2>Results so far</h2>{results_html()}")
     print(OUT / "index.html")
