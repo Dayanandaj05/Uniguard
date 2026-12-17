@@ -19,7 +19,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 import torch
-import torchvision
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 
@@ -27,33 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from preprocess_rwf import MEAN, STD, motion_energy
 from src.features.windows import sample_indices
-from src.models.violence_head import ViolenceHead
+from src.models.cata import Model
 
 CONFIGS = {"baseline": (False, "mean"), "finetuned": (True, "mean"), "cata": (True, "cata")}
-
-
-class Model(torch.nn.Module):
-    """Per-frame MobileNetV2 features into the BiLSTM head."""
-
-    def __init__(self, finetune: bool, variant: str) -> None:
-        super().__init__()
-        weights = torchvision.models.MobileNet_V2_Weights.IMAGENET1K_V1
-        self.backbone = torchvision.models.mobilenet_v2(weights=weights).features
-        self.backbone.requires_grad_(False)
-        self.first_trained = 14 if finetune else len(self.backbone)  # last five blocks
-        self.backbone[self.first_trained:].requires_grad_(True)
-        self.head = ViolenceHead(variant)
-
-    def train(self, mode: bool = True) -> "Model":
-        super().train(mode)
-        self.backbone.eval()  # keep ImageNet batch-norm statistics
-        return self
-
-    def forward(self, x: torch.Tensor, motion: torch.Tensor) -> torch.Tensor:
-        b, t = x.shape[:2]
-        f = self.backbone(x.flatten(0, 1))
-        f = torch.nn.functional.adaptive_avg_pool2d(f, 1).flatten(1).view(b, t, -1)
-        return self.head(f, motion)[0]
 
 
 def rwf_items(split_csv: Path, root: Path) -> dict[str, list[tuple[Path, int]]]:

@@ -7,55 +7,58 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
+
+import cv2
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.actions.evidence import save_evidence
+from scripts.preprocess_rwf import motion_energy
 from src.app.pipeline import analyse
+from src.features.runtime import read_windows
+from src.features.windows import sample_indices, window_bounds
+from src.fusion.alerts import load_alerts_config
+from src.models.cata import load_cata, score
+from src.xai.gradcam import gradcam
 from src.person.fall_classifier import load_fall_model
 from src.frontend.tracks import deepsort_tracker, track_video, yolo_pose_detector
 from src.xai.render import render
 
 
-def load_scorers(video: Path, n_frames: int, fps: float, device: str):
-    """(violence, extras, fusion) for this video; each None (reason printed) if it cannot be built."""
+def load_violence(video: Path, weights: str = "weights/cata_rwf.pt"):
+    """The paper-1 CATA scorer for this video, with its heatmap; None (reason printed) if unavailable."""
     try:
-        from scripts.preprocess_rwf import motion_energy
-        from src.features.windows import sample_indices
-        from src.xai.gradcam import gradcam
-        from src.features.runtime import ViolenceScorer, read_windows, window_bounds
-
-        scorer = ViolenceScorer()
-    except (FileNotFoundError, ImportError) as exc:
+        model = load_cata(weights)
+    except FileNotFoundError as exc:
         print(f"violence scorer unavailable: {exc}", file=sys.stderr)
-        return None, None, None
-    bounds = window_bounds(n_frames, fps)
-    windows = read_windows(video, bounds)
-    feats = [scorer.features(w) for w in windows]
-    violence = lambda i: scorer.score(*feats[i])
+        return None
+
+    def read(start: int, end: int):
+        rgb = read_windows(video, [(start, end)])[0]
+        return rgb, motion_energy(rgb)
+
+    def violence(i: int):
+        return score(model, *read(*bounds[i]))
 
     def heat(start: int, end: int):
-        picks = start + sample_indices(end - start)
-        rgb = read_windows(video, [(start, end)])[0]
-        return picks, gradcam(scorer.backbone, scorer.heads, rgb, motion_energy(rgb))
+        return start + sample_indices(end - start), gradcam(model.backbone, [(model.head, 0.0, 1.0)], *read(start, end))
 
-    violence.heat = heat
-    try:
-        from scripts.fusion_features import all_frames
-        from src.features.videomae import finetuned_scorer
-        from src.fusion.category import VideoMAEOrFall
+    cap = cv2.VideoCapture(str(video))
+    bounds = window_bounds(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0)
+    cap.release()
+    violence.heat, violence.name, violence.bounds = heat, "CATA CNN-LSTM", bounds
+    return violence
 
-        fusion = VideoMAEOrFall()
-        pretrained, frames = finetuned_scorer(device), all_frames(video)
-    except (FileNotFoundError, ImportError, OSError) as exc:
-        print(f"fusion unavailable, using the max rule: {exc}", file=sys.stderr)
-        return violence, None, None
 
-    def extras(i: int):
-        s, e = bounds[i]
-        return pretrained([frames[s + int(j)] for j in sample_indices(e - s)]), float(feats[i][1].mean())
-
-    return violence, extras, fusion
+def alert_config(path: str = "configs/cata_thresholds.json"):
+    """Alert thresholds chosen for the CATA model on validation, when they have been computed."""
+    cfg = load_alerts_config()
+    if not Path(path).is_file():
+        return cfg
+    t = json.loads(Path(path).read_text())
+    return replace(cfg, t1_potential=t["t1_potential"], t2_critical=t["t2_critical"],
+                   release_threshold=t["t1_potential"] * 2 / 3)
 
 
 def main() -> None:
@@ -69,8 +72,8 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     video, out = Path(a.video), Path(a.out)
     tracked = track_video(video, yolo_pose_detector(a.weights, device), deepsort_tracker())
-    violence, extras, fusion = load_scorers(video, tracked["num_frames"], tracked["fps"], device)
-    result = analyse(tracked, violence, extras=extras, fusion=fusion, fall_model=load_fall_model())
+    violence = load_violence(video)
+    result = analyse(tracked, violence, alert_cfg=alert_config(), fall_model=load_fall_model())
     out.mkdir(parents=True, exist_ok=True)
     render(video, tracked, result, out / "annotated.mp4")
     save_evidence(video, tracked, result, out / "evidence", getattr(violence, "heat", None))

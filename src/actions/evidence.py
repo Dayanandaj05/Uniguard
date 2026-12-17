@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 
 from src.experts.distress import JOINTS
+from src.fusion.suspect import rank_suspects
 from src.xai.gradcam import overlay
 from src.xai.render import COLOURS, EDGES
 
@@ -43,7 +44,7 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
     if heat is not None:
         img = overlay(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), heat, strength=0.45)
     colour = COLOURS[alert["level"]]
-    role = "PERSON" if alert.get("module") == "Distress" else "SUSPECT"
+    role = "PERSON" if alert.get("module") == "Distress" else "POSSIBLE SUSPECT"
     for other, boxes in zip(tracked["track_ids"], tracked["boxes"]):
         if boxes[i] is None:
             continue
@@ -72,7 +73,7 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
                 cv2.circle(img, (int(k[j, 0]), int(k[j, 1])), 5, (0, 255, 255), -1, cv2.LINE_AA)
     note = "heatmap: where the CNN-LSTM looked" if heat is not None else "yellow: joints that triggered it"
     if not any(t in tracked["track_ids"] and tracked["boxes"][tracked["track_ids"].index(t)][i] is not None
-               for t in ids):
+               for t in ids) and ids:
         note = f"ID {', '.join(ids) or '-'} not tracked in this frame"
     lines = [f"{alert.get('module', '')} module: {alert['level']} - {alert.get('rule_fired', '')}",
              f"person chosen: {alert.get('attribution', {}).get('attribution_label', 'n/a')}; {note}"]
@@ -101,13 +102,20 @@ def save_evidence(video: Path, tracked: Mapping[str, Any], result: Mapping[str, 
         cap.release()
         if not frames:
             continue
-        ids = [t for t in str(alert.get("track_id")).split(",") if t in tracked["track_ids"]]
+        ids = [t for t in str(alert.get("track_id") or "").split(",") if t in tracked["track_ids"]]
         # the tagged person seen longest in this window goes first
         ids.sort(key=lambda t: -sum(b is not None for b in
                                     tracked["boxes"][tracked["track_ids"].index(t)][w["start_frame"]:w["end_frame"]]))
         heat = None
         if heat_fn is not None and alert.get("module") == "Violence":
             heat = heat_fn(w["start_frame"], w["end_frame"])
+        if heat is not None:
+            ranked = rank_suspects(tracked, w["start_frame"], w["start_frame"] + len(frames), heat[0], heat[1],
+                                   (frames[0].shape[1], frames[0].shape[0]), min_frames=len(frames) // 3)
+            ids = [t for t, _ in ranked[:2]]  # empty: better to name nobody than a bystander
+            alert["track_id"] = ",".join(ids) or None
+            label = "heuristic: heatmap and movement" if ids else "no one tracked long enough to single out"
+            alert["attribution"] = {"attribution_label": label, "track_ids": ids, "scores": dict(ranked[:5])}
         clip = []
         for k, f in enumerate(frames):
             i = w["start_frame"] + k

@@ -87,7 +87,8 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             present = {t_: present[t_] for t_ in (held or seen[:3])}
             attribution = attribute_violence_event(present)
             who = attribution["track_id"]
-            why = "violence score unavailable" if v_score is None else f"violence score {v_score:.2f}"
+            why = "violence score unavailable" if v_score is None else f"violence score {v_score:.2f}" + (
+                f" ({violence.name})" if hasattr(violence, "name") else "")
         if used != "max_rule" and not falls:
             why = f"violence score {pretrained:.2f} (fine-tuned VideoMAE)" if used == "videomae_or_fall" \
                 else f"fused score {p:.2f}"
