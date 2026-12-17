@@ -25,7 +25,8 @@ from sklearn.model_selection import train_test_split
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from preprocess_rwf import MEAN, STD, load_clip, motion_energy
+from preprocess_rwf import MEAN, STD, motion_energy
+from src.features.windows import sample_indices
 from src.models.violence_head import ViolenceHead
 
 CONFIGS = {"baseline": (False, "mean"), "finetuned": (True, "mean"), "cata": (True, "cata")}
@@ -78,16 +79,34 @@ def rlvs_items(root: Path, seed: int = 42) -> dict[str, list[tuple[Path, int]]]:
     return {"train": train, "val": val, "test": test}
 
 
+def load_small(path: Path) -> np.ndarray:
+    """16 uniform RGB frames at 224x224. Frames are shrunk as they are read: RLVS has long HD videos."""
+    cap, frames = cv2.VideoCapture(str(path)), []
+    while True:
+        ok, f = cap.read()
+        if not ok:
+            break
+        frames.append(cv2.resize(f, (224, 224)))
+    cap.release()
+    if not frames:
+        raise ValueError("no frames decoded")
+    return np.stack([cv2.cvtColor(frames[int(i)], cv2.COLOR_BGR2RGB) for i in sample_indices(len(frames))])
+
+
 def decode(items: list[tuple[Path, int]]) -> tuple[np.ndarray, np.ndarray]:
-    """Every readable clip as uint8 [N, 16, 224, 224, 3]; decoded once, held in memory."""
-    clips, labels = [], []
+    """Every readable clip as uint8 [N, 16, 224, 224, 3]; decoded once into one preallocated array."""
+    clips = np.zeros((len(items), 16, 224, 224, 3), np.uint8)
+    labels = np.zeros(len(items), int)
+    n = 0
     for path, label in items:
         try:
-            clips.append(load_clip(path))
-            labels.append(label)
+            clips[n] = load_small(path)
         except ValueError as e:
             print("skipped", path.name, e, flush=True)
-    return np.stack(clips), np.array(labels)
+            continue
+        labels[n] = label
+        n += 1
+    return clips[:n], labels[:n]
 
 
 def batch_tensors(clips: np.ndarray, train: bool, device: str) -> tuple[torch.Tensor, torch.Tensor]:
