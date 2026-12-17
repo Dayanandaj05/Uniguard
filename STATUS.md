@@ -23,17 +23,12 @@ DONE
 - Single-window videos now alert on one window (before, violence could never alert on a 5 s clip).
 - Speed on M4: about 2 to 5 fps with people tracked; not real time.
 - False alarms on MEVA (0.67 h, 15% of windows with a person): full system 3 alerts (4.5/h), fall only 2, violence only 4 (`false_alarms.json`; footage not hand-checked).
+- Category fusion (violence on log-odds, max with fall): violence AUC 0.92, falls 0.81 on tuning (`category_fusion_cv.json`). Replaces the old fusion.
+- Fall classifier beat the rule on new held-out CAUCAFall (`fall_heldout_cauca.json`): F1 0.81 vs 0.77, precision 0.85 vs 0.67, recall 0.78 vs 0.90. Adopted by the pre-set rule. On MEVA it raised 3 alerts against the rule's 2 (`false_alarms_current.json`).
+- Grad-CAM (`outputs/gradcam/`), local showcase page (`python scripts/build_showcase.py` -> `outputs/showcase/index.html`).
 IN PROGRESS
-- Nothing running. Report draft filled except the final RWF test comparison, citations and template.
-FOR DAYA TO DECIDE
-- Keep fusion, or switch the demo to the max rule? Switching now is a choice made after seeing held-out results, so say so in the report if you do. (Delete or rename `cache/fusion/fusion_model.joblib` to get the max rule.)
-- Run the final RWF comparison once: `python scripts/kaggle_job.py --user dayanandaj --name final-rwf-test --datasets vulamnguyen/rwf2000 -- scripts/final_rwf_test.py --confirm_frozen`
-DECISIONS made unsupervised
-- UTD-MHAD used although its page states no terms of use (approved by Daya). KTH: non-commercial. MEVA: CC BY 4.0.
-- Crouch gained a hip-to-ankle height cue (tuning data only). Only the fall rule raises alerts.
-- Hands over face stays not evaluated: no public dataset found.
-NEXT
-1. Daya: the two decisions above.
-2. Check the report draft against the college template; add the source paper citations.
-3. Slides and demo recording (demo videos in `outputs/demos/`).
-4. Telegram bot (create it and set TELEGRAM_BOT_TOKEN yourself).
+- Kaggle `finetune-vmae`. Then compare on validation, refit fusion, give Daya the final RWF test command (update `final_rwf_test.py` for the classifier first).
+SCOPE (16-17 Dec)
+- Daya asked for the full build, finished ASAP, presentable at each stage. Submission 30+ days away. 27 h Kaggle GPU left.
+- Awaiting yes/no: Streamlit, UCF-Crime ~17 GB on Kaggle, FER-2013. Daya is creating the Telegram bot (token stays in their own terminal).
+- Then: interface, Telegram live, review queue + evidence clips, UCF MIL, emotion, E3/E7, report, slides.
