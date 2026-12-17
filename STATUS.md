@@ -6,7 +6,7 @@ REALIGNED 2026-12-17 (Daya): the project unifies the three papers; fall detectio
 - Done: posture alerts (lying, crouching, hands over face, raising hands; not yet evaluated), tagged evidence clip + person image + heatmap (`src/actions/evidence.py`).
 - Paper-1 on RWF validation (256 clips, one seed, epoch picked on val; `cache/kaggle_runs/cata-rwf/out/cata_rwf.json`): AUC baseline 0.861, fine-tuned 0.871, CATA 0.912. CATA (`weights/cata_rwf.pt`) now decides violence alerts; VideoMAE is out of the live path.
 - Violence Grad-CAM does not localise the fighters in crowds; the pipeline names nobody when no one is tracked for a third of the window.
-- Running on Kaggle: `cata-rlvs2`, `ucf-person`, `cata-thresholds` (copy its json to `configs/cata_thresholds.json`; until then VideoMAE's 0.30/0.80 are used). Then scripts/train_person_crime.py locally and wire it in.
+- Running on Kaggle: `cata-rlvs2`, `ucf-person`. CATA alert thresholds applied from validation: Potential 0.204, Critical 0.994 (`configs/cata_thresholds.json`). Then scripts/train_person_crime.py locally and wire it in.
 - Hold the final RWF test until the realigned system is frozen (scripts/final_rwf_test.py still tests the old one).
 
 DONE
