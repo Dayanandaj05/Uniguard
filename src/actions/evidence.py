@@ -71,6 +71,9 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
             if k[j, 2] >= 0.3:
                 cv2.circle(img, (int(k[j, 0]), int(k[j, 1])), 5, (0, 255, 255), -1, cv2.LINE_AA)
     note = "heatmap: where the CNN-LSTM looked" if heat is not None else "yellow: joints that triggered it"
+    if not any(t in tracked["track_ids"] and tracked["boxes"][tracked["track_ids"].index(t)][i] is not None
+               for t in ids):
+        note = f"ID {', '.join(ids) or '-'} not tracked in this frame"
     lines = [f"{alert.get('module', '')} module: {alert['level']} - {alert.get('rule_fired', '')}",
              f"person chosen: {alert.get('attribution', {}).get('attribution_label', 'n/a')}; {note}"]
     banner = np.full((44, img.shape[1], 3), 25, np.uint8)

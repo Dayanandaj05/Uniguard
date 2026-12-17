@@ -81,8 +81,10 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             category = "violence"
             present = {tid: _boxes_array(b, s, e) for tid, b in zip(tracked["track_ids"], tracked["boxes"])
                        if any(x is not None for x in b[s:e])}
-            # tag only people visible for at least a third of the window, when there are any
-            present = {t_: b for t_, b in present.items() if np.isfinite(b[:, 0]).mean() >= 1 / 3} or present
+            # choose among people the tracker held: a third of the window, else the three longest seen
+            seen = sorted(present, key=lambda t_: -np.isfinite(present[t_][:, 0]).sum())
+            held = [t_ for t_ in seen if np.isfinite(present[t_][:, 0]).mean() >= 1 / 3]
+            present = {t_: present[t_] for t_ in (held or seen[:3])}
             attribution = attribute_violence_event(present)
             who = attribution["track_id"]
             why = "violence score unavailable" if v_score is None else f"violence score {v_score:.2f}"
