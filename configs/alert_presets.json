@@ -1,0 +1,25 @@
+{
+  "source": "outputs/results/alarm_budget_sweep.json (thresholds set on normal tuning clips; scripts/budget_sweep.py)",
+  "standard": {
+    "false_alarm_budget": 0.1,
+    "violence_potential": 0.6910329461097718,
+    "fall": 0.7955513468013466,
+    "suspicious": 0.965309500694275,
+    "recall": {
+      "violence_rwf_val": 0.7931034482758621,
+      "fall_loso": 0.5229357798165137,
+      "suspicious_ucf_val": 0.5211267605633803
+    }
+  },
+  "strict": {
+    "false_alarm_budget": 0.05,
+    "violence_potential": 0.9590055942535402,
+    "fall": 0.8410906223406225,
+    "suspicious": 0.9759554862976075,
+    "recall": {
+      "violence_rwf_val": 0.7034482758620689,
+      "fall_loso": 0.3761467889908257,
+      "suspicious_ucf_val": 0.4084507042253521
+    }
+  }
+}

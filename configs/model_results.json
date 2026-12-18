@@ -1,0 +1,22 @@
+{
+  "source": "scripts/write_model_results.py from outputs/results and cache/kaggle_runs",
+  "violence_cata": {
+    "test_auc": 0.8734,
+    "test_f1": 0.7393617021276595,
+    "val_auc": 0.9116495806150978,
+    "n_test": 400,
+    "from": "final_rwf_test.json; cata_rwf.json"
+  },
+  "suspicious": {
+    "test_auc": 0.8289361702127659,
+    "n_test": 197,
+    "from": "e4_person_crime.json"
+  },
+  "fall": {
+    "test_f1": 0.8125,
+    "test_precision": 0.8478260869565217,
+    "test_recall": 0.78,
+    "n_test": 100,
+    "from": "fall_heldout_cauca.json"
+  }
+}

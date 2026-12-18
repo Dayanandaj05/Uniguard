@@ -28,6 +28,9 @@ def analyse_tab() -> None:
         + sorted((ROOT / "cache" / "sample_clips").rglob("*.avi"))
     pick = st.selectbox("...or a sample clip (training / tuning data)", [None, *samples],
                         format_func=lambda p: "-" if p is None else f"{p.parent.name}/{p.name}")
+    preset = st.radio("Alert setting", ["standard", "strict"], horizontal=True,
+                      help="Strict allows fewer false alarms (5% of normal clips) and misses more events; "
+                           "standard allows 10% and catches more.")
     if st.button("Analyse", type="primary", disabled=upload is None and pick is None):
         folder = RUNS / time.strftime("%Y%m%d-%H%M%S")
         folder.mkdir(parents=True)
@@ -37,7 +40,8 @@ def analyse_tab() -> None:
         else:
             video = pick
         with st.spinner("Tracking and scoring. This is slower than real time."):
-            done = subprocess.run([sys.executable, "scripts/run_pipeline.py", str(video), "--out", str(folder)],
+            done = subprocess.run([sys.executable, "scripts/run_pipeline.py", str(video), "--out", str(folder),
+                                   "--preset", preset],
                                   cwd=ROOT, capture_output=True, text=True)
         if done.returncode:
             friendly = [ln for ln in done.stderr.splitlines() if ln.startswith("error:")]
@@ -82,6 +86,44 @@ def show_alert(alert: dict) -> None:
         right.image(alert["crop_path"], caption="person image")
     if alert.get("heatmap_path") and Path(alert["heatmap_path"]).is_file():
         right.image(alert["heatmap_path"], caption="Grad-CAM: where the model looked")
+
+
+PIPELINE = """digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eeeeee", fontsize=11];
+  video [label="Video"]; track [label="People tracking\\nYOLOv8-pose + DeepSORT", fillcolor="#dbe9f6"];
+  v [label="Violence (paper 1)\\nCATA MobileNetV2-BiLSTM", fillcolor="#f9d9d9"];
+  d [label="Distress (paper 2)\\nposture rules + fall classifier", fillcolor="#fdebc8"];
+  s [label="Suspicious activity (paper 3)\\nper-person CNN-LSTM", fillcolor="#dcf0d8"];
+  alert [label="Alert logic\\nNormal / Potential / Critical", fillcolor="#e6dff2"];
+  ev [label="Evidence\\nclip, suspect image, Grad-CAM", fillcolor="#e6dff2"]; tg [label="Telegram + dashboard", fillcolor="#e6dff2"];
+  video -> track; track -> v; track -> d; track -> s; v -> alert; d -> alert; s -> alert; alert -> ev -> tg; }"""
+
+def _models() -> list[tuple[str, str, str, str]]:
+    r = json.loads((ROOT / "configs" / "model_results.json").read_text())
+    v, s, f = r["violence_cata"], r["suspicious"], r["fall"]
+    return [("Violence: CATA (paper 1)", "RWF-2000", f"AUC {v['test_auc']:.3f}, F1 {v['test_f1']:.2f} on {v['n_test']} test clips (validation AUC {v['val_auc']:.3f})",
+             "MobileNetV2 features + BiLSTM + temporal attention; decides violence alerts; attention and Grad-CAM explain them"),
+            ("Suspicious activity: per-person CNN-LSTM (paper 3)", "UCF-Crime subset", f"AUC {s['test_auc']:.3f} on {s['n_test']} test videos",
+             "Scores each tracked person; trained on video-level labels (multiple-instance learning)"),
+            ("Fall classifier (paper 2)", "UR Fall + GMDCSA24; tested on CAUCAFall",
+             f"F1 {f['test_f1']:.2f} (precision {f['test_precision']:.2f}, recall {f['test_recall']:.2f}) on {f['n_test']} held-out clips",
+             "Random forest on pose features from the tracker"),
+            ("Posture rules (paper 2)", "thresholds tuned on staged clips", "evaluated on held-out clips; no hands-over-face or raising-hands examples exist",
+             "Lying down, hands over face, raising hands (held for a set time); crouching is off")]
+
+
+def models_tab() -> None:
+    st.graphviz_chart(PIPELINE)
+    st.markdown("**Models and held-out results** (details: `notebooks/UniGuard_quantitative_analysis.ipynb`)")
+    st.table([{"Model": m, "Data": d, "Result": r, "Role": n} for m, d, r, n in _models()])
+    presets = ROOT / "configs" / "alert_presets.json"
+    if presets.is_file():
+        p = json.loads(presets.read_text())
+        st.markdown("**Alert settings**")
+        st.table([{"Setting": k, "False-alarm budget": f"{p[k]['false_alarm_budget']:.0%}",
+                   "Violence recall (RWF val)": f"{p[k]['recall']['violence_rwf_val']:.0%}",
+                   "Fall recall": f"{p[k]['recall']['fall_loso']:.0%}",
+                   "Suspicious recall (UCF val)": f"{p[k]['recall']['suspicious_ucf_val']:.0%}"} for k in ("standard", "strict")])
+    st.caption("Alerts ask a person to look. Few false alarms is bought with missed events.")
 
 
 def review_tab() -> None:
@@ -129,8 +171,10 @@ st.set_page_config(page_title="UniGuard", layout="wide")
 st.title("UniGuard")
 st.caption("Violence, distress posture and suspicious activity in recorded video. "
            "A prototype: alerts ask a person to look.")
-first, second = st.tabs(["Analyse", "Review alerts"])
+first, second, third = st.tabs(["Analyse", "Review alerts", "Pipeline and models"])
 with first:
     analyse_tab()
 with second:
     review_tab()
+with third:
+    models_tab()

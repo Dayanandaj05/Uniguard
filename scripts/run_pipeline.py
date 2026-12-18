@@ -53,7 +53,7 @@ def load_violence(video: Path, weights: str = "weights/cata_rwf.pt"):
     return violence
 
 
-def confirmed(violence, device: str = "cpu"):
+def confirmed(violence, device: str = "cpu", t1: float | None = None):
     """CATA's scorer with VideoMAE confirming flagged windows, when configs/violence_confirm.json switches it on."""
     from src.experts.violence_confirm import load_config, with_confirmation
     from src.features.videomae import finetuned_scorer
@@ -61,8 +61,20 @@ def confirmed(violence, device: str = "cpu"):
     cfg = load_config()
     if violence is None or cfg is None:
         return violence
-    t1 = alert_config().t1_potential
+    t1 = alert_config().t1_potential if t1 is None else t1
     return with_confirmation(violence, finetuned_scorer(device), t1, cfg["t_confirm"], cfg.get("downgrade", 0.5))
+
+
+def apply_preset(name: str | None, cfg, fall_model, suspicious):
+    """Alert thresholds of a preset in configs/alert_presets.json (strict = 5% false-alarm budget, standard = 10%)."""
+    if name is None:
+        return cfg, fall_model
+    preset = json.loads(Path("configs/alert_presets.json").read_text())[name]
+    t1 = preset["violence_potential"]
+    if suspicious is not None:
+        suspicious.threshold = preset["suspicious"]
+    return (replace(cfg, t1_potential=t1, release_threshold=t1 * 2 / 3),
+            None if fall_model is None else dict(fall_model, threshold=preset["fall"]))
 
 
 def alert_config(path: str = "configs/cata_thresholds.json"):
@@ -80,6 +92,7 @@ def main() -> None:
     ap.add_argument("video")
     ap.add_argument("--out", required=True)
     ap.add_argument("--weights", default="weights/yolov8n-pose.pt")
+    ap.add_argument("--preset", choices=["strict", "standard"], help="alert thresholds; default is what the config files hold")
     a = ap.parse_args()
     import torch
 
@@ -89,13 +102,15 @@ def main() -> None:
         tracked = track_video(video, yolo_pose_detector(a.weights, device), deepsort_tracker())
     except ValueError as exc:  # unreadable, empty or non-video file: say so plainly, no traceback
         sys.exit(f"error: cannot read this video ({exc}). Use an MP4 or AVI that plays in a normal player.")
-    violence = confirmed(load_violence(video), device)
+    t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
+    violence = confirmed(load_violence(video), device, t1)
     try:
         suspicious = SuspiciousExpert(video, tracked)
     except FileNotFoundError as exc:
         print(f"suspicious-activity module off: {exc}", file=sys.stderr)
         suspicious = None
-    result = analyse(tracked, violence, alert_cfg=alert_config(), fall_model=load_fall_model(), suspicious=suspicious)
+    cfg, fall_model = apply_preset(a.preset, alert_config(), load_fall_model(), suspicious)
+    result = analyse(tracked, violence, alert_cfg=cfg, fall_model=fall_model, suspicious=suspicious)
     out.mkdir(parents=True, exist_ok=True)
     render(video, tracked, result, out / "annotated.mp4")
     save_evidence(video, tracked, result, out / "evidence", getattr(violence, "heat", None))
