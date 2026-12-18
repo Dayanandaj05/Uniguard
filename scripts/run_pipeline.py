@@ -49,7 +49,20 @@ def load_violence(video: Path, weights: str = "weights/cata_rwf.pt"):
     bounds = window_bounds(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0)
     cap.release()
     violence.heat, violence.name, violence.bounds = heat, "CATA CNN-LSTM", bounds
+    violence.frames = lambda i: read(*bounds[i])[0]
     return violence
+
+
+def confirmed(violence, device: str = "cpu"):
+    """CATA's scorer with VideoMAE confirming flagged windows, when configs/violence_confirm.json switches it on."""
+    from src.experts.violence_confirm import load_config, with_confirmation
+    from src.features.videomae import finetuned_scorer
+
+    cfg = load_config()
+    if violence is None or cfg is None:
+        return violence
+    t1 = alert_config().t1_potential
+    return with_confirmation(violence, finetuned_scorer(device), t1, cfg["t_confirm"], cfg.get("downgrade", 0.5))
 
 
 def alert_config(path: str = "configs/cata_thresholds.json"):
@@ -73,7 +86,7 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     video, out = Path(a.video), Path(a.out)
     tracked = track_video(video, yolo_pose_detector(a.weights, device), deepsort_tracker())
-    violence = load_violence(video)
+    violence = confirmed(load_violence(video), device)
     try:
         suspicious = SuspiciousExpert(video, tracked)
     except FileNotFoundError as exc:
