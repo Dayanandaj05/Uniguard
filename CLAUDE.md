@@ -36,12 +36,12 @@
 - Scene features: frozen ImageNet MobileNetV2, 1280-d per frame, float16, plus motion energy (mean abs grayscale diff / 255, length 16). Cheap to cache; P1 fine-tunes, ours does not (state as a deviation).
 - Own violence head: BiLSTM (128/dir, dropout 0.4), variants `mean`, `attn`, `cata` (attention + motion-energy embedding; our own reading of P1's abstract).
 - Pretrained expert: `lmazzon70/videomae-base-short-finetuned-rwf2000` as a reference baseline (Fight = label index 0). Training data is undocumented, so it is not a clean comparison.
-- Front-end (T1): YOLOv8-pose as the single person detector plus deep-sort-realtime (pose gives boxes and 17 COCO keypoints). TODO: not yet built or confirmed.
+- Front-end: YOLOv8-pose as the single person detector plus deep-sort-realtime (boxes and 17 COCO keypoints), `src/frontend/tracks.py`. Built and used by every module.
 - Pose rules (T1): fall, crouch, hands-over-face, aggressive motion on COCO-17; thresholds in `configs/pose_rules.yaml`, tuned on the tuning clips only. Missing keypoints give "unknown", never "safe".
-- Fusion (T1): logistic regression predicting P(abnormal), trained only on carved validation rows plus distress tuning and normal clips. Category = dominant expert. Grouped-CV fallback if the pretrained expert looks leaky.
+- Live decision path (since 17 Dec): per-module alerts, no learned fusion. Violence = paper-1 CATA (`weights/cata_rwf.pt`), distress = posture rules + fall classifier, suspicious = paper-3 per-person CNN-LSTM; `src/app/pipeline.py` `analyse()` feeds the alert state machine. The logistic fusion and VideoMAE are comparisons only. Thresholds: false-alarm budget presets in `configs/alert_presets.json` (standard 10% is live in the config files, strict 5%). An optional VideoMAE confirmation of CATA alerts (`src/experts/violence_confirm.py`, `configs/violence_confirm.json`) is OFF: it failed its pre-declared adoption rule.
 - Alerts: Normal / Potential / Critical state machine (2-window persistence, hysteresis, 30 s cooldown, dedupe); attribution is heuristic and labelled so; Telegram is dry-run by default.
-- Explainability: annotated MP4 from real signals (attention timeline, pose overlay, templated rationale). No free-form generated text. Grad-CAM is T3.
-- Excluded: gender inference (ethics, unused by P2's rules). Emotion is optional T3.
+- Explainability: annotated MP4 from real signals, per-alert evidence (tagged clip, person image, Grad-CAM heatmap; `src/actions/evidence.py`, `src/xai/`). No free-form generated text.
+- Excluded: gender inference (decided 18 Dec: skipped for ethical and accuracy reasons; state it as left out). Emotion CNN is trained (FER-2013) but not used in alerts (no signal on our distress clips).
 
 ## 6. Repo layout (as set up so far)
 - `OFFLINE_RULES.md`: rules for agents (no web, synthetic-data and test-set rules).
@@ -53,7 +53,7 @@
 - `src/person/pose_rules.py`: COCO-17 distress rules.
 - `src/fusion/{fusion,alerts,attribution}.py`: logistic-regression fusion, alert state machine, heuristic attribution.
 - `src/actions/{alert_record,telegram}.py`: alert JSON and Telegram sender (dry-run by default).
-- `src/{app,experts,features,frontend,ingest,xai}/`: empty packages (only `__init__.py`).
+- `src/app/{pipeline,dashboard}.py`: video-to-alerts and the Streamlit interface. `src/experts/{distress,suspicious,person_clips,emotion,violence_confirm}.py`, `src/features/{windows,runtime,videomae}.py`, `src/frontend/tracks.py`, `src/xai/{gradcam,render}.py`, `src/models/{violence_head,cata,person_crime}.py`, `src/person/fall_classifier.py`. (`src/ingest/` is still empty.)
 - `scripts/predict.py`: inference with a trained head checkpoint. `scripts/eval_pose_rules.py`: pose-rule evaluation on labelled keypoint JSON.
 - `scripts/eval_videomae.py`: first-prompt VideoMAE script, separate from the Kaggle one.
 - `scripts/preprocess_rwf.py`, `scripts/eval_pretrained_videomae.py`: the Kaggle preprocessing and VideoMAE scoring scripts.
@@ -82,7 +82,8 @@ python scripts/train_violence_kaggle.py --out cache/uniguard_out --variants cata
 python scripts/eval_test.py --out cache/uniguard_out --res_out outputs/results --hyperparameters_frozen
 ```
 - `eval_test.py` has ALREADY been run once. Do not run it again; a rerun needs `--allow_rerun` and a note in the report.
-- Demo / end-to-end video command: TODO (front-end and runtime scorer not built yet).
+- End to end: `python scripts/run_pipeline.py VIDEO --out DIR [--preset strict|standard]`; interface: `streamlit run src/app/dashboard.py`; install check: `python scripts/verify_install.py`.
+- Kaggle jobs: `python scripts/kaggle_job.py --user dayanandaj --name NEW_NAME [--datasets ...] [--kernels ...] -- scripts/X.py` (the job clones the pushed repo at HEAD; commit and push first; names must be new).
 
 
 ## 8. Current status
