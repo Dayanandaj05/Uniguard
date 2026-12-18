@@ -131,7 +131,34 @@ def main() -> None:
         ])
 
         d.new()
-        d.title("3. Model -> dataset -> train / test -> performance")
+        d.title("3. Datasets: what each is and why we use it")
+        d.table(["Dataset", "What it is", "Purpose in UniGuard", "How it is split / used"],
+                [["RWF-2000", "2,000 real surveillance clips (5 s): fights vs non-fights, from public video.", "Main violence benchmark: trains and tests the violence models (paper 1's setting).", "1,344 train / 256 validation (carved by source group so no scene leaks); official 400-clip val folder used as the test set, scored once."],
+                 ["RLVS (Real Life Violence Situations)", "2,000 clips of real-life fights and non-fights.", "Second violence dataset, to check paper 1's 97% claim and test generalisation.", "Own 70/15/15 split by file: 1,400 / 300 / 300."],
+                 ["UCF-Crime (subset)", "Long surveillance videos of crimes (assault, burglary, fighting, robbery, shoplifting) and normal footage; labelled per video only.", "Trains and tests the per-person suspicious-activity model (paper 3) and supplies normal clips for false-alarm limits.", "410 train / 111 val / 197 test (authors' test list, scored once)."],
+                 ["UR Fall + GMDCSA24", "Staged falls and everyday activities, filmed with a camera (230 clips used, 109 falls).", "Teach and tune fall and posture detection (paper 2's distress cues) because real distress footage is not available.", "Tuning clips (161) and leave-one-subject-out cross-validation. GMDCSA24 subjects 1 and 4 held out for the pose-rule test."],
+                 ["CAUCAFall", "Staged falls plus look-alike activities (kneel, sit down, pick up object).", "Independent check that the fall classifier works on new people.", "Held out: 100 clips, scored once, never tuned on."],
+                 ["UTD-MHAD and KTH", "Short clips of human actions (crouching, arm motions).", "Check the crouch and arm-motion posture rules on people the rules never saw.", "Held-out subjects, thresholds frozen first."],
+                 ["MEVA (school cameras)", "Real, unscripted normal footage, CC BY 4.0 (0.67 h used).", "Measures false alarms on ordinary scenes, which no staged dataset can show.", "Never tuned on; alerts not hand-checked."],
+                 ["FER-2013", "About 36,000 small face images in 7 emotion classes.", "Emotion cue from paper 2; trained but excluded from alerts because it did not separate distress on our clips.", "25,838 train / 2,871 val / 7,178 official test."],
+                 ["ImageNet and Kinetics (pretraining only)", "Large general image and video collections.", "MobileNetV2 starts from ImageNet; VideoMAE starts from Kinetics. This gives the models general visual knowledge before our small datasets.", "Not used for testing."]],
+                [1.2, 2.0, 2.0, 1.9])
+
+        d.title("4. The models in plain words: why and what for")
+        d.table(["Model", "What it does", "Why we use it", "Used for"],
+                [["YOLOv8-pose + DeepSORT", "Finds every person in each frame with 17 body points and keeps a consistent ID per person.", "One shared front end gives all modules people and tracks, so alerts can name who.", "Feeds distress and suspicious modules; person tags on evidence."],
+                 ["CATA: MobileNetV2 + BiLSTM + attention (paper 1)", "Turns 16 frames into features, reads them in time order, and weights the frames that matter most (attention).", "Violence is a pattern over time, not one frame; attention also shows which moments drove the decision.", "Live violence alerts; the attention timeline and Grad-CAM explain them."],
+                 ["Baseline and fine-tuned variants", "Same network without attention, and with the image backbone also trained.", "Reproduce paper 1's comparison to see whether attention helps.", "Comparison only (CATA best on RWF val: AUC 0.912 vs 0.861 / 0.871)."],
+                 ["VideoMAE (pretrained and fine-tuned)", "Large video transformer pretrained on Kinetics, tested as is and after fine-tuning on RWF.", "A strong outside reference, to show how our smaller model compares.", "Benchmark only; not in the live alert path."],
+                 ["Per-person CNN-LSTM (paper 3)", "Scores each tracked person's crop sequence as suspicious or normal.", "Training labels exist only per video, so it learns which person-clips likely carry the crime (multiple-instance learning).", "Suspicious-activity alerts with a Grad-CAM heatmap on the flagged person."],
+                 ["Fall classifier (random forest)", "Judges a fall from pose features such as torso angle, drop speed and body aspect ratio.", "Pose rules alone gave many false alarms; the forest was more precise on new people.", "Fall alerts (distress module)."],
+                 ["Posture rules", "Plain thresholds on body points: lying down, crouching, hands over face, raising hands.", "Paper 2 uses posture cues; rules are transparent and need little data.", "Other distress alerts, with hold times to avoid brief false hits."],
+                 ["Emotion CNN", "Classifies facial emotion.", "Paper 2's emotion cue.", "Trained and evaluated, not used in alerts."],
+                 ["Alert state machine", "Turns window scores into Normal, Potential or Critical with persistence and cooldown.", "A single noisy score should not raise an alarm.", "Decides when Telegram and the dashboard are notified."],
+                 ["Grad-CAM", "Highlights the image regions that pushed a model's score up.", "Makes alerts explainable, which is the project's main theme (paper 3).", "Heatmap in the evidence and dashboard."]],
+                [1.45, 2.0, 2.0, 1.65])
+
+        d.title("5. Model -> dataset -> train / test -> performance")
         d.para("Test = scored once on held-out data. 'Val' = used to choose epochs and thresholds, so optimistic. AUC = area under ROC; "
                "Acc = accuracy; P = precision; R = recall. Every number comes from a script output file (listed at the end).", 7.5)
         head = ["Model", "Dataset", "Train / validation", "Test set", "Performance"]
@@ -143,7 +170,7 @@ def main() -> None:
              "Val AUC: baseline 0.861, fine-tuned 0.871, CATA 0.912. Val acc at 0.5: 0.777 / 0.797 / 0.836. CATA val P 0.876, R 0.828, F1 0.851."],
             ["Same three variants", "RLVS", "1,400 train / 300 val (own split)", "300 test clips (scored once)",
              "Test acc: baseline 0.950, fine-tuned 0.977, CATA 0.957; AUC 0.997 / 0.998 / 0.999. Paper reports 97%. Variants not clearly separated."],
-            ["Pretrained VideoMAE (lmazzon70), reference only", "RWF-2000 (unknown training data)", "none (zero-shot); threshold 0.985 from val", "400 official-val clips",
+            ["Pretrained VideoMAE (lmazzon70), reference only", "RWF-2000", "None (zero-shot; its own training data is undocumented); threshold 0.985 from val", "400 official-val clips",
              "Val AUC 0.934, acc 0.902. Test AUC 0.886 (CI 0.841 to 0.927), acc 0.800, P 0.775, R 0.845."],
             ["VideoMAE fine-tuned on our split (benchmark, not live)", "RWF-2000", "1,344 train / 256 val, 10 epochs", "Final test pending",
              "Val AUC 0.991, acc 0.96 at 0.5 (optimistic: epoch picked on val). Note: this model family was scored on this test set once before fine-tuning."],
@@ -160,7 +187,7 @@ def main() -> None:
         ]
         d.table(head, rows, wd)
 
-        d.title("4. Live system: alert settings and what they cost")
+        d.title("6. Live system: alert settings and what they cost")
         d.para("Thresholds were chosen on validation and tuning clips by one pre-set rule: each module fires on at most 5% of normal tuning clips. "
                "A 10% budget is the planned next setting (switch after the final test). Tuning-clip numbers are optimistic.", 7.5)
         d.table(["Module", "Setting", "Recall at 5% budget (live)", "Recall at 10% budget", "Before tuning"],
@@ -173,7 +200,7 @@ def main() -> None:
                  ["5% budget (live)", "12%", "72%", "2 alerts (3.0 per hour)"],
                  ["10% budget (planned)", "19%", "87%", "3 alerts (4.5 per hour)"]], [2.0, 1.9, 1.5, 1.7])
 
-        d.title("5. Explainability and speed")
+        d.title("7. Explainability and speed")
         d.bullets([
             "Attention deletion test (120 RWF validation fight clips): removing the top-3 attended frames lowers the violence logit by 1.03, vs 0.05 for random frames (difference 0.98, CI 0.80 to 1.19).",
             "Grad-CAM deletion test: greying the top-20% heatmap area lowers the logit by 2.17, vs 0.91 for a random rectangle (difference 1.26, CI 0.88 to 1.65).",
@@ -181,7 +208,7 @@ def main() -> None:
             "Speed on a MacBook Air M4 with all modules: about 4 to 5 fps on 720p video. Not real time.",
         ])
 
-        d.title("6. Overnight experiments (nothing adopted; rules set before results)")
+        d.title("8. Overnight experiments (nothing adopted; rules set before results)")
         d.table(["Experiment", "Result", "Decision"],
                 [["Violence retraining, 11 models (more augmentation; + RLVS; + RLVS and UCF normals)", "RWF val AUC means: current 0.912, stronger aug 0.899, + RLVS 0.867, + RLVS and UCF normals 0.873. RLVS test AUC 0.92 with RWF-only training vs 0.999 when RLVS is mixed in.", "Not adopted"],
                  ["3-model ensemble (declared in advance)", "AUC 0.906, recall 0.75, false alarms 0.126", "Not adopted"],
@@ -189,7 +216,7 @@ def main() -> None:
                  ["Suspicious: normal-vs-suspicious model", "Cross-validation recall 63% vs 54%, but 27% vs 41% at the live budget", "Rejected"]],
                 [2.4, 3.5, 1.2])
 
-        d.title("7. Honest limits and what is left")
+        d.title("9. Honest limits and what is left")
         d.bullets([
             "Our violence accuracy on RWF-2000 (test accuracy about 0.75 for the BiLSTM heads; CATA val accuracy 0.84) is below the roughly 94% published for RWF-2000, and below paper 1's 97% on RLVS (we got 0.957 on our own RLVS split). Only paper 1's abstract was available, so CATA is our interpretation.",
             "Suspicious-activity categories are unreliable (6-class macro F1 about 0.3); UCF test has only 3 Assault, 5 Fighting and 5 Robbery videos. Falls have few subjects.",
