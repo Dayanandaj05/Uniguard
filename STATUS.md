@@ -3,6 +3,11 @@ Updated: 2026-12-18 (final test done). Keep this short: newest results first; mo
 
 NEXT: report and slides (college template needed). Optional: more fall data.
 
+OVERNIGHT 18 Dec (run-at-full-speed pass)
+- Fall classifier with Le2i (190 clips, 4 scenes; `fall_more_data.json`, rule fixed in commit before results): NOT adopted. Mean recall (Le2i leave-scene-out pooled, CAUCAFall) at the 5% setting 10.8% -> 20.6%, a gain of 9.8 points against the 10 needed; CAUCAFall AUC 0.906 -> 0.923; false alarms 0% on both. Live classifier unchanged. Le2i leave-scene-out AUC is lower for B (0.70 vs 0.76), so the gain is thin. CAUCAFall used a second time (no tuning).
+- Speed: tracking 2 fps -> 13-14 fps (DeepSORT appearance network on MPS, batched; tracks and keypoints identical on 4 clips); CATA, Grad-CAM and person model on MPS (scores equal to 1e-6); seeking instead of decoding. End to end 7.5 to 8.7 fps on 720p clips (`benchmark_pipeline.py`).
+- CATA distillation from fine-tuned VideoMAE: running on Kaggle (`cata-distill`); rule in `scripts/train_cata_distill.py` commit.
+
 COMPLETION PASS 18 Dec (plan: finish end to end; report and slides excluded; rules written in commits before results)
 - VideoMAE as a confirmation of CATA alerts: NOT adopted by the pre-declared rule (`violence_confirm.json`, `configs/violence_confirm.json` enabled=false). Combined rule on RWF val / RLVS test: false alarms 14.4% -> 0% and 15.3% -> 2.0%, F1 0.833 -> 0.854 and 0.843 -> 0.862, but RLVS recall 84.0% -> 77.3% (loss 6.7 points, limit 5). VideoMAE AUC on RLVS, which it never saw: 0.988 (CATA 0.921). Switch on by setting enabled=true; the decision is Daya's.
 - Posture cues alone on held-out clips (`posture_cues.json`): lying down (3 s) P 0.74 R 0.42 F1 0.54 against fall clips as a proxy, false alarms 2.8%; crouching (off live; at 1 s) P 0.12 R 0.27; hands over face and raising hands cannot be evaluated (no clip contains them), false alarms 0.5% and 0.9% on ordinary activity.
