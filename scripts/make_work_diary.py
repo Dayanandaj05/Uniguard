@@ -117,7 +117,7 @@ def main() -> None:
             "Models: trained or fine-tuned five learned models (violence CATA, fine-tuned VideoMAE benchmark, per-person suspicious-activity CNN-LSTM, fall classifier, emotion CNN) plus rule-based posture detection. Heavy training ran on Kaggle GPUs.",
             "Pipeline: video -> YOLOv8-pose + DeepSORT person tracking -> three modules in parallel (violence, distress, suspicious activity) -> alert state machine (Normal / Potential / Critical) -> evidence (person-tagged clip, suspect image, Grad-CAM heatmap) -> Telegram and Streamlit dashboard.",
             "Realignment: after the first design drifted toward fall detection, the project was re-centred on the three papers. Emotion was left out of alerts (weak on our data); gender detection is deferred.",
-            "False alarms: cut with a rule fixed beforehand (each module may fire on at most 5% of normal tuning clips). Normal clips with an alert 72% -> 12%; MEVA alerts 43 -> 3 per hour. Cost: lower recall (tables below).",
+            "False alarms: cut with a rule fixed beforehand (each module may fire on at most 5% of normal tuning clips). Normal clips with an alert 72% -> 12%; MEVA alerts 43 -> 3 per hour. Cost: lower recall (tables below). The final RWF-2000 test was run once and is in the performance table.",
             "Checks: explanations pass a deletion test; 112 unit tests pass; overnight retraining (11 violence models, an ensemble, new fall and person models) was evaluated and not adopted because none beat the current ones by rules set beforehand.",
         ])
 
@@ -166,14 +166,14 @@ def main() -> None:
         rows = [
             ["Violence: BiLSTM heads on frozen MobileNetV2 (mean, attn, cata); 3 seeds each", "RWF-2000", "1,344 train / 256 val", "400 official-val clips (scored once)",
              "Test AUC mean 0.825, attn 0.822, cata 0.827 (ensemble 95% CI about 0.77 to 0.88); accuracy 0.74 to 0.75 at max-F1 threshold; recall 0.82 to 0.88. Variants statistically tied."],
-            ["Violence, paper 1 reproduction: baseline / fine-tuned MobileNetV2-BiLSTM / CATA (live model: CATA)", "RWF-2000", "1,344 train / 256 val (epoch picked on val)", "Final test pending (one run, command prepared)",
-             "Val AUC: baseline 0.861, fine-tuned 0.871, CATA 0.912. Val acc at 0.5: 0.777 / 0.797 / 0.836. CATA val P 0.876, R 0.828, F1 0.851."],
+            ["Violence, paper 1 reproduction: baseline / fine-tuned MobileNetV2-BiLSTM / CATA (live model: CATA)", "RWF-2000", "1,344 train / 256 val (epoch picked on val)", "400 official-val clips (final test, run once)",
+             "Test AUC / acc at 0.5: baseline 0.830 / 0.750, fine-tuned 0.874 / 0.755, CATA 0.873 / 0.755 (CATA P 0.790, R 0.695). Val AUC was 0.861 / 0.871 / 0.912, so CATA fell 0.04 on test. At the live-style threshold 0.959: acc 0.745, P 0.895, R 0.555, false alarms 6.5%."],
             ["Same three variants", "RLVS", "1,400 train / 300 val (own split)", "300 test clips (scored once)",
              "Test acc: baseline 0.950, fine-tuned 0.977, CATA 0.957; AUC 0.997 / 0.998 / 0.999. Paper reports 97%. Variants not clearly separated."],
             ["Pretrained VideoMAE (lmazzon70), reference only", "RWF-2000", "None (zero-shot; its own training data is undocumented); threshold 0.985 from val", "400 official-val clips",
              "Val AUC 0.934, acc 0.902. Test AUC 0.886 (CI 0.841 to 0.927), acc 0.800, P 0.775, R 0.845."],
-            ["VideoMAE fine-tuned on our split (benchmark, not live)", "RWF-2000", "1,344 train / 256 val, 10 epochs", "Final test pending",
-             "Val AUC 0.991, acc 0.96 at 0.5 (optimistic: epoch picked on val). Note: this model family was scored on this test set once before fine-tuning."],
+            ["VideoMAE fine-tuned on our split (benchmark, not live)", "RWF-2000", "1,344 train / 256 val, 10 epochs", "400 official-val clips (final test)",
+             "Test AUC 0.990, acc 0.953, P 0.941, R 0.965, false alarms 6% at threshold 0.306 (val AUC 0.991). Unusually high versus CATA 0.873; not checked for near-duplicate clips across RWF train and test. This model family was scored on this test set once before fine-tuning."],
             ["Suspicious activity: per-person CNN-LSTM (MIL)", "UCF-Crime subset", "410 train / 111 val videos", "197 test videos (authors' list, scored once)",
              "Suspicious-vs-normal AUC val 0.862, test 0.829. 6-class macro F1 0.30 (category naming unreliable). At the earlier threshold 0.840: test recall 0.66, false alarms 8%."],
             ["Suspicious activity: video-level CNN-LSTM (comparison)", "UCF-Crime subset", "442 train / 111 val", "197 test videos",
@@ -189,16 +189,16 @@ def main() -> None:
 
         d.title("6. Live system: alert settings and what they cost")
         d.para("Thresholds were chosen on validation and tuning clips by one pre-set rule: each module fires on at most 5% of normal tuning clips. "
-               "A 10% budget is the planned next setting (switch after the final test). Tuning-clip numbers are optimistic.", 7.5)
-        d.table(["Module", "Setting", "Recall at 5% budget (live)", "Recall at 10% budget", "Before tuning"],
+               "The 10% budget is now live (switched on after the final test); 5% was the strict setting. Tuning-clip numbers are optimistic.", 7.5)
+        d.table(["Module", "Setting", "Recall at 5% budget (strict)", "Recall at 10% budget (live)", "Before tuning"],
                 [["Violence (RWF val, 145 fights / 111 non-fights)", "Potential threshold 0.959 (10%: 0.691)", "70% recall, 4.5% false alarms", "79% recall, 14% false alarms", "88% recall, 19% false alarms"],
                  ["Fall classifier (leave-one-subject-out)", "Threshold 0.841 (10%: 0.796)", "38% recall, 5% false alarms", "52% recall, 10% false alarms", "91% recall, 33% false alarms"],
                  ["Suspicious activity (UCF val)", "Threshold 0.976 (10%: 0.965)", "41% recall, 0% false alarms", "52% recall, 3% false alarms", "68% recall, 5% false alarms"]],
                 [1.9, 1.5, 1.35, 1.35, 0.97])
         d.table(["Replay of the real alert code", "Normal tuning clips with an alert", "Fall clips with an alert", "MEVA alerts (0.67 h, not tuned on)"],
                 [["Before tuning", "72%", "100%", "29 alerts (43 per hour)"],
-                 ["5% budget (live)", "12%", "72%", "2 alerts (3.0 per hour)"],
-                 ["10% budget (planned)", "19%", "87%", "3 alerts (4.5 per hour)"]], [2.0, 1.9, 1.5, 1.7])
+                 ["5% budget (strict, used in the final test)", "12%", "72%", "2 alerts (3.0 per hour)"],
+                 ["10% budget (live now)", "19%", "87%", "3 alerts (4.5 per hour)"]], [2.0, 1.9, 1.5, 1.7])
 
         d.title("7. Explainability and speed")
         d.bullets([
@@ -221,7 +221,8 @@ def main() -> None:
             "Our violence accuracy on RWF-2000 (test accuracy about 0.75 for the BiLSTM heads; CATA val accuracy 0.84) is below the roughly 94% published for RWF-2000, and below paper 1's 97% on RLVS (we got 0.957 on our own RLVS split). Only paper 1's abstract was available, so CATA is our interpretation.",
             "Suspicious-activity categories are unreliable (6-class macro F1 about 0.3); UCF test has only 3 Assault, 5 Fighting and 5 Robbery videos. Falls have few subjects.",
             "MEVA false-alarm numbers come from 8 clips and were not hand-checked. Fall and tuning-clip results are tuned-on and optimistic.",
-            "Pending: final RWF-2000 test of the deployed system and of the paper-1 variants (running now), then switch to the 10% budget, then report and slides. Not built: gender detection (deferred).",
+            "Whole-system final test on RWF-2000 (400 clips, run once, strict 5% settings): any alert acc 0.755, recall 0.69, false alarms 18%; violence alerts alone recall 0.555, false alarms 6.5%; suspicious recall 0.475, false alarms 13.5%; distress recall 0.01 (fights are not distress, false alarms 2.5%). The 10% settings were switched on afterwards and are not covered by this test.",
+            "Open: the fine-tuned VideoMAE (0.990 AUC) is far above CATA (0.873); check for near-duplicate clips between RWF train and test before claiming it. Then report and slides. Not built: gender detection (deferred).",
         ])
         d.para("Sources: outputs/results/{e1_test_summary, e2_videomae_summary, e3_ucf, e4_person_crime, e4_person_live_threshold, fall_classifier_cv, fall_heldout_cauca, pose_rules_heldout, emotion_fer2013, alarm_tuning, alarm_budget_sweep, alarm_replay_*, faithfulness, speed}.json; "
                "cache/kaggle_runs/cata-rwf/out/cata_rwf.json; cache/kaggle_runs/cata-rlvs2/out/cata_rlvs.json; outputs/results/finetune_history.json.", 6.8)
