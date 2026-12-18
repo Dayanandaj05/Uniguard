@@ -37,19 +37,20 @@ class Model(torch.nn.Module):
         return self.head(f, motion)[0]
 
 
-def load_cata(weights: str | Path) -> Model:
-    """The trained CATA model in eval mode, on the CPU."""
+def load_cata(weights: str | Path, device: str = "cpu") -> Model:
+    """The trained CATA model in eval mode, on `device` (the CPU unless asked otherwise)."""
     if not Path(weights).is_file():
         raise FileNotFoundError(f"CATA weights not found: {weights}")
     model = Model(finetune=True, variant="cata", pretrained=False)
     model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
-    return model.eval()
+    return model.eval().to(device)
 
 
 @torch.no_grad()
 def score(model: Model, rgb: np.ndarray, motion: np.ndarray) -> tuple[float, np.ndarray]:
     """(violence probability, attention [16]) for one window of RGB uint8 frames."""
-    x = torch.from_numpy((rgb.astype(np.float32) / 255.0 - MEAN) / STD).permute(0, 3, 1, 2)
+    dev = next(model.parameters()).device
+    x = torch.from_numpy((rgb.astype(np.float32) / 255.0 - MEAN) / STD).permute(0, 3, 1, 2).to(dev)
     f = torch.nn.functional.adaptive_avg_pool2d(model.backbone(x.float()), 1).flatten(1)[None]
-    logit, attention = model.head(f, torch.from_numpy(motion).float()[None])
-    return float(torch.sigmoid(logit)), attention[0].numpy()
+    logit, attention = model.head(f, torch.from_numpy(motion).float()[None].to(dev))
+    return float(torch.sigmoid(logit)), attention[0].cpu().numpy()

@@ -122,7 +122,8 @@ def track_video(path: str | Path, detector: Detector, tracker: Any) -> dict[str,
             embeds = feats[at:at + len(crops)] if embedder is not None else None
             at += len(crops)
             size = (frame.shape[1], frame.shape[0])
-            tracks = tracker.update_tracks(raw, embeds=embeds, frame=frame, others=[k for _, _, k in dets])
+            given = {} if embeds is None else {"embeds": embeds}  # trackers without an embedder compute their own
+            tracks = tracker.update_tracks(raw, frame=frame, others=[k for _, _, k in dets], **given)
             for t in tracks:
                 if t.time_since_update != 0:
                     continue  # predicted only: no detection in this frame

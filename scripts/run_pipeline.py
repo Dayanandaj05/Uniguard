@@ -27,10 +27,10 @@ from src.frontend.tracks import deepsort_tracker, track_video, yolo_pose_detecto
 from src.xai.render import render
 
 
-def load_violence(video: Path, weights: str = "weights/cata_rwf.pt"):
+def load_violence(video: Path, weights: str = "weights/cata_rwf.pt", device: str = "cpu"):
     """The paper-1 CATA scorer for this video, with its heatmap; None (reason printed) if unavailable."""
     try:
-        model = load_cata(weights)
+        model = load_cata(weights, device)
     except FileNotFoundError as exc:
         print(f"violence scorer unavailable: {exc}", file=sys.stderr)
         return None
@@ -103,9 +103,9 @@ def main() -> None:
     except ValueError as exc:  # unreadable, empty or non-video file: say so plainly, no traceback
         sys.exit(f"error: cannot read this video ({exc}). Use an MP4 or AVI that plays in a normal player.")
     t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
-    violence = confirmed(load_violence(video), device, t1)
+    violence = confirmed(load_violence(video, device=device), device, t1)
     try:
-        suspicious = SuspiciousExpert(video, tracked)
+        suspicious = SuspiciousExpert(video, tracked, device=device)
     except FileNotFoundError as exc:
         print(f"suspicious-activity module off: {exc}", file=sys.stderr)
         suspicious = None

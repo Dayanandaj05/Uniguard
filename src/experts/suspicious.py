@@ -22,16 +22,17 @@ class SuspiciousExpert:
     """Callable for `analyse`: window bounds -> {track id: (class, P(not normal), heat clip)}."""
 
     def __init__(self, video: str | Path, tracked: Mapping[str, Any], weights: str | Path = "weights/person_crime.pt",
-                 backbone: torch.nn.Module | None = None) -> None:
+                 backbone: torch.nn.Module | None = None, device: str = "cpu") -> None:
         if not Path(weights).is_file():
             raise FileNotFoundError(f"person-crime weights not found: {weights}")
         saved = torch.load(weights, map_location="cpu", weights_only=True)
         self.classes, self.threshold = list(saved["classes"]), float(saved["threshold"])
         self.model = PersonCrime(len(self.classes))
         self.model.load_state_dict(saved["state"])
-        self.model.eval()
-        self.backbone = backbone or torchvision.models.mobilenet_v2(
-            weights=torchvision.models.MobileNet_V2_Weights.IMAGENET1K_V1).features.eval()
+        self.device = device
+        self.model.eval().to(device)
+        self.backbone = (backbone or torchvision.models.mobilenet_v2(
+            weights=torchvision.models.MobileNet_V2_Weights.IMAGENET1K_V1).features).eval().to(device)
         self.video, self.tracked = video, tracked
 
     def _frames(self, picks: list[int]) -> list[np.ndarray]:
@@ -66,12 +67,12 @@ class SuspiciousExpert:
 
     def _explain(self, clip: np.ndarray) -> tuple[str, float, np.ndarray]:
         """(most likely crime class, P(not normal), Grad-CAM [16, h, w] for that class)."""
-        x = torch.from_numpy((clip.astype(np.float32) / 255.0 - MEAN) / STD).permute(0, 3, 1, 2)
+        x = torch.from_numpy((clip.astype(np.float32) / 255.0 - MEAN) / STD).permute(0, 3, 1, 2).to(self.device)
         with torch.no_grad():
             fmap = self.backbone(x.float())
         fmap.requires_grad_(True)
         probs = torch.softmax(self.model(fmap.mean((2, 3))[None]), -1)[0]
         best = 1 + int(probs[1:].argmax())
         grad = torch.autograd.grad(probs[best], fmap)[0]
-        cam = torch.relu((grad.mean((2, 3), keepdim=True) * fmap).sum(1)).detach().numpy()
+        cam = torch.relu((grad.mean((2, 3), keepdim=True) * fmap).sum(1)).detach().cpu().numpy()
         return self.classes[best], float(1 - probs[0]), cam / cam.max() if cam.max() > 0 else cam

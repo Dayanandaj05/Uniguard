@@ -34,9 +34,9 @@ def main() -> None:
         t0 = time.time()
         tracked = track_video(v, detector, deepsort_tracker())
         t1 = time.time()
-        violence = load_violence(v)
+        violence = load_violence(v, device=device)
         result = analyse(tracked, violence, alert_cfg=alert_config(), fall_model=load_fall_model(),
-                         suspicious=SuspiciousExpert(v, tracked))
+                         suspicious=SuspiciousExpert(v, tracked, device=device))
         t2 = time.time()
         out = Path(a.demo_dir) / f"{v.parent.name}_{v.stem}"
         out.mkdir(parents=True, exist_ok=True)

@@ -24,14 +24,15 @@ def gradcam(backbone: torch.nn.Module, heads: Sequence[tuple], rgb: np.ndarray,
         rgb: one window [T, H, W, 3] uint8.
         motion: motion energy [T].
     """
-    x = torch.from_numpy((rgb.astype(np.float32) / 255.0 - MEAN) / STD).permute(0, 3, 1, 2)
+    dev = next(backbone.parameters()).device
+    x = torch.from_numpy((rgb.astype(np.float32) / 255.0 - MEAN) / STD).permute(0, 3, 1, 2).to(dev)
     with torch.no_grad():
         fmap = backbone(x.float())
     fmap.requires_grad_(True)
     pooled = torch.nn.functional.adaptive_avg_pool2d(fmap, 1).flatten(1)[None]
-    logits = [head(pooled, torch.from_numpy((motion - mu) / sd).float()[None])[0] for head, mu, sd in heads]
+    logits = [head(pooled, torch.from_numpy((motion - mu) / sd).float()[None].to(dev))[0] for head, mu, sd in heads]
     grad = torch.autograd.grad(torch.stack(logits).mean(), fmap)[0]
-    cam = torch.relu((grad.mean((2, 3), keepdim=True) * fmap).sum(1)).detach().numpy()
+    cam = torch.relu((grad.mean((2, 3), keepdim=True) * fmap).sum(1)).detach().cpu().numpy()
     return cam / cam.max() if cam.max() > 0 else cam
 
 

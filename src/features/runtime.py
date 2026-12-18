@@ -23,8 +23,8 @@ def read_windows(path: str | Path, bounds: Sequence[tuple[int, int]]) -> list[np
     """RGB [16, 224, 224, 3] array per window, decoding the video once."""
     wanted = [s + sample_indices(e - s) for s, e in bounds]
     need, frames = {int(i) for w in wanted for i in w}, {}
-    cap, i = cv2.VideoCapture(str(path)), 0
-    while True:
+    cap, i, last = cv2.VideoCapture(str(path)), 0, max(need, default=-1)
+    while i <= last:  # frames after the last wanted one are never decoded
         ok, f = cap.read()
         if not ok:
             break
