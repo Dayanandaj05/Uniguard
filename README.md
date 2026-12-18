@@ -18,7 +18,7 @@ Alerts are Normal, Potential or Critical. Each keeps a tagged clip, an image of 
 singled out, a heatmap where the model produces one, and the rule or score that fired. They go to a review
 queue, with optional Telegram messages.
 
-Face emotion and gender from the second paper are left out of alerts: the emotion cue did not separate falls
+Face emotion and gender from the second paper are left out of alerts (emotion is trained but unused; gender is not built): the emotion cue did not separate falls
 from normal activity, and gender adds an ethical risk without being used by any rule.
 
 ## Run it
@@ -28,8 +28,12 @@ python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pytest -q
 streamlit run src/app/dashboard.py                       # interface
-python scripts/run_pipeline.py video.mp4 --out outputs/x # command line
+python scripts/run_pipeline.py video.mp4 --out outputs/x # command line (add --preset strict for fewer false alarms)
+python scripts/verify_install.py                         # checks packages, weights, thresholds, one clip
 ```
+
+Two alert settings: standard (10% of normal clips may raise a false alarm; the default) and strict (5%, fewer
+false alarms and more missed events). Both are in `configs/alert_presets.json` and in the dashboard.
 
 Model weights are not in the repository. They go in `weights/`: the YOLOv8 files, `cata_rwf.pt`
 (`scripts/train_cata.py`) and `person_crime.pt` (`scripts/person_ucf.py` then `scripts/train_person_crime.py`).
