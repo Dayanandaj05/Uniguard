@@ -19,19 +19,31 @@ from scripts.train_violence_kaggle import Head
 from src.features.windows import sample_indices, window_bounds
 
 
-def read_windows(path: str | Path, bounds: Sequence[tuple[int, int]]) -> list[np.ndarray]:
-    """RGB [16, 224, 224, 3] array per window, decoding the video once."""
-    wanted = [s + sample_indices(e - s) for s, e in bounds]
-    need, frames = {int(i) for w in wanted for i in w}, {}
-    cap, i, last = cv2.VideoCapture(str(path)), 0, max(need, default=-1)
-    while i <= last:  # frames after the last wanted one are never decoded
+def read_frames(path: str | Path, indices: Sequence[int], seek_gap: int = 48) -> dict[int, np.ndarray]:
+    """{frame index: BGR frame} for the wanted indices. Long gaps are seeked over instead of decoded, so reading a
+    window late in a long video does not decode everything before it. Indices past the end are missing from the result."""
+    out: dict[int, np.ndarray] = {}
+    cap, pos = cv2.VideoCapture(str(path)), 0  # pos: the index the next read() returns
+    for i in sorted({int(i) for i in indices}):
+        if i < pos or i - pos > seek_gap:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+            pos = i
+        while pos < i and cap.grab():
+            pos += 1
         ok, f = cap.read()
         if not ok:
             break
-        if i in need:
-            frames[i] = cv2.cvtColor(cv2.resize(f, (SIZE, SIZE)), cv2.COLOR_BGR2RGB)
-        i += 1
+        pos += 1
+        out[i] = f
     cap.release()
+    return out
+
+
+def read_windows(path: str | Path, bounds: Sequence[tuple[int, int]]) -> list[np.ndarray]:
+    """RGB [16, 224, 224, 3] array per window."""
+    wanted = [s + sample_indices(e - s) for s, e in bounds]
+    got = read_frames(path, [int(i) for w in wanted for i in w])
+    frames = {i: cv2.cvtColor(cv2.resize(f, (SIZE, SIZE)), cv2.COLOR_BGR2RGB) for i, f in got.items()}
     return [np.stack([frames[int(j)] for j in w]) for w in wanted]
 
 

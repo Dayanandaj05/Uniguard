@@ -13,6 +13,7 @@ import numpy as np
 import torch
 import torchvision
 
+from src.features.runtime import read_frames
 from src.experts.person_clips import CROPS, STEP_SECONDS, crops
 from src.models.cata import MEAN, STD
 from src.models.person_crime import PersonCrime
@@ -36,16 +37,7 @@ class SuspiciousExpert:
         self.video, self.tracked = video, tracked
 
     def _frames(self, picks: list[int]) -> list[np.ndarray]:
-        cap, got, i = cv2.VideoCapture(str(self.video)), {}, 0
-        need = set(picks)
-        while i <= max(picks):
-            ok, f = cap.read()
-            if not ok:
-                break
-            if i in need:
-                got[i] = f
-            i += 1
-        cap.release()
+        got = read_frames(self.video, picks)
         return [got[min(got, key=lambda j: abs(j - p))] for p in picks]
 
     def __call__(self, start: int, end: int) -> dict[str, dict[str, Any]]:
