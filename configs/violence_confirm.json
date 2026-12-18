@@ -1,0 +1,7 @@
+{
+  "enabled": false,
+  "t_confirm": 0.9470992684364319,
+  "downgrade": 0.5,
+  "t1_when_chosen": 0.6910329461097718,
+  "chosen_on": "RWF validation; scripts/eval_confirm.py"
+}
