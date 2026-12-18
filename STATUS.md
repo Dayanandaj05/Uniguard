@@ -1,7 +1,13 @@
 # UniGuard status
 Updated: 2026-12-18 (final test done). Keep this short: newest results first; move finished items to DONE.
 
-NEXT: report and slides (college template needed). Optional: more fall data; posture rules not evaluated alone.
+NEXT: report and slides (college template needed). Optional: more fall data.
+
+COMPLETION PASS 18 Dec (plan: finish end to end; report and slides excluded; rules written in commits before results)
+- VideoMAE as a confirmation of CATA alerts: NOT adopted by the pre-declared rule (`violence_confirm.json`, `configs/violence_confirm.json` enabled=false). Combined rule on RWF val / RLVS test: false alarms 14.4% -> 0% and 15.3% -> 2.0%, F1 0.833 -> 0.854 and 0.843 -> 0.862, but RLVS recall 84.0% -> 77.3% (loss 6.7 points, limit 5). VideoMAE AUC on RLVS, which it never saw: 0.988 (CATA 0.921). Switch on by setting enabled=true; the decision is Daya's.
+- Posture cues alone on held-out clips (`posture_cues.json`): lying down (3 s) P 0.74 R 0.42 F1 0.54 against fall clips as a proxy, false alarms 2.8%; crouching (off live; at 1 s) P 0.12 R 0.27; hands over face and raising hands cannot be evaluated (no clip contains them), false alarms 0.5% and 0.9% on ordinary activity.
+- Pipeline: unreadable video gives a plain error (CLI and dashboard); 6 synthetic edge cases run clean. Dashboard has a strict/standard switch and a "Pipeline and models" tab. `scripts/verify_install.py`, `requirements-lock.txt`, `configs/alert_presets.json`.
+- RWF near-duplicate check: job `rwf-dupcheck` (rule in `scripts/rwf_duplicate_check.py`).
 
 FINAL RWF-2000 TEST, run once 18 Dec on 400 official-val clips (`outputs/results/final_rwf_test.json`, commit 70cba30, thresholds at the 5% setting)
 - Deployed alerts (5% setting): violence acc 0.745, P 0.895, R 0.555, false alarms 6.5%. Suspicious: R 0.475, false alarms 13.5%. Distress: R 0.01 (expected; fights are not distress), false alarms 2.5%. Any alert: acc 0.755, P 0.793, R 0.690, false alarms 18%.
