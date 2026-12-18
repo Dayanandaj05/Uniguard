@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -45,6 +46,13 @@ def fall_span(annotation: Path | None) -> tuple[int, int] | None:
 def find_annotation(video: Path, annotations: dict[str, Path]) -> Path | None:
     """The annotation file for a video: same stem, preferring the same scene folder."""
     return annotations.get(f"{scene_of(video)}/{video.stem.lower()}") or annotations.get(video.stem.lower())
+
+
+def strip_audio(video: Path, out: Path) -> Path:
+    """Re-encode without the audio stream: OpenCV's decoder crashes (SIGSEGV) on Le2i's broken mp3 track."""
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(video), "-an", "-c:v", "libx264",
+                    "-preset", "ultrafast", str(out)], check=True)
+    return out
 
 
 def cut(video: Path, first: int, last: int, out: Path) -> tuple[Path, float]:
@@ -91,7 +99,8 @@ def main() -> None:
     counts = {"fall": 0, "no_fall": 0, "failed": 0}
     for i, video in enumerate(videos):
         try:
-            cap = cv2.VideoCapture(str(video))
+            plain = strip_audio(video, tmp / "plain.mp4")
+            cap = cv2.VideoCapture(str(plain))
             n, fps = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 25.0
             cap.release()
             span = fall_span(find_annotation(video, annotations))
@@ -100,7 +109,7 @@ def main() -> None:
             else:
                 mid = n // 2
                 first, last, label = max(mid - int(5 * fps), 0), min(mid + int(5 * fps), n - 1), 0
-            clip, _ = cut(video, first, last, tmp / "seg.mp4")
+            clip, _ = cut(plain, first, last, tmp / "seg.mp4")
             result = track_video(clip, detector, deepsort_tracker())
             scene = scene_of(video)
             (out / f"le2i_{i:03d}.json").write_text(json.dumps(to_json(
