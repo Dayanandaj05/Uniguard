@@ -61,8 +61,33 @@ def deepsort_tracker() -> Any:
 
     import torch
 
-    return DeepSort(max_age=30, n_init=3, embedder="mobilenet", half=False,
-                    embedder_gpu=torch.cuda.is_available())
+    tracker = DeepSort(max_age=30, n_init=3, embedder="mobilenet", half=False,
+                       embedder_gpu=torch.cuda.is_available())
+    if not torch.cuda.is_available() and torch.backends.mps.is_available():
+        _embedder_on(tracker.embedder, "mps")
+    return tracker
+
+
+def _embedder_on(embedder: Any, device: str) -> None:
+    """Run DeepSORT's appearance network on `device` (the library only knows CUDA, so on a Mac it ran on the CPU
+    and took about 90% of the tracking time). Same weights, same full precision, same output up to rounding."""
+    import torch
+
+    embedder.model.to(device)
+
+    @torch.no_grad()
+    def predict(np_images: list) -> list:
+        feats = []
+        prepared = [embedder.preprocess(img) for img in np_images]
+        for i in range(0, len(prepared), embedder.max_batch_size):
+            batch = torch.cat(prepared[i:i + embedder.max_batch_size], dim=0).to(device)
+            feats.extend(embedder.model.forward(batch).cpu().numpy())
+        return feats
+
+    embedder.predict = predict
+
+
+CHUNK, EMBED_BATCH = 16, 64  # frames whose appearance features are computed together
 
 
 def track_video(path: str | Path, detector: Detector, tracker: Any) -> dict[str, Any]:
@@ -76,25 +101,39 @@ def track_video(path: str | Path, detector: Detector, tracker: Any) -> dict[str,
     seen: dict[str, dict[int, tuple[list[float], np.ndarray]]] = {}
     confirmed: set[str] = set()
     n, size = 0, (0, 0)
-    while True:
-        ok, frame = cap.read()
-        if not ok:
-            break
-        size = (frame.shape[1], frame.shape[0])
-        dets = list(detector(frame))
-        tracks = tracker.update_tracks([(b, s, "person") for b, s, _ in dets], frame=frame,
-                                       others=[k for _, _, k in dets])
-        for t in tracks:
-            if t.time_since_update != 0:
-                continue  # predicted only: no detection in this frame
-            kpts = t.get_det_supplementary()
-            if kpts is None:
-                continue
-            x1, y1, x2, y2 = (float(v) for v in t.to_ltrb(orig=True))
-            seen.setdefault(str(t.track_id), {})[n] = ([x1, y1, x2, y2], np.asarray(kpts, dtype=np.float32))
-            if t.is_confirmed():
-                confirmed.add(str(t.track_id))
-        n += 1
+    embedder = getattr(tracker, "embedder", None)
+    if embedder is not None:
+        embedder.max_batch_size = max(embedder.max_batch_size, EMBED_BATCH)
+    done = False
+    while not done:
+        chunk = []  # CHUNK frames with their detections: appearance features are computed for the whole chunk at once
+        while len(chunk) < CHUNK:
+            ok, frame = cap.read()
+            if not ok:
+                done = True
+                break
+            dets = list(detector(frame))
+            raw = [(b, s, "person") for b, s, _ in dets]
+            valid = [d for d in raw if d[0][2] > 0 and d[0][3] > 0]  # the filter DeepSORT itself applies
+            chunk.append((frame, dets, raw, tracker.crop_bb(frame, valid)[0] if embedder is not None else []))
+        feats = embedder.predict([c for *_, crops in chunk for c in crops]) if embedder is not None and chunk else []
+        at = 0
+        for frame, dets, raw, crops in chunk:
+            embeds = feats[at:at + len(crops)] if embedder is not None else None
+            at += len(crops)
+            size = (frame.shape[1], frame.shape[0])
+            tracks = tracker.update_tracks(raw, embeds=embeds, frame=frame, others=[k for _, _, k in dets])
+            for t in tracks:
+                if t.time_since_update != 0:
+                    continue  # predicted only: no detection in this frame
+                kpts = t.get_det_supplementary()
+                if kpts is None:
+                    continue
+                x1, y1, x2, y2 = (float(v) for v in t.to_ltrb(orig=True))
+                seen.setdefault(str(t.track_id), {})[n] = ([x1, y1, x2, y2], np.asarray(kpts, dtype=np.float32))
+                if t.is_confirmed():
+                    confirmed.add(str(t.track_id))
+            n += 1
     cap.release()
     if n == 0:
         raise ValueError(f"no frames decoded: {path}")
