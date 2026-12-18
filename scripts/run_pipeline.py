@@ -85,7 +85,10 @@ def main() -> None:
 
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     video, out = Path(a.video), Path(a.out)
-    tracked = track_video(video, yolo_pose_detector(a.weights, device), deepsort_tracker())
+    try:
+        tracked = track_video(video, yolo_pose_detector(a.weights, device), deepsort_tracker())
+    except ValueError as exc:  # unreadable, empty or non-video file: say so plainly, no traceback
+        sys.exit(f"error: cannot read this video ({exc}). Use an MP4 or AVI that plays in a normal player.")
     violence = confirmed(load_violence(video), device)
     try:
         suspicious = SuspiciousExpert(video, tracked)

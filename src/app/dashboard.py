@@ -40,7 +40,8 @@ def analyse_tab() -> None:
             done = subprocess.run([sys.executable, "scripts/run_pipeline.py", str(video), "--out", str(folder)],
                                   cwd=ROOT, capture_output=True, text=True)
         if done.returncode:
-            st.error(done.stderr[-2000:])
+            friendly = [ln for ln in done.stderr.splitlines() if ln.startswith("error:")]
+            st.error(friendly[-1][len("error: "):] if friendly else done.stderr[-2000:])
         else:
             st.session_state["run"] = str(folder)
     if "run" in st.session_state:
