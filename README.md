@@ -2,7 +2,7 @@
 
 A unified, explainable framework for abnormal behaviour in recorded surveillance video, combining three
 PSG College of Technology papers. A student prototype: it raises alerts for a person to check and is not
-real time.
+real time (about 7 to 9 frames per second on 720p clips on a MacBook Air M4, measured by `scripts/benchmark_pipeline.py` on three clips).
 
 ## How it works
 
