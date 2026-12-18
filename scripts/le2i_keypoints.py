@@ -103,7 +103,9 @@ def main() -> None:
             cap = cv2.VideoCapture(str(plain))
             n, fps = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 25.0
             cap.release()
-            span = fall_span(find_annotation(video, annotations))
+            ann = find_annotation(video, annotations)
+            span = fall_span(ann)
+            status = "fall_span" if span else "marked_no_fall" if ann is not None else "no_annotation_file"
             if span:
                 first, last, label = max(span[0] - int(2 * fps), 0), min(span[1] + int(3 * fps), n - 1), 1
             else:
@@ -114,7 +116,8 @@ def main() -> None:
             scene = scene_of(video)
             (out / f"le2i_{i:03d}.json").write_text(json.dumps(to_json(
                 result, path=str(video.relative_to(root)), label=label, source="le2i", subject=scene,
-                fall_frames=list(span) if span else None)))
+                fall_frames=list(span) if span else None, annotation_status=status)))
+            counts[status] = counts.get(status, 0) + 1
             counts["fall" if label else "no_fall"] += 1
         except Exception as exc:  # one unreadable video must not lose the run
             counts["failed"] += 1
