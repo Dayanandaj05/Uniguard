@@ -173,7 +173,7 @@ def main() -> None:
             ["Pretrained VideoMAE (lmazzon70), reference only", "RWF-2000", "None (zero-shot; its own training data is undocumented); threshold 0.985 from val", "400 official-val clips",
              "Val AUC 0.934, acc 0.902. Test AUC 0.886 (CI 0.841 to 0.927), acc 0.800, P 0.775, R 0.845."],
             ["VideoMAE fine-tuned on our split (benchmark, not live)", "RWF-2000", "1,344 train / 256 val, 10 epochs", "400 official-val clips (final test)",
-             "Test AUC 0.990, acc 0.953, P 0.941, R 0.965, false alarms 6% at threshold 0.306 (val AUC 0.991). Unusually high versus CATA 0.873; not checked for near-duplicate clips across RWF train and test. This model family was scored on this test set once before fine-tuning."],
+             "Test AUC 0.990, acc 0.953, P 0.941, R 0.965, false alarms 6% at threshold 0.306 (val AUC 0.991). Far above CATA 0.873 and not a leak: only 9 of 400 test clips (2.25%) have a near-duplicate in train; AUC 0.990 without them. This model family was scored on this test set once before fine-tuning."],
             ["Suspicious activity: per-person CNN-LSTM (MIL)", "UCF-Crime subset", "410 train / 111 val videos", "197 test videos (authors' list, scored once)",
              "Suspicious-vs-normal AUC val 0.862, test 0.829. 6-class macro F1 0.30 (category naming unreliable). At the earlier threshold 0.840: test recall 0.66, false alarms 8%."],
             ["Suspicious activity: video-level CNN-LSTM (comparison)", "UCF-Crime subset", "442 train / 111 val", "197 test videos",
@@ -181,7 +181,7 @@ def main() -> None:
             ["Fall classifier (random forest on pose features)", "UR Fall + GMDCSA24 (230 clips: 109 falls)", "Leave-one-subject-out CV", "CAUCAFall (100 clips, held out)",
              "CV AUC 0.875 (logistic 0.840). Held-out: AUC 0.906, P 0.848, R 0.780, F1 0.813 (rule baseline F1 0.769, P 0.672, R 0.900)."],
             ["Posture rules (fall / crouch)", "GMDCSA24 subj. 1, 4; UTD-MHAD; KTH", "Thresholds tuned on separate tuning clips only", "Held-out subjects (frozen thresholds)",
-             "Fall: P 0.62, R 0.94, F1 0.75 (69 clips). Crouch (UTD): P 0.64, R 0.64. Lying / hands over face / raising hands not evaluated separately."],
+             "Fall: P 0.62, R 0.94, F1 0.75 (69 clips). Crouch (UTD): P 0.64, R 0.64. Lying down (3 s hold, fall clips as proxy): P 0.74, R 0.42. Hands over face and raising hands: no example clips exist, so only false alarms (0.5%, 0.9% on ordinary activity) are measured."],
             ["Emotion CNN (MobileNetV2), not used in alerts", "FER-2013", "25,838 train / 2,871 val", "7,178 official test",
              "Test acc 0.672, macro F1 0.649. On our distress clips AUC 0.43, so excluded."],
         ]
@@ -222,7 +222,7 @@ def main() -> None:
             "Suspicious-activity categories are unreliable (6-class macro F1 about 0.3); UCF test has only 3 Assault, 5 Fighting and 5 Robbery videos. Falls have few subjects.",
             "MEVA false-alarm numbers come from 8 clips and were not hand-checked. Fall and tuning-clip results are tuned-on and optimistic.",
             "Whole-system final test on RWF-2000 (400 clips, run once, strict 5% settings): any alert acc 0.755, recall 0.69, false alarms 18%; violence alerts alone recall 0.555, false alarms 6.5%; suspicious recall 0.475, false alarms 13.5%; distress recall 0.01 (fights are not distress, false alarms 2.5%). The 10% settings were switched on afterwards and are not covered by this test.",
-            "Open: the fine-tuned VideoMAE (0.990 AUC) is far above CATA (0.873); check for near-duplicate clips between RWF train and test before claiming it. Then report and slides. Not built: gender detection (deferred).",
+            "VideoMAE (0.990 AUC) is far above CATA (0.873) and the near-duplicate check found no material leak; as a confirmation of CATA alerts it cut false alarms but cost 6.7 points of recall on RLVS (limit 5), so it is off. Left out: gender detection (skipped on ethical and accuracy grounds). Next: report and slides.",
         ])
         d.para("Sources: outputs/results/{e1_test_summary, e2_videomae_summary, e3_ucf, e4_person_crime, e4_person_live_threshold, fall_classifier_cv, fall_heldout_cauca, pose_rules_heldout, emotion_fer2013, alarm_tuning, alarm_budget_sweep, alarm_replay_*, faithfulness, speed}.json; "
                "cache/kaggle_runs/cata-rwf/out/cata_rwf.json; cache/kaggle_runs/cata-rlvs2/out/cata_rlvs.json; outputs/results/finetune_history.json.", 6.8)

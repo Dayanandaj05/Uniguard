@@ -51,6 +51,10 @@ def results() -> dict:
         "suspicious_ucf": {"source": "outputs/results/e4_person_crime.json", "data": js(R / "e4_person_crime.json")},
         "fall_caucafall": {"source": "outputs/results/fall_heldout_cauca.json", "data": js(R / "fall_heldout_cauca.json")},
         "emotion_fer": {"source": "outputs/results/emotion_fer2013.json", "data": {k: js(R / "emotion_fer2013.json")[k] for k in ("test_accuracy", "test_macro_f1", "n_test")}},
+        "duplicate_check": {"source": "outputs/results/rwf_duplicate_check.json (flagged list omitted) and rwf_clean_subset.json",
+                            "data": {"check": {k: v for k, v in js(R / "rwf_duplicate_check.json").items() if k != "flagged"},
+                                     "clean": js(R / "rwf_clean_subset.json")}},
+        "videomae_confirm": {"source": "outputs/results/violence_confirm.json", "data": js(R / "violence_confirm.json")},
         "faithfulness": {"source": "outputs/results/faithfulness.json", "data": js(R / "faithfulness.json")},
     }
 
@@ -258,7 +262,12 @@ print(f"CATA had the best validation AUC ({V['cata']['auc']:.3f}) but on test it
 print(f"The three BiLSTM heads on frozen features reach test AUC {E['mean']['auc']:.3f} / {E['attn']['auc']:.3f} / {E['cata']['auc']:.3f} (mean / attn / cata): tied.")
 print("On RLVS (an easier set) test accuracy is " + ", ".join(f"{k} {RL[k]['test']['accuracy']:.3f}" for k in RL) + " (paper 1 reports 97%).")
 print(f"Fine-tuned VideoMAE reaches test AUC {S['videomae_finetuned']['auc']:.3f} and F1 {S['videomae_finetuned']['f1']:.3f}, far above the CATA model. Its validation AUC was the same, so this is not a validation-selection effect.")
-print("Possible cause, NOT yet checked: near-duplicate clips shared by RWF train and test, which a split by source group cannot catch. It stays a benchmark, not a claim.")
+D = RESULTS["duplicate_check"]["data"]
+dc, cl = D["check"], D["clean"]["auc"]
+print(f"Leak check: {dc['test_with_near_duplicate']} of {dc['n_test']} test clips ({dc['test_fraction']:.2%}) have a near-duplicate in the training folder (train-vs-train baseline {dc['baseline_train_other_group_fraction']:.2%}); rule: more than 5% would count as a leak.")
+print("With those clips removed, AUC: " + ", ".join(f"{k} {v['all']:.3f} -> {v['clean']:.3f}" for k, v in cl.items()) + ". VideoMAE's lead is real; it stays a benchmark because the project reproduces paper 1.")
+Cf = RESULTS["videomae_confirm"]["data"]
+print(f"VideoMAE as a confirmation of CATA alerts (rule fixed beforehand): false alarms RWF val {Cf['cata_alone']['rwf_val']['false_alarm_rate']:.1%} -> {Cf['cata_plus_videomae']['rwf_val']['false_alarm_rate']:.1%}, RLVS test {Cf['cata_alone']['rlvs_test']['false_alarm_rate']:.1%} -> {Cf['cata_plus_videomae']['rlvs_test']['false_alarm_rate']:.1%}; RLVS recall {Cf['cata_alone']['rlvs_test']['recall']:.1%} -> {Cf['cata_plus_videomae']['rlvs_test']['recall']:.1%}. Decision: {Cf['decision']} (recall loss above the 5-point limit).")
 ''')
 
 md("""
@@ -294,12 +303,12 @@ md("""
 ## 9. Findings and honest limits
 1. **Violence.** The paper-1 models reach AUC about 0.87 and F1 about 0.74 on the held-out RWF-2000 test. That is below the roughly 94% published for RWF-2000, and below paper 1's 97% on RLVS (we reach 0.957 to 0.977 on our own RLVS split). Only paper 1's abstract was available, so CATA is our interpretation.
 2. **CATA's edge did not hold on test.** It led on validation but ties the fine-tuned model on test; the variants are not clearly separated. The BiLSTM heads on frozen features are tied with each other at lower AUC.
-3. **The VideoMAE benchmark scores far higher (AUC 0.99).** We do not claim it until a near-duplicate check between RWF train and test is done.
+3. **The VideoMAE benchmark scores far higher (AUC 0.99), and it is not a leak.** Only 2.25% of test clips have a near-duplicate in train, and its AUC is unchanged without them. It is kept as a benchmark and as an optional confirmation of CATA alerts (not adopted: it cost 6.7 points of recall on RLVS, limit 5).
 4. **Suspicious activity** separates suspicious from normal moderately (AUC 0.83) but cannot name the crime reliably.
 5. **Falls** are detected well on held-out staged people (F1 0.81) but the data is staged, with few subjects; nothing is tested on real incidents.
 6. **Emotion** reaches 0.67 accuracy on FER-2013 and is left out of the pipeline.
 
-**Not done yet:** near-duplicate check for RWF; gender detection (deferred); evaluation of the posture rules on their own.
+**Left out:** gender detection (skipped on ethical and accuracy grounds). Emotion is trained but not used in alerts.
 """)
 
 

@@ -73,8 +73,11 @@ Final RWF-2000 test (400 clips, run once, at the strict 5% settings; `outputs/re
 | Fine-tuned VideoMAE, benchmark only, ROC-AUC / accuracy | 0.990 / 0.953 |
 
 The CATA model scored below its validation AUC (0.912), and a fine-tuned VideoMAE scores much higher. We keep CATA
-as the live violence model because the project reproduces paper 1. The VideoMAE result is unusually high and has
-not been checked for near-duplicate clips between RWF train and test.
+as the live violence model because the project reproduces paper 1. The VideoMAE lead is not a leak: only 9 of the 400
+test clips (2.25%) have a near-duplicate in the training folder, and with them removed its AUC is 0.990 (CATA 0.868);
+it also scores 0.988 AUC on RLVS, which it never saw. An optional VideoMAE confirmation of CATA alerts was evaluated
+and not adopted by a rule fixed beforehand: false alarms fell from 14% to 0% on RWF validation and from 15% to 2% on
+RLVS, but recall on RLVS fell by 6.7 points (limit 5). It is one config switch away (`configs/violence_confirm.json`).
 
 ## Limitations
 
