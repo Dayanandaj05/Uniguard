@@ -46,15 +46,15 @@ Each model on its own. Validation figures choose the training epoch, so they are
 | Suspicious activity, video-level ROC-AUC | 0.83 | UCF-Crime subset, authors' test list |
 | Naming the crime type, macro F1 | 0.30 | Same; too weak to rely on |
 
-At the alert thresholds, which are set to limit false alarms:
+At the live alert thresholds (10% false-alarm budget, switched on 18 Dec, chosen on validation and tuning clips; the strict 5% setting gave violence recall 0.70, fall 0.38, suspicious 0.41):
 
 | Measure | Result | Data |
 |---|---|---|
-| Violence recall | 0.70 | RWF-2000 validation |
-| Fall classifier recall | 0.38 | UR Fall and GMDCSA24, leave one subject out |
-| Suspicious activity recall | 0.41 | UCF-Crime validation |
-| Normal clips with any alert | 12% | 85 tuning clips; thresholds were set on these |
-| Alerts on normal footage | 2 in 0.67 hours | MEVA school cameras; not used for tuning, not hand-checked |
+| Violence recall | 0.79 | RWF-2000 validation |
+| Fall classifier recall | 0.52 | UR Fall and GMDCSA24, leave one subject out |
+| Suspicious activity recall | 0.52 | UCF-Crime validation |
+| Normal clips with any alert | 19% | 85 tuning clips; thresholds were set on these |
+| Alerts on normal footage | 3 in 0.67 hours | MEVA school cameras; not used for tuning, not hand-checked |
 
 Explanations of the violence model, deletion test on 120 validation fight clips: removing the three most
 attended frames lowers the violence logit by 1.03 (random frames: 0.05); greying the hottest fifth of the
@@ -63,7 +63,18 @@ the model, not that they are causes in the scene.
 
 Speed with all modules on an Apple M4: about 4 to 5 frames per second on 720p video.
 
-The final RWF-2000 test of the whole system has not been run yet.
+Final RWF-2000 test (400 clips, run once, at the strict 5% settings; `outputs/results/final_rwf_test.json`):
+
+| Measure | Result |
+|---|---|
+| Any alert: accuracy / recall / false alarms | 0.755 / 0.69 / 18% |
+| Violence alerts alone: recall / false alarms | 0.555 / 6.5% |
+| Violence model (CATA) ROC-AUC | 0.873 (baseline 0.830, fine-tuned 0.874) |
+| Fine-tuned VideoMAE, benchmark only, ROC-AUC / accuracy | 0.990 / 0.953 |
+
+The CATA model scored below its validation AUC (0.912), and a fine-tuned VideoMAE scores much higher. We keep CATA
+as the live violence model because the project reproduces paper 1. The VideoMAE result is unusually high and has
+not been checked for near-duplicate clips between RWF train and test.
 
 ## Limitations
 

@@ -2,7 +2,7 @@
   "data_source": "RWF-2000 train folder, our validation split",
   "n": 256,
   "val_auc": 0.9116495806150978,
-  "t1_potential": 0.9590055942535402,
+  "t1_potential": 0.6910329461097718,
   "t2_critical": 0.9936487078666688,
-  "t1_chosen_on": "at most 5% of normal distress tuning clips (scripts/tune_alarms.py)"
+  "t1_chosen_on": "at most 10% of normal distress tuning clips (scripts/budget_sweep.py); the 5% setting (0.959) is the strict alternative"
 }

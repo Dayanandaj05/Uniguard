@@ -1,7 +1,13 @@
 # UniGuard status
-Updated: 2026-12-18. Keep this short: newest results first; move finished items to DONE.
+Updated: 2026-12-18 (final test done). Keep this short: newest results first; move finished items to DONE.
 
-NEXT (Daya): run the final RWF test once (command in the docstring of `scripts/final_rwf_test.py`; smoke run passed 17 Dec; models and thresholds unchanged since). Then report and slides.
+NEXT: report and slides (college template needed). Optional: more fall data; posture rules not evaluated alone.
+
+FINAL RWF-2000 TEST, run once 18 Dec on 400 official-val clips (`outputs/results/final_rwf_test.json`, commit 70cba30, thresholds at the 5% setting)
+- Deployed alerts (5% setting): violence acc 0.745, P 0.895, R 0.555, false alarms 6.5%. Suspicious: R 0.475, false alarms 13.5%. Distress: R 0.01 (expected; fights are not distress), false alarms 2.5%. Any alert: acc 0.755, P 0.793, R 0.690, false alarms 18%.
+- Paper-1 variants at 0.5 (AUC / acc): baseline 0.830 / 0.750, fine-tuned 0.874 / 0.755, CATA 0.873 / 0.755 (val AUC was 0.912, so it fell 0.04). CATA at the deployed threshold 0.959: R 0.555, false alarms 6.5%.
+- Fine-tuned VideoMAE at 0.306: AUC 0.990, acc 0.953, P 0.941, R 0.965, false alarms 6%. Far above CATA. Same as its val AUC (0.991), so not a val-selection effect; possible cause (not checked): near-duplicate clips across RWF train and val, which our source-group split would not catch. VideoMAE was scored on this test once before fine-tuning. Stays a benchmark; CATA decides alerts (paper 1 reproduction).
+- 10% budget switched on after this test (same day): fall 0.796, violence Potential 0.691, suspicious 0.965 (`alarm_budget_sweep.json`, `alarm_replay_budget.json`). The 10% setting was chosen on validation and tuning clips and is NOT covered by the final test above. MEVA 3 alerts in 0.67 h (4.5 per hour). The 5% values stay in `alarm_budget_sweep.json` as the strict setting.
 
 OVERNIGHT 17-18 Dec (nothing below changed the live models; rules were set before results, `outputs/results/`)
 - Violence retraining, 11 models (`cache/kaggle_runs/cata2-{a,b}`): not adopted. RWF val AUC means: current 0.912; stronger augmentation 0.899; + RLVS 0.867; + RLVS + UCF normals 0.873. RLVS test AUC 0.92 (RWF only) vs 0.999 (RLVS mixed in). One pre-declared 3-model ensemble: AUC 0.906, not adopted (`cata_ensemble.json`).
