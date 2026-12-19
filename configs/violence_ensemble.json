@@ -1,0 +1,12 @@
+{
+  "enabled": false,
+  "calibrated_on": "RWF-2000 validation normal clips (default only; set your own with scripts/calibrate_site.py, thresholds did not transfer to RLVS)",
+  "standard": {
+    "t1_potential": 0.11828267916058423
+  },
+  "strict": {
+    "t1_potential": 0.2868171132864973
+  },
+  "t2_critical": 0.807222227265727,
+  "source": "scripts/violence_ensemble.py, outputs/results/violence_site_calibration.json"
+}

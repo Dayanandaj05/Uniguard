@@ -101,3 +101,12 @@ here. The base VideoMAE weights are CC BY-NC 4.0, so this project is for non-com
 ## Layout
 
 `src/` packages, `scripts/` command-line tools, `configs/` thresholds, `tests/` (synthetic data only).
+
+## High-accuracy violence mode (optional)
+The default violence alert is the paper-1 CATA model. `python scripts/run_pipeline.py VIDEO --out DIR --high-accuracy` scores each
+window with the average of CATA and the fine-tuned VideoMAE instead (CATA still supplies the attention and heatmap). VideoMAE
+alone reached AUC 0.99 on the RWF-2000 test against 0.87 for CATA, but its thresholds do not carry over between camera
+domains, so run `python scripts/calibrate_site.py FOLDER_OF_NORMAL_CLIPS` (10 or more clips) first. On RLVS with a threshold
+set on half of its normal clips, recall at about 11% false alarms was 0.80 for CATA and 0.95 for the ensemble
+(`outputs/results/violence_site_calibration.json`). It is slower, and the false-alarm rate depends on how representative the
+calibration footage is.

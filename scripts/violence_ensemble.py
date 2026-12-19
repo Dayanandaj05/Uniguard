@@ -19,21 +19,13 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_sweep import threshold_for
+from src.experts.violence_ensemble import ensemble
 
 BUDGET = 0.10
 RUN = Path("cache/kaggle_runs/confirm-scores/out")
-
-
-def logit(p: np.ndarray) -> np.ndarray:
-    p = np.clip(p, 1e-6, 1 - 1e-6)
-    return np.log(p / (1 - p))
-
-
-def ensemble(cata: np.ndarray, videomae: np.ndarray) -> np.ndarray:
-    """Mean of the two logits, as a probability."""
-    return 1 / (1 + np.exp(-(logit(cata) + logit(videomae)) / 2))
 
 
 def main() -> None:

@@ -65,6 +65,28 @@ def confirmed(violence, device: str = "cpu", t1: float | None = None):
     return with_confirmation(violence, finetuned_scorer(device), t1, cfg["t_confirm"], cfg.get("downgrade", 0.5))
 
 
+def high_accuracy(violence, device: str, preset: str | None):
+    """(scorer, alert-config overrides) for --high-accuracy: CATA + VideoMAE ensemble with its own thresholds.
+
+    Thresholds: configs/violence_ensemble_site.json (from scripts/calibrate_site.py) if present, else the defaults in
+    configs/violence_ensemble.json, with a warning, because thresholds from another domain do not transfer.
+    """
+    from src.experts.violence_ensemble import CONFIG, with_ensemble
+    from src.features.videomae import finetuned_scorer
+
+    site = Path("configs/violence_ensemble_site.json")
+    base = json.loads(CONFIG.read_text())
+    if site.is_file():
+        t = json.loads(site.read_text())
+    else:
+        print("warning: high-accuracy mode with default thresholds (not calibrated on this camera); "
+              "run scripts/calibrate_site.py on normal footage for reliable false-alarm rates.", file=sys.stderr)
+        t = {"t1_potential": base[preset or "standard"]["t1_potential"], "t2_critical": base["t2_critical"]}
+    if violence is None:
+        return violence, None
+    return with_ensemble(violence, finetuned_scorer(device)), t
+
+
 def apply_preset(name: str | None, cfg, fall_model, suspicious):
     """Alert thresholds of a preset in configs/alert_presets.json (strict = 5% false-alarm budget, standard = 10%)."""
     if name is None:
@@ -92,6 +114,8 @@ def main() -> None:
     ap.add_argument("video")
     ap.add_argument("--out", required=True)
     ap.add_argument("--weights", default="weights/yolov8n-pose.pt")
+    ap.add_argument("--high-accuracy", action="store_true", dest="high",
+                    help="violence score = CATA + fine-tuned VideoMAE ensemble (slower, much more accurate; see README)")
     ap.add_argument("--preset", choices=["strict", "standard"], help="alert thresholds; default is what the config files hold")
     a = ap.parse_args()
     import torch
@@ -103,13 +127,20 @@ def main() -> None:
     except ValueError as exc:  # unreadable, empty or non-video file: say so plainly, no traceback
         sys.exit(f"error: cannot read this video ({exc}). Use an MP4 or AVI that plays in a normal player.")
     t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
-    violence = confirmed(load_violence(video, device=device), device, t1)
+    violence, high_t = load_violence(video, device=device), None
+    if a.high:
+        violence, high_t = high_accuracy(violence, device, a.preset)
+    else:
+        violence = confirmed(violence, device, t1)
     try:
         suspicious = SuspiciousExpert(video, tracked, device=device)
     except FileNotFoundError as exc:
         print(f"suspicious-activity module off: {exc}", file=sys.stderr)
         suspicious = None
     cfg, fall_model = apply_preset(a.preset, alert_config(), load_fall_model(), suspicious)
+    if high_t is not None:
+        cfg = replace(cfg, t1_potential=high_t["t1_potential"], t2_critical=high_t["t2_critical"],
+                      release_threshold=high_t["t1_potential"] * 2 / 3)
     result = analyse(tracked, violence, alert_cfg=cfg, fall_model=fall_model, suspicious=suspicious)
     out.mkdir(parents=True, exist_ok=True)
     render(video, tracked, result, out / "annotated.mp4")
