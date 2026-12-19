@@ -31,6 +31,14 @@ CACHE = Path("cache/e7_pose")
 MIN_GAIN, MIN_FPS = 0.08, 6.0
 
 
+def subject_of() -> dict[str, str]:
+    """clip path -> 'source_subject', from the manifest (as in scripts/train_fall_classifier.py)."""
+    import csv
+
+    with open(CLIPS / "manifest.csv", newline="") as fh:
+        return {r["clip"]: f"{r['source']}_{r['subject']}" for r in csv.DictReader(fh)}
+
+
 def baseline_files() -> list[Path]:
     """The 230 keypoint files of the live pose model; they define which clips every candidate is run on."""
     return [f for d in BASE_DIRS for f in sorted(Path(d).glob("*.json"))]
@@ -58,8 +66,7 @@ def track(weights: str, name: str) -> None:
         tracked = track_video(CLIPS / meta["path"], detector, deepsort_tracker())
         speed["seconds"] += time.perf_counter() - t0
         speed["frames"] += tracked["num_frames"]
-        target.write_text(json.dumps(to_json(tracked, path=meta["path"], label=meta["label"], source=meta["source"],
-                                             subject=meta["subject"])))
+        target.write_text(json.dumps(to_json(tracked, path=meta["path"], label=meta["label"])))
         speed_file.write_text(json.dumps(speed))
         print(f"{n}/{len(files)} {meta['path']}  {speed['frames'] / speed['seconds']:.1f} fps overall", flush=True)
 
@@ -71,7 +78,8 @@ def loso_scores(clips: list[dict], cfg: dict) -> tuple[np.ndarray, np.ndarray]:
     from src.person.fall_classifier import clip_features, clip_score
 
     y = np.array([c["label"] for c in clips])
-    groups = np.array([f"{c['source']}_{c['subject']}" for c in clips])
+    subject = subject_of()
+    groups = np.array([subject[c["path"]] for c in clips])
     usable = [clip_features(c, cfg) for c in clips]
     oof = np.zeros(len(clips))
     for g in np.unique(groups):
