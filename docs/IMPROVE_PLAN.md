@@ -139,3 +139,13 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
 - **Rule, fixed before any RLVS CLIP score exists:** the ensemble may be switched on by default (Daya's decision still needed) only if on
   RLVS test at that threshold the false-alarm rate is at most 12% AND recall is at least 10 points above CATA's at its live standard
   threshold (0.691). Otherwise it stays optional. The same read on RWF validation is reported.
+
+## E13: SECOND TEST ACCESS, CATA + CLIP-CATA ensemble on the RWF-2000 test (approved by Daya, 20 Dec)
+
+- Model and thresholds frozen before any test number: the E11 ensemble (live CATA + the 3 E9 CLIP-CATA heads, mean of logits),
+  thresholds from `configs/clip_ensemble_thresholds.json` (standard 0.865, strict 0.967; from RWF-validation normals). CATA test
+  scores are the per-clip scores of the first final test (`cache/kaggle_runs/final-rwf-test/out/system_rwf_test.csv`); only the
+  CLIP embeddings of the 400 test clips are new (`scripts/clip_feats_rwf_test.py`).
+- Reported, nothing decided: AUC (95% bootstrap CI) of CATA, CLIP-CATA, ensemble; at the strict and standard thresholds the
+  ensemble's accuracy, precision, recall, false-alarm rate, next to CATA at its own strict (0.959) and standard (0.691) thresholds.
+  No threshold, model or setting is changed after this read; it is logged in outputs/results/test_access_log.csv as the second test access.
