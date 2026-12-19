@@ -42,21 +42,21 @@ SETTINGS = {
 LIVE = {"max_age": 30, "n_init": 3, "embedder": "mobilenet", "half": False}
 
 
-def build_cache() -> None:
-    """Run the live detector and DeepSORT's appearance network once per clip; save what association needs."""
+def build_cache(weights: str = "weights/yolov8n-pose.pt", cache: Path = CACHE) -> None:
+    """Run a pose detector and DeepSORT's appearance network once per clip; save what association needs."""
     import cv2
     import torch
 
     from src.frontend.tracks import deepsort_tracker, yolo_pose_detector
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
-    detector = yolo_pose_detector("weights/yolov8n-pose.pt", device)
+    detector = yolo_pose_detector(weights, device)
     tracker = deepsort_tracker()
-    CACHE.mkdir(parents=True, exist_ok=True)
+    cache.mkdir(parents=True, exist_ok=True)
     files = baseline_files()
     for n, f in enumerate(files, 1):
         meta = json.loads(f.read_text())
-        target = CACHE / f"{f.parent.name}__{f.stem}.npz"
+        target = cache / f"{f.parent.name}__{f.stem}.npz"
         if target.is_file():
             continue
         cap = cv2.VideoCapture(str(CLIPS / meta["path"]))
@@ -131,18 +131,19 @@ def retrack(z: "np.lib.npyio.NpzFile", params: dict) -> dict:
             "boxes": boxes, "path": str(z["path"]), "label": int(z["label"])}
 
 
-def evaluate() -> None:
+def evaluate(cache: Path = CACHE, settings: dict | None = None, tag: str = "e8_tracker") -> dict:
     from sklearn.metrics import roc_auc_score
 
     from src.person.pose_rules import load_pose_rules_config
 
     cfg = load_pose_rules_config()
-    files = sorted(CACHE.glob("*.npz"))
+    files = sorted(cache.glob("*.npz"))
+    settings = settings or SETTINGS
     if len(files) < len(baseline_files()):
         sys.exit(f"cache incomplete: {len(files)}/{len(baseline_files())} clips; run `cache` first")
     report: dict = {"data_source": "UR Fall + GMDCSA24 distress clips (230, leave one subject out); same detections for "
                                    "every setting", "settings": {}}
-    for name, params in SETTINGS.items():
+    for name, params in settings.items():
         t0 = time.time()
         clips = [retrack(np.load(f), params) for f in files]
         oof, y = loso_scores(clips, cfg)
@@ -161,9 +162,10 @@ def evaluate() -> None:
         e["adopt"] = bool(e["tracks_per_fall_clip"] <= 0.75 * live["tracks_per_fall_clip"]
                           and e["tracks_per_normal_clip"] <= 1.05 * live["tracks_per_normal_clip"]
                           and e["recall_at_5pct_fpr"] >= live["recall_at_5pct_fpr"] and e["auc"] >= live["auc"])
-    out = Path(f"outputs/experiments/{time.strftime('%Y-%m-%d')}_e8_tracker")
+    out = Path(f"outputs/experiments/{time.strftime('%Y-%m-%d')}_{tag}")
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(report, indent=2))
+    return report
 
 
 def main() -> None:
