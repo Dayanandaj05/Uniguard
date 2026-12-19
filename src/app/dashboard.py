@@ -22,6 +22,12 @@ RUNS = ROOT / "outputs" / "app"
 REVIEWS = RUNS / "reviews.csv"
 
 
+def pipeline_command(video: Path, folder: Path, preset: str, high: bool) -> list[str]:
+    """The run_pipeline.py command line for the chosen options."""
+    cmd = [sys.executable, "scripts/run_pipeline.py", str(video), "--out", str(folder), "--preset", preset]
+    return cmd + ["--high-accuracy"] if high else cmd
+
+
 def analyse_tab() -> None:
     upload = st.file_uploader("Video file", type=["mp4", "avi", "mov", "mkv"])
     samples = sorted((ROOT / "cache" / "distress" / "clips" / "tuning").glob("*.mp4")) \
@@ -31,6 +37,14 @@ def analyse_tab() -> None:
     preset = st.radio("Alert setting", ["standard", "strict"], horizontal=True,
                       help="Strict allows fewer false alarms (5% of normal clips) and misses more events; "
                            "standard allows 10% and catches more.")
+    site = (ROOT / "configs" / "violence_ensemble_site.json").is_file()
+    high = st.checkbox("High-accuracy violence mode (slower)", value=False,
+                       help="Violence score = CATA + fine-tuned VideoMAE. Much better at finding fights, but slower, and its "
+                            "false-alarm rate depends on thresholds set on this camera's normal footage "
+                            "(scripts/calibrate_site.py).")
+    if high:
+        st.caption("Thresholds: calibrated on this camera's footage." if site else
+                   "No camera calibration found: default thresholds are used, so false alarms may be higher than the setting says.")
     if st.button("Analyse", type="primary", disabled=upload is None and pick is None):
         folder = RUNS / time.strftime("%Y%m%d-%H%M%S")
         folder.mkdir(parents=True)
@@ -40,9 +54,7 @@ def analyse_tab() -> None:
         else:
             video = pick
         with st.spinner("Tracking and scoring. This is slower than real time."):
-            done = subprocess.run([sys.executable, "scripts/run_pipeline.py", str(video), "--out", str(folder),
-                                   "--preset", preset],
-                                  cwd=ROOT, capture_output=True, text=True)
+            done = subprocess.run(pipeline_command(video, folder, preset, high), cwd=ROOT, capture_output=True, text=True)
         if done.returncode:
             friendly = [ln for ln in done.stderr.splitlines() if ln.startswith("error:")]
             st.error(friendly[-1][len("error: "):] if friendly else done.stderr[-2000:])
