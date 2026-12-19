@@ -137,12 +137,18 @@ def main() -> None:
     ap.add_argument("video")
     ap.add_argument("--out", required=True)
     ap.add_argument("--weights", default="weights/yolov8n-pose.pt")
+    ap.add_argument("--accurate-falls", action="store_true", dest="accurate_falls",
+                    help="yolov8m-pose detector + its own fall classifier and thresholds (E10); about 2x slower tracking")
     ap.add_argument("--high-accuracy", action="store_true", dest="high",
                     help="violence score = CATA + fine-tuned VideoMAE ensemble (slower, much more accurate; see README)")
     ap.add_argument("--preset", choices=["strict", "standard"], help="alert thresholds; default is what the config files hold")
     ap.add_argument("--violence-model", choices=["cata", "ensemble"], default="cata", dest="vmodel",
                     help="cata = paper-1 reproduction (default); ensemble = CATA + frozen CLIP features under our CATA head (E11)")
     a = ap.parse_args()
+    if a.accurate_falls:
+        if a.weights != "weights/yolov8n-pose.pt":
+            ap.error("--accurate-falls sets the pose weights itself; drop --weights")
+        a.weights = "weights/yolov8m-pose.pt"
     if a.vmodel == "ensemble" and a.high:
         ap.error("--violence-model ensemble and --high-accuracy are alternatives; pick one")
     out = Path(a.out)
@@ -206,9 +212,15 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
         print(f"suspicious-activity module off: {exc}", file=sys.stderr)
         suspicious = None
         log["modules"]["suspicious"] = f"off ({exc})"
-    fall_model = load_fall_model()
+    fall_model = load_fall_model("cache/fall/fall_classifier_v8m.joblib" if a.accurate_falls else
+                                 "cache/fall/fall_classifier.joblib")
+    if a.accurate_falls and fall_model is None:
+        sys.exit("error: --accurate-falls needs cache/fall/fall_classifier_v8m.joblib (written by scripts/e10_fall_v8m.py finish).")
     log["modules"]["fall"] = "classifier" if fall_model is not None else "rules only (classifier missing)"
     cfg, fall_model = apply_preset(a.preset, alert_config(), fall_model, suspicious)
+    if a.accurate_falls:  # its own thresholds (10% / 5% of normal clips, leave-one-subject-out), not the yolov8n ones
+        fall_model = dict(fall_model, threshold=fall_model["thresholds"][a.preset or "standard"])
+        log["notes"].append("Fall module uses yolov8m-pose and its own classifier (E10); other modules were tuned on yolov8n boxes.")
     if high_t is not None:
         cfg = replace(cfg, t1_potential=high_t["t1_potential"], t2_critical=high_t["t2_critical"],
                       release_threshold=high_t["t1_potential"] * 2 / 3)
