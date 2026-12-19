@@ -34,6 +34,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True)
     ap.add_argument("--split_csv", default="cache/uniguard_out/splits/rwf_split.csv")
+    ap.add_argument("--sets", nargs="+", default=["rwf_val", "rlvs_test"], choices=["rwf_val", "rlvs_val", "rlvs_test"])
     ap.add_argument("--limit", type=int, default=0, help="smoke test: clips per dataset")
     a = ap.parse_args()
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers"], check=True)
@@ -48,8 +49,9 @@ def main() -> None:
     videomae = finetuned_scorer(device, from_output("videomae_finetuned.pt"))
     roots = sorted({p.parent.parent for p in Path("/kaggle/input").rglob("train/Fight")})
     assert len(roots) == 1, roots
-    sets = {"rwf_val": rwf_items(Path(a.split_csv), roots[0])["val"],
-            "rlvs_test": rlvs_items(Path("/kaggle/input"))["test"]}
+    rlvs = rlvs_items(Path("/kaggle/input"))
+    sets = {"rwf_val": rwf_items(Path(a.split_csv), roots[0])["val"], "rlvs_val": rlvs["val"], "rlvs_test": rlvs["test"]}
+    sets = {k: v for k, v in sets.items() if k in a.sets}
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, items in sets.items():
