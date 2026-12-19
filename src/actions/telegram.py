@@ -29,7 +29,7 @@ def format_alert_message(record: Mapping[str, Any]) -> str:
     lines = [
         f"[UniGuard {record.get('level', 'Alert')}] {record.get('category', 'abnormal')}",
         f"Time: {record.get('timestamp', 'unknown')}",
-        f"Person: {fmt_ids(record.get('track_id'))} "
+        f"Person: {fmt_ids(record.get('track_id'), record.get('later_track_ids'))} "
         f"({dict(record.get('attribution') or {}).get('attribution_label', 'heuristic attribution')})",
         f"Rule: {record.get('rule_fired', 'threshold')}",
     ]

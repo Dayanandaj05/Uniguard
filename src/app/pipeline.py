@@ -19,6 +19,7 @@ from src.features.windows import window_bounds
 from src.fusion.alerts import AlertStateMachine
 from src.fusion.arbitration import ArbitrationConfig, arbitrate
 from src.fusion.attribution import attribute_violence_event
+from src.frontend.relink import later_ids, successors
 from src.person.fall_classifier import track_features
 from src.person.pose_rules import evaluate_track_pose, load_pose_rules_config
 
@@ -152,5 +153,10 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             alerts.append(record | {"module": "Violence", "cue": ""})
     if arbitration is not None:  # optional cross-category rules (src/fusion/arbitration.py); only removes alerts
         alerts = arbitrate(alerts, windows, tracked, arbitration, machine.cfg.t2_critical)
+    links = successors(tracked)  # same person, new ID (e.g. after a fall); reporting only, scores unchanged
+    for a in alerts:
+        later = {tid: later_ids(tid, links) for tid in str(a.get("track_id") or "").split(",") if tid and tid != "None"}
+        if any(later.values()):
+            a["later_track_ids"] = {k: v for k, v in later.items() if v}
     return {"fps": fps, "num_frames": n, "windows": windows, "alerts": alerts,
             "violence_scorer": violence is not None}

@@ -4,9 +4,14 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def fmt_ids(who) -> str:
-    """'ID 5', 'IDs 4 and 6' or 'no one singled out' from a track_id field such as "4,6"."""
+def fmt_ids(who, later: dict | None = None) -> str:
+    """'ID 5', 'IDs 4 and 6' or 'no one singled out' from a track_id field such as "4,6".
+
+    `later` ({id: [later ids]}, from the alert's later_track_ids) adds "(likely later ID 11)" where the tracker gave the same
+    person a new ID."""
     ids = [t for t in str(who or "").split(",") if t and t != "None"]
+    later = later or {}
+    ids = [t + (f" (likely later ID {', '.join(later[t])})" if later.get(t) else "") for t in ids]
     return "no one singled out" if not ids else f"ID {ids[0]}" if len(ids) == 1 else \
         "IDs " + ", ".join(ids[:-1]) + " and " + ids[-1]
 

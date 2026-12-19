@@ -25,3 +25,9 @@ def test_evidence_file_finds_moved_runs(tmp_path):
     assert evidence_file(tmp_path, str(real)) == real
     assert evidence_file(tmp_path, "/old/place/evidence/missing.mp4") is None
     assert evidence_file(tmp_path, None) is None
+
+
+def test_fmt_ids_names_later_ids():
+    from src.app.ui_helpers import fmt_ids
+    assert fmt_ids("1", {"1": ["11"]}) == "ID 1 (likely later ID 11)"
+    assert fmt_ids("4,6", {"6": ["9"]}) == "IDs 4 and 6 (likely later ID 9)"

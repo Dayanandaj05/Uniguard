@@ -134,7 +134,7 @@ def show_alert(alert: dict, folder: Path) -> None:
     """One alert with its evidence: what fired, the tagged clip, the person and the heatmap."""
     st.write(f"**{alert.get('level')}** · {alert.get('module', '')}: {alert.get('rule_fired')} "
              f"({alert.get('timestamp')})")
-    st.caption(f"Person: {fmt_ids(alert.get('track_id'))} "
+    st.caption(f"Person: {fmt_ids(alert.get('track_id'), alert.get('later_track_ids'))} "
                f"({alert.get('attribution', {}).get('attribution_label', 'unlabelled')})")
     clip, crop, heat = (evidence_file(folder, alert.get(k)) for k in ("clip_path", "crop_path", "heatmap_path"))
     if not (clip or crop or heat):
