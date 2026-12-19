@@ -22,6 +22,7 @@ from src.experts.suspicious import SuspiciousExpert
 from src.features.runtime import read_windows
 from src.features.windows import sample_indices, window_bounds
 from src.fusion.alerts import load_alerts_config
+from src.fusion.arbitration import load_config as load_arbitration
 from src.models.cata import load_cata, score
 from src.xai.gradcam import gradcam
 from src.person.fall_classifier import load_fall_model
@@ -186,7 +187,10 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
                          "fall": None if fall_model is None else fall_model["threshold"],
                          "suspicious": None if suspicious is None else suspicious.threshold}
     t = stage("models_loaded", t)
-    result = analyse(tracked, violence, alert_cfg=cfg, fall_model=fall_model, suspicious=suspicious)
+    arbitration = load_arbitration()
+    log["modules"]["arbitration"] = "off" if arbitration is None else str(arbitration)
+    result = analyse(tracked, violence, alert_cfg=cfg, fall_model=fall_model, suspicious=suspicious,
+                     arbitration=arbitration)
     t = stage("scoring", t)
     render(video, tracked, result, out / "annotated.mp4")
     t = stage("annotated_video", t)

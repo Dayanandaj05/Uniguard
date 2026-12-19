@@ -1,6 +1,8 @@
 """Run the models once per clip and save tracks and scores, so alert settings can be compared offline.
 
-tuning: the distress TUNING clips. meva: the normal-activity footage already tracked in
+tuning: the distress TUNING clips. rwfval: our RWF-2000 validation clips (`--root` = folder from
+scripts/pack_rwf_val_clips.py; label 1 = Fight). The official val folder (our test set) is never used.
+tuning (as before): the distress TUNING clips. meva: the normal-activity footage already tracked in
 cache/normal/tracks (tracks are reused; the violence and person scores are recomputed).
 """
 from __future__ import annotations
@@ -56,12 +58,20 @@ def main() -> None:
     import torch
 
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("which", choices=["tuning", "meva"])
+    ap.add_argument("which", choices=["tuning", "meva", "rwfval"])
+    ap.add_argument("--root", default="cache/rwf_val_clips", help="rwfval: folder that contains train/")
+    ap.add_argument("--split_csv", default="cache/uniguard_out/splits/rwf_split.csv")
     a = ap.parse_args()
     out = Path("cache/alarms") / a.which
     out.mkdir(parents=True, exist_ok=True)
     model, backbone = load_cata("weights/cata_rwf.pt"), None
-    if a.which == "tuning":
+    if a.which == "rwfval":
+        with open(a.split_csv, newline="") as fh:
+            jobs = [(Path(a.root) / r["path"], None, int(r["label"])) for r in csv.DictReader(fh)
+                    if r["split"] == "val" and r["path"].startswith("train/")]
+        device = "mps" if torch.backends.mps.is_available() else "cpu"
+        detector = yolo_pose_detector("weights/yolov8n-pose.pt", device)
+    elif a.which == "tuning":
         with open("cache/distress/clips/manifest.csv", newline="") as fh:
             jobs = [(Path("cache/distress/clips") / r["clip"], None, int(r["label"]))
                     for r in csv.DictReader(fh) if r["split"] == "tuning"]
@@ -71,7 +81,8 @@ def main() -> None:
         jobs = [(meva_video(json.loads(f.read_text())["path"]), f, 0)
                 for f in sorted(Path("cache/normal/tracks").glob("*.json"))]
     for n, (video, saved, label) in enumerate(jobs):
-        target = out / f"{(saved or video).stem}.json"
+        name = f"{video.parent.name}_{video.stem}" if a.which == "rwfval" else (saved or video).stem  # Fight/NonFight share stems
+        target = out / f"{name}.json"
         if target.is_file():
             continue
         if saved is None:

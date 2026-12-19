@@ -34,3 +34,22 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
   CATA, and the swap is stated as a deviation from paper 1.
 - Script chain: `scripts/extract_backbone_features.py` (Kaggle) then `scripts/train_violence_backbones.py` (Mac).
   Output: `outputs/experiments/<date>_e5_backbones/summary.json`.
+
+## E6: cross-category arbitration (item 4)
+
+- Problem: at the standard setting, Violence alerts appear on 22 of 76 staged-fall tuning clips (and on 8 of 85 normal
+  ones), mostly after the fall, when a second person gathers round the fallen one; Suspicious alerts on 6 of 76.
+- Disclosure: the rules below were designed after viewing the baseline alerts of the tuning clips, so the benefit side
+  is in-sample (the rules have no fitted parameter except the 5 s span, which is one window). The cost side
+  (violence recall) needs data the rules did not see: our RWF validation clips.
+- Variants (`src/fusion/arbitration.py`, off by default): `F` fall precedence (drop Potential Violence / Suspicious
+  alerts that involve a person with a Critical fall alert within 5 s, unless the violence score reaches Critical),
+  `G` two-person gate (drop Potential Violence when fewer than two people were tracked in the window), `FG` both.
+- **Rule, fixed before results**, at the standard preset, all four required: (1) clips with a Distress alert on the
+  fall clips unchanged; (2) Violence + Suspicious alerts on the fall clips fall by at least 30%; (3) RWF validation
+  fight clips with a Violence alert fall by at most 2 clips (needs the `rwfval` cache: otherwise the cost is
+  unmeasured and NOTHING is adopted); (4) alerts on normal clips (tuning, MEVA, RWF non-fight) never increase.
+  Several variants passing: the one with fewer rules.
+- Data steps: Kaggle `pack_rwf_val_clips.py` (our 256 validation clips, from the official train folder, never the
+  test folder), unzip to `cache/rwf_val_clips`, then `python scripts/alarm_signals.py rwfval` (about 35 min on the M4),
+  then `python scripts/e6_arbitration.py`. The 256 clips stay on the Mac for the later pose-model and tracker experiments.

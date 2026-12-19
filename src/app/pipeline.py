@@ -17,6 +17,7 @@ from src.actions.alert_record import build_alert_record
 from src.experts.distress import distress_cues
 from src.features.windows import window_bounds
 from src.fusion.alerts import AlertStateMachine
+from src.fusion.arbitration import ArbitrationConfig, arbitrate
 from src.fusion.attribution import attribute_violence_event
 from src.person.fall_classifier import track_features
 from src.person.pose_rules import evaluate_track_pose, load_pose_rules_config
@@ -32,7 +33,8 @@ def _boxes_array(boxes: list, start: int, end: int) -> np.ndarray:
 def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             pose_cfg: Mapping[str, Any] | None = None, alert_cfg: Any = None,
             extras: Callable[[int], "tuple[float, float]"] | None = None, fusion: Any = None,
-            fall_model: Mapping[str, Any] | None = None, suspicious: Any = None) -> dict[str, Any]:
+            fall_model: Mapping[str, Any] | None = None, suspicious: Any = None,
+            arbitration: ArbitrationConfig | None = None) -> dict[str, Any]:
     """Score every window of a `track_video` result and run the alert state machine."""
     fps, n = float(tracked["fps"]), int(tracked["num_frames"])
     pose_cfg = pose_cfg or load_pose_rules_config()
@@ -148,5 +150,7 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
                     f" ({violence.name})" if hasattr(violence, "name") else ""),
                 timestamp=f"video+{t:.2f}s", attribution=pair)
             alerts.append(record | {"module": "Violence", "cue": ""})
+    if arbitration is not None:  # optional cross-category rules (src/fusion/arbitration.py); only removes alerts
+        alerts = arbitrate(alerts, windows, tracked, arbitration, machine.cfg.t2_critical)
     return {"fps": fps, "num_frames": n, "windows": windows, "alerts": alerts,
             "violence_scorer": violence is not None}
