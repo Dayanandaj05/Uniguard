@@ -3,6 +3,11 @@ Updated: 2026-12-18 (final test done). Keep this short: newest results first; mo
 
 NEXT: report and slides (college template needed). Optional: more fall data.
 
+AUDIT PASS 19 Dec (plan: weak modules, robustness, violence accuracy; rules in commits before results)
+- Fall, forest + 1D-CNN on pose sequences (`fall_sequence_model.json`, `fall_sequence_cauca.json`, `fall_sequence_replay.json`): passed both accuracy steps (pooled leave-group-out recall at 5%: forest 0.29, CNN 0.44, average 0.46; CAUCAFall AUC 0.963 vs 0.906, recall 0.26 vs 0.20; CAUCAFall now used three times) but FAILED the go-live gate: on MEVA normal footage it raised 7 fall alerts in 0.67 h against 1 for the live forest (and 14% vs 5% of normal tuning clips). Staged datasets improve, real surveillance footage gets worse (domain shift). NOT live; model saved in `cache/fall/fall_classifier_seq.joblib`, code in `src/person/fall_sequence.py` (`analyse` accepts it). Possible next step: unlabeled MEVA-like negatives for training, but then MEVA can no longer be the test.
+- Violence: the live CATA is already fine-tuned end to end (MobileNetV2 backbone trained, `train_cata.py` CONFIGS), so the "frozen backbone" explanation of the gap to VideoMAE does not hold; 11 retrainings and the distillation did not close it. Reported as is: CATA = paper-1 reproduction, VideoMAE-FT = accuracy benchmark.
+- Audit: 143 tests pass; no secrets found in git history, `.env` ignored; CLAUDE.md stale 17 Dec line fixed.
+
 OVERNIGHT 18 Dec (run-at-full-speed pass)
 - Fall classifier with Le2i (190 clips, 4 scenes; `fall_more_data.json`, rule fixed in commit before results): NOT adopted. Mean recall (Le2i leave-scene-out pooled, CAUCAFall) at the 5% setting 10.8% -> 20.6%, a gain of 9.8 points against the 10 needed; CAUCAFall AUC 0.906 -> 0.923; false alarms 0% on both. Live classifier unchanged. Le2i leave-scene-out AUC is lower for B (0.70 vs 0.76), so the gain is thin. CAUCAFall used a second time (no tuning).
 - Speed: tracking 2 fps -> 13-14 fps (DeepSORT appearance network on MPS, batched; tracks and keypoints identical on 4 clips); CATA, Grad-CAM and person model on MPS (scores equal to 1e-6); seeking instead of decoding. End to end 7.5 to 8.7 fps on 720p clips (`benchmark_pipeline.py`).
