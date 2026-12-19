@@ -128,3 +128,14 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
   RWF-val AUC) is offered as an optional mode only if (1) its recall at the common 10% budget is at least 5 points above live
   CATA's, (2) its MEVA Violence alerts are at most 1 (live standard: 0, plus 1), and (3) at most 15% of normal tuning
   clips get a Violence alert. Otherwise the CLIP route is closed. Default-on would still need an RLVS check and Daya's decision.
+
+## E12: RLVS cross-dataset check of the CATA + CLIP-CATA ensemble (for default-on)
+
+- CATA scores of the RLVS validation (rlvs_val.csv) and test (rlvs_test.csv) clips exist (Kaggle jobs confirm-scores, confirm-scores-val);
+  CLIP-CATA scores are computed from CLIP embeddings extracted on Kaggle (`scripts/clip_feats_rlvs.py`) with the saved E9 heads.
+  Neither model trained on RLVS.
+- Threshold: the highest of the 10% budget thresholds of the ensemble's scores on RWF-validation normals and RLVS-validation normals
+  (the method of `violence_default_threshold.py`); read once on RLVS test.
+- **Rule, fixed before any RLVS CLIP score exists:** the ensemble may be switched on by default (Daya's decision still needed) only if on
+  RLVS test at that threshold the false-alarm rate is at most 12% AND recall is at least 10 points above CATA's at its live standard
+  threshold (0.691). Otherwise it stays optional. The same read on RWF validation is reported.
