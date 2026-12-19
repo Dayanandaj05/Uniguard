@@ -53,3 +53,15 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
 - Data steps: Kaggle `pack_rwf_val_clips.py` (our 256 validation clips, from the official train folder, never the
   test folder), unzip to `cache/rwf_val_clips`, then `python scripts/alarm_signals.py rwfval` (about 35 min on the M4),
   then `python scripts/e6_arbitration.py`. The 256 clips stay on the Mac for the later pose-model and tracker experiments.
+
+## E7: larger pose model for the fall classifier (item 2)
+
+- Hypothesis: yolov8n-pose's keypoints are the limit (low recall at 5% false alarms); a larger pose model gives cleaner
+  keypoints and so better fall features. Same tracker, same classifier, same 230 clips (UR Fall + GMDCSA24, leave one
+  subject out); candidates yolov8s-pose, then yolo11s-pose and yolov8m-pose if time allows (AGPL-3.0, like the live model).
+- Metric: pooled out-of-fold recall at 5% false alarms on the normal clips, plus AUC; tracking speed measured while tracking.
+- **Rule, fixed before any candidate result:** replace yolov8n-pose only if recall at 5% false alarms rises by at
+  least 8 points, AUC does not fall, and tracking runs at 6 frames/s or more on the M4 (the live model does 13 to 14).
+  A passing model must still be checked on MEVA false alarms and retrain the live classifier before going live.
+- CAUCAFall (used three times already) stays untouched. With 76 falls the recall estimate is coarse (one clip is 1.3
+  points); the verdict reports it as measured and says so.
