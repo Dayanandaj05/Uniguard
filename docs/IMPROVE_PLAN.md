@@ -97,3 +97,21 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
   5 points above the live CATA's at the same budget, (3) MEVA Violence alerts are no more than the live scorer's
   count plus one (8 clips, so a few alerts decide it). Making it the DEFAULT additionally needs a cross-dataset
   false-alarm and recall check on RLVS (needs Kaggle) and Daya's decision.
+
+## E10: yolov8m-pose for the fall module (follow-through of E7, and E8's tracker setting on top)
+
+- E7 result: yolov8m-pose passed its rule (recall at 5% false alarms 0.459 vs 0.376, AUC 0.903, 20.9 fps). That rule
+  required two more things before it could go live: a retrained fall classifier and a MEVA false-alarm check. The
+  fall gate that killed the sequence model in the audit was exactly MEVA, so it is the gate here too.
+- Candidate: yolov8m-pose, a fall forest retrained on its keypoints (230 clips), thresholds from leave-one-subject-out
+  scores at the 10% (standard) and 5% (strict) budgets. Second candidate: the same plus E8's best DeepSORT setting
+  (`age90_iou_cos`, chosen on yolov8n detections, so out of sample for this detector).
+- MEVA: the 8 normal videos (0.67 h) are re-tracked with yolov8m-pose under both tracker settings in one pass.
+- **Rule, fixed before any of these results:**
+  (B) MEVA fall alerts at the standard threshold are at most the live system's count on the same footage plus 1;
+  (C) leave-one-subject-out recall at the 10% budget is at least the live classifier's (0.523).
+  Passing both makes yolov8m an OPTIONAL "accurate falls" mode (`--weights weights/yolov8m-pose.pt --fall-model ...`), off by
+  default: switching the detector changes every module (speed about 2x slower, the person and violence modules were
+  tuned on yolov8n boxes), so making it the default is Daya's decision.
+  The tracker setting is offered only if, on top of yolov8m, recall at 5% rises by at least 3 more points, AUC does not
+  fall, and the same MEVA gate (B) holds under that setting.
