@@ -74,7 +74,7 @@ def build_cache() -> None:
             emb = tracker.embedder.predict(crops) if crops else []
             kept = [(b, s, k) for (b, s, k), r in zip(dets, raw) if r[0][2] > 0 and r[0][3] > 0]
             dets_all.append([(b, s, np.asarray(k, np.float32)) for b, s, k in kept])
-            embeds_all.append(np.asarray(emb, np.float16).reshape(len(kept), -1))
+            embeds_all.append(np.asarray(emb, np.float16).reshape(len(kept), -1) if kept else np.zeros((0, 1280), np.float16))
             frames += 1
         cap.release()
         np.savez_compressed(
