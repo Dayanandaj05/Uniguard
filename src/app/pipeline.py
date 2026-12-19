@@ -52,11 +52,13 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
                 if res.fall.state == "yes":
                     falls[tid] = res.fall.score
             else:  # learned classifier; it replaced the threshold rule after the CAUCAFall evaluation
-                feats = track_features(np.asarray(kpts)[s:e], fps, pose_cfg)
-                if feats is not None:
-                    prob = float(fall_model["model"].predict_proba(feats[None])[0, 1])
-                    if prob >= fall_model["threshold"]:
-                        falls[tid] = prob
+                if hasattr(fall_model["model"], "window_score"):  # forest + 1D-CNN ensemble
+                    prob = fall_model["model"].window_score(np.asarray(kpts)[s:e], fps, pose_cfg)
+                else:
+                    feats = track_features(np.asarray(kpts)[s:e], fps, pose_cfg)
+                    prob = None if feats is None else float(fall_model["model"].predict_proba(feats[None])[0, 1])
+                if prob is not None and prob >= fall_model["threshold"]:
+                    falls[tid] = prob
             cues = distress_cues(np.asarray(kpts)[s:e], fps, pose_cfg)
             if cues:
                 postures[tid] = cues
