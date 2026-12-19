@@ -54,6 +54,7 @@
 - `src/fusion/{fusion,alerts,attribution}.py`: logistic-regression fusion, alert state machine, heuristic attribution.
 - `src/actions/{alert_record,telegram}.py`: alert JSON and Telegram sender (dry-run by default).
 - `src/app/{pipeline,dashboard}.py`: video-to-alerts and the Streamlit interface. `src/experts/{distress,suspicious,person_clips,emotion,violence_confirm}.py`, `src/features/{windows,runtime,videomae}.py`, `src/frontend/tracks.py`, `src/xai/{gradcam,render}.py`, `src/models/{violence_head,cata,person_crime}.py`, `src/person/fall_classifier.py`. (`src/ingest/` is still empty.)
+- `scripts/{fall_more_data,le2i_keypoints,train_cata_distill,eval_posture_cues,rwf_duplicate_check,eval_confirm}.py`: 18 Dec comparisons, each with its adoption rule in the commit before results (none adopted except the speed work).
 - `scripts/predict.py`: inference with a trained head checkpoint. `scripts/eval_pose_rules.py`: pose-rule evaluation on labelled keypoint JSON.
 - `scripts/eval_videomae.py`: first-prompt VideoMAE script, separate from the Kaggle one.
 - `scripts/preprocess_rwf.py`, `scripts/eval_pretrained_videomae.py`: the Kaggle preprocessing and VideoMAE scoring scripts.
@@ -68,7 +69,7 @@
 - `tests/`, `requirements.txt`, `.gitignore` (ignores cache/, outputs/, weights, .env).
 
 ### Changes since this layout was written (17 Dec)
-- System now: max(fine-tuned VideoMAE, fall classifier). Weights `weights/videomae_finetuned.pt` (Kaggle `finetune-vmae`), `cache/fall/fall_classifier.joblib`. Learned fusion and the BiLSTM head are comparisons only.
+- (Superseded the same day by section 5: live alerts are per-module CATA / posture + fall classifier / per-person CNN-LSTM.) Fine-tuned VideoMAE (`weights/videomae_finetuned.pt`, Kaggle `finetune-vmae`) is a benchmark and the optional, OFF confirmation; learned fusion and the BiLSTM head are comparisons only.
 - New: `src/app/dashboard.py` (Streamlit), `src/actions/evidence.py`, `src/xai/gradcam.py`, `src/experts/emotion.py`, `scripts/{kaggle_job,finetune_videomae,final_rwf_test,ucf_features,train_mil,train_emotion,build_showcase}.py`.
 - Held-out sets already used once: CAUCAFall, GMDCSA24 subjects 1 and 4, UTD/KTH test subjects. Do not tune on them.
 
