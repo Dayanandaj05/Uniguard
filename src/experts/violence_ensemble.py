@@ -25,7 +25,7 @@ def ensemble(cata: float | np.ndarray, videomae: float | np.ndarray) -> float | 
     return 1 / (1 + np.exp(-(logit(cata) + logit(videomae)) / 2))
 
 
-def with_ensemble(violence: Callable, scorer: Callable[[list[np.ndarray]], float]) -> Callable:
+def with_ensemble(violence: Callable, scorer: Callable[[list[np.ndarray]], float], partner: str = "VideoMAE") -> Callable:
     """Wrap a CATA window scorer so each window returns the ensemble score (attention is CATA's). Keeps heat, bounds, frames."""
     seen: dict[int, float] = {}
 
@@ -38,7 +38,7 @@ def with_ensemble(violence: Callable, scorer: Callable[[list[np.ndarray]], float
     for name in ("heat", "bounds", "frames"):
         if hasattr(violence, name):
             setattr(scored, name, getattr(violence, name))
-    scored.name = f"{getattr(violence, 'name', 'violence')} + VideoMAE ensemble"
+    scored.name = f"{getattr(violence, 'name', 'violence')} + {partner} ensemble"
     scored.videomae = seen
     return scored
 

@@ -73,7 +73,7 @@ def clip_ensemble(violence, device: str, preset: str | None):
         return None, None
     model = ClipCata("weights/cata_clip.pt", device)
     scorer = lambda frames: model(np.stack(frames), motion_energy(np.stack(frames)))[0]
-    return with_ensemble(violence, scorer), json.loads(path.read_text())[preset or "standard"]
+    return with_ensemble(violence, scorer, partner="CLIP-CATA"), json.loads(path.read_text())[preset or "standard"]
 
 
 def confirmed(violence, device: str = "cpu", t1: float | None = None):

@@ -24,10 +24,15 @@ REVIEWS = RUNS / "reviews.csv"
 RECENT_RUNS = 10  # the review tab loads every alert video it shows, so it stays short
 
 
-def pipeline_command(video: Path, folder: Path, preset: str, high: bool) -> list[str]:
+def pipeline_command(video: Path, folder: Path, preset: str, high: bool, clip_ensemble: bool = False,
+                     accurate_falls: bool = False) -> list[str]:
     """The run_pipeline.py command line for the chosen options."""
     cmd = [sys.executable, "scripts/run_pipeline.py", str(video), "--out", str(folder), "--preset", preset]
-    return cmd + ["--high-accuracy"] if high else cmd
+    if high:
+        cmd.append("--high-accuracy")
+    elif clip_ensemble:
+        cmd += ["--violence-model", "ensemble"]
+    return cmd + ["--accurate-falls"] if accurate_falls else cmd
 
 
 def run_details(folder: Path) -> None:
@@ -62,13 +67,22 @@ def analyse_tab() -> None:
                       help="Strict allows fewer false alarms (5% of normal clips) and misses more events; "
                            "standard allows 10% and catches more.")
     site = (ROOT / "configs" / "violence_ensemble_site.json").is_file()
-    high = st.checkbox("High-accuracy violence mode (slower)", value=False,
-                       help="Violence score = CATA + fine-tuned VideoMAE. Much better at finding fights, but slower, and its "
-                            "false-alarm rate depends on thresholds set on this camera's normal footage "
-                            "(scripts/calibrate_site.py).")
+    choices = {"CATA (paper 1, default)": "cata"}
+    if (ROOT / "configs" / "clip_ensemble_thresholds.json").is_file() and (ROOT / "weights" / "cata_clip.pt").is_file():
+        choices["CATA + CLIP ensemble (more accurate, slower)"] = "clip"
+    choices["CATA + VideoMAE (high accuracy, slowest)"] = "videomae"
+    vmodel = choices[st.radio("Violence model", list(choices), help=(
+        "CATA is the paper-1 reproduction. The CLIP ensemble adds a frozen CLIP backbone under our CATA head: on RLVS, a dataset "
+        "neither model trained on, it found more fights with about a quarter of CATA's false alarms (experiments E11, E12). "
+        "VideoMAE is the most accurate but its thresholds should be set on this camera's normal footage (scripts/calibrate_site.py)."))]
+    high = vmodel == "videomae"
     if high:
         st.caption("Thresholds: calibrated on this camera's footage." if site else
                    "No camera calibration found: default thresholds are used, so false alarms may be higher than the setting says.")
+    falls_ok = (ROOT / "cache" / "fall" / "fall_classifier_v8m.joblib").is_file() and (ROOT / "weights" / "yolov8m-pose.pt").is_file()
+    accurate_falls = st.checkbox("Accurate fall detection (yolov8m, about 2x slower tracking)", value=False, disabled=not falls_ok,
+                                 help="Larger pose model with its own fall classifier (experiment E10): more falls found at the "
+                                      "same false-alarm rate on our fall clips; the other modules were tuned on the default model.")
     if st.button("Analyse", type="primary", disabled=upload is None and pick is None):
         folder = RUNS / time.strftime("%Y%m%d-%H%M%S")
         folder.mkdir(parents=True)
@@ -78,7 +92,7 @@ def analyse_tab() -> None:
         else:
             video = pick
         with st.spinner("Tracking and scoring. This is slower than real time."):
-            done = subprocess.run(pipeline_command(video, folder, preset, high), cwd=ROOT, capture_output=True, text=True)
+            done = subprocess.run(pipeline_command(video, folder, preset, high, vmodel == "clip", accurate_falls), cwd=ROOT, capture_output=True, text=True)
         if done.returncode:
             (folder / "error.log").write_text(done.stderr)
             friendly = [ln for ln in done.stderr.splitlines() if ln.startswith("error:")]
