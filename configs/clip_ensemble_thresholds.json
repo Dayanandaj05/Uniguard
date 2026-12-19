@@ -1,5 +1,5 @@
 {
-  "data_source": "E11 (outputs/experiments/2026-12-19_e11_clip_fair): CATA + CLIP-CATA mean-logit ensemble; Potential = 10% (standard) / 5% (strict) of RWF-validation non-fight clips; Critical = 1%",
+  "data_source": "E11 (outputs/experiments/2026-12-20_e11_clip_fair): CATA + CLIP-CATA mean-logit ensemble; Potential = 10% (standard) / 5% (strict) of RWF-validation non-fight clips; Critical = 1%",
   "standard": {
     "t1_potential": 0.8648135646656424,
     "t2_critical": 0.9916641273894139
