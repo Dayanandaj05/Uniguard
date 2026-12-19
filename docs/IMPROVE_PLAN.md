@@ -149,3 +149,13 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
 - Reported, nothing decided: AUC (95% bootstrap CI) of CATA, CLIP-CATA, ensemble; at the strict and standard thresholds the
   ensemble's accuracy, precision, recall, false-alarm rate, next to CATA at its own strict (0.959) and standard (0.691) thresholds.
   No threshold, model or setting is changed after this read; it is logged in outputs/results/test_access_log.csv as the second test access.
+
+## E14: partial fine-tuning of the ViT backbone under our CATA head (Kaggle GPU)
+
+- Hypothesis: training the last 2 blocks of CLIP ViT-B/16 (plus its final norm and projection) with the head, as paper 1 fine-tunes
+  the last MobileNetV2 blocks, lifts validation AUC above frozen CLIP-CATA (0.936 mean over 3 seeds). DINOv2-base (frozen 0.909)
+  is run the same way as a second candidate. 8 epochs, epoch picked on our validation split (as for every other model); seeds 0, 1, 2.
+- **Rule, fixed before any E14 number:** a fine-tuned backbone becomes the candidate to replace the frozen CLIP-CATA heads (in the
+  optional ensemble mode) only if its mean validation AUC over the 3 seeds is at least 0.950 and no seed is below 0.936. The
+  replacement would then have to repeat the E11 gates (recall at the common 10% budget, MEVA alerts, normal tuning clips) before
+  it is used. Test set not read.
