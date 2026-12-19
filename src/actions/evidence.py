@@ -15,7 +15,7 @@ import numpy as np
 from src.experts.distress import JOINTS
 from src.fusion.suspect import rank_suspects
 from src.xai.gradcam import overlay
-from src.xai.render import COLOURS, EDGES
+from src.xai.render import COLOURS, EDGES, MIN_WIDTH
 
 # (start_frame, end_frame) -> (frame numbers, heatmaps), for violence alerts
 HeatFn = Callable[[int, int], "tuple[np.ndarray, np.ndarray]"]
@@ -33,6 +33,8 @@ def _write(path: Path, frames: list[np.ndarray], fps: float) -> None:
         writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*codec), fps, size)
         if writer.isOpened():
             break
+    else:
+        raise RuntimeError("this OpenCV build cannot write MP4 video (no avc1 or mp4v codec)")
     for f in frames:
         writer.write(f)
     writer.release()
@@ -43,26 +45,31 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
     img = frame.copy()
     if heat is not None:
         img = overlay(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), heat, strength=0.45)
+    scale = max(1.0, MIN_WIDTH / img.shape[1])
+    if scale > 1.0:
+        img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
     colour = COLOURS[alert["level"]]
     role = "PERSON" if alert.get("module") == "Distress" else "POSSIBLE SUSPECT"
     for other, boxes in zip(tracked["track_ids"], tracked["boxes"]):
         if boxes[i] is None:
             continue
-        x1, y1, x2, y2 = (int(v) for v in boxes[i])
+        x1, y1, x2, y2 = (int(v * scale) for v in boxes[i])
         main = other in ids
         cv2.rectangle(img, (x1, y1), (x2, y2), colour if main else (170, 170, 170), 3 if main else 1)
         if main:
             label = f"{role} ID {other}"
             y = max(18, y1 - 6)
-            cv2.rectangle(img, (x1, y - 16), (x1 + 9 * len(label) + 8, y + 4), colour, -1)
-            cv2.putText(img, label, (x1 + 4, y), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+            lx = max(0, min(x1, img.shape[1] - (9 * len(label) + 8)))  # keep the label inside the frame
+            cv2.rectangle(img, (lx, y - 16), (lx + 9 * len(label) + 8, y + 4), colour, -1)
+            cv2.putText(img, label, (lx + 4, y), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
     for tid in ids:
         if "tracks" not in tracked or tid not in tracked["track_ids"]:
             continue
         idx = tracked["track_ids"].index(tid)
         if tracked["boxes"][idx][i] is None:
             continue
-        k = np.asarray(tracked["tracks"][idx][i])
+        k = np.asarray(tracked["tracks"][idx][i]).astype(float).copy()
+        k[:, :2] *= scale
         hot = set(JOINTS.get(alert.get("cue", ""), ()))
         for a, b in EDGES:
             if k[a, 2] >= 0.3 and k[b, 2] >= 0.3:
@@ -71,17 +78,19 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
         for j in hot:
             if k[j, 2] >= 0.3:
                 cv2.circle(img, (int(k[j, 0]), int(k[j, 1])), 5, (0, 255, 255), -1, cv2.LINE_AA)
-    note = "heatmap: where the CNN-LSTM looked" if heat is not None else "yellow: joints that triggered it"
+    note = "heatmap: model focus" if heat is not None else "yellow: trigger joints"
     if not any(t in tracked["track_ids"] and tracked["boxes"][tracked["track_ids"].index(t)][i] is not None
                for t in ids) and ids:
         note = f"ID {', '.join(ids) or '-'} not tracked in this frame"
     lines = [f"{alert.get('module', '')} module: {alert['level']} - {alert.get('rule_fired', '')}",
              f"person chosen: {alert.get('attribution', {}).get('attribution_label', 'n/a')}; {note}"]
     banner = np.full((44, img.shape[1], 3), 25, np.uint8)
-    scale = min(0.55, img.shape[1] / 1100)
     for n, text in enumerate(lines):
-        cv2.putText(banner, text, (6, 17 + 19 * n), cv2.FONT_HERSHEY_SIMPLEX, max(0.32, scale), (255, 255, 255), 1,
-                    cv2.LINE_AA)
+        fit = (img.shape[1] - 12) / (len(text) * 20.0)  # Hershey simplex is about 20 px a character at scale 1
+        if fit < 0.32:  # still too long at the smallest legible size: cut with an ellipsis
+            text = text[:int((img.shape[1] - 12) / (0.32 * 20)) - 1] + "~"
+        cv2.putText(banner, text, (6, 17 + 19 * n), cv2.FONT_HERSHEY_SIMPLEX, max(0.32, min(0.55, fit)),
+                    (255, 255, 255), 1, cv2.LINE_AA)
     return np.vstack([banner, img])
 
 

@@ -7,6 +7,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
+import warnings
 from dataclasses import replace
 from pathlib import Path
 
@@ -118,34 +120,80 @@ def main() -> None:
                     help="violence score = CATA + fine-tuned VideoMAE ensemble (slower, much more accurate; see README)")
     ap.add_argument("--preset", choices=["strict", "standard"], help="alert thresholds; default is what the config files hold")
     a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    log: dict = {"video": str(a.video), "preset": a.preset or "config files", "high_accuracy": a.high,
+                 "started": time.strftime("%Y-%m-%d %H:%M:%S"), "status": "error", "stages_s": {}, "modules": {},
+                 "notes": ["Track IDs can change when a person's posture changes (for example after a fall); an alert names "
+                           "the ID the person had when it fired."]}
+    t0 = time.perf_counter()
+    try:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            _run(a, out, log)
+        log["status"] = "ok"
+    finally:  # the log is written even when the run fails, so the dashboard can say why
+        log["warnings"] = sorted({f"{w.category.__name__}: {str(w.message).strip()[:200]}" for w in caught}) \
+            if "caught" in locals() else []
+        log["total_s"] = round(time.perf_counter() - t0, 1)
+        (out / "run_log.json").write_text(json.dumps(log, indent=2))
+
+
+def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     import torch
 
+    def stage(name: str, since: float) -> float:
+        now = time.perf_counter()
+        log["stages_s"][name] = round(now - since, 1)
+        return now
+
     device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
-    video, out = Path(a.video), Path(a.out)
+    log["device"] = device
+    video = Path(a.video)
+    t = time.perf_counter()
     try:
         tracked = track_video(video, yolo_pose_detector(a.weights, device), deepsort_tracker())
     except ValueError as exc:  # unreadable, empty or non-video file: say so plainly, no traceback
+        log["error"] = str(exc)
         sys.exit(f"error: cannot read this video ({exc}). Use an MP4 or AVI that plays in a normal player.")
+    t = stage("tracking", t)
+    log.update(fps=tracked["fps"], frames=tracked["num_frames"], people_tracks=len(tracked["track_ids"]))
     t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
     violence, high_t = load_violence(video, device=device), None
+    log["modules"]["violence"] = "on" if violence is not None else "off (weights missing)"
     if a.high:
         violence, high_t = high_accuracy(violence, device, a.preset)
+        log["modules"]["violence"] += " + VideoMAE ensemble"
+        if not Path("configs/violence_ensemble_site.json").is_file():
+            log["notes"].append("High-accuracy mode used default thresholds, not calibrated on this camera: false alarms may "
+                                "be higher than the setting says (scripts/calibrate_site.py).")
     else:
         violence = confirmed(violence, device, t1)
     try:
         suspicious = SuspiciousExpert(video, tracked, device=device)
+        log["modules"]["suspicious"] = "on"
     except FileNotFoundError as exc:
         print(f"suspicious-activity module off: {exc}", file=sys.stderr)
         suspicious = None
-    cfg, fall_model = apply_preset(a.preset, alert_config(), load_fall_model(), suspicious)
+        log["modules"]["suspicious"] = f"off ({exc})"
+    fall_model = load_fall_model()
+    log["modules"]["fall"] = "classifier" if fall_model is not None else "rules only (classifier missing)"
+    cfg, fall_model = apply_preset(a.preset, alert_config(), fall_model, suspicious)
     if high_t is not None:
         cfg = replace(cfg, t1_potential=high_t["t1_potential"], t2_critical=high_t["t2_critical"],
                       release_threshold=high_t["t1_potential"] * 2 / 3)
+    log["thresholds"] = {"violence_potential": cfg.t1_potential, "violence_critical": cfg.t2_critical,
+                         "fall": None if fall_model is None else fall_model["threshold"],
+                         "suspicious": None if suspicious is None else suspicious.threshold}
+    t = stage("models_loaded", t)
     result = analyse(tracked, violence, alert_cfg=cfg, fall_model=fall_model, suspicious=suspicious)
-    out.mkdir(parents=True, exist_ok=True)
+    t = stage("scoring", t)
     render(video, tracked, result, out / "annotated.mp4")
+    t = stage("annotated_video", t)
     save_evidence(video, tracked, result, out / "evidence", getattr(violence, "heat", None))
+    stage("evidence", t)
     (out / "alerts.json").write_text(json.dumps({"data_source": str(video), **result}, indent=2))
+    log["windows"], log["alerts"] = len(result["windows"]), len(result["alerts"])
     print(f"{len(result['windows'])} windows, {len(result['alerts'])} alerts -> {out}")
 
 

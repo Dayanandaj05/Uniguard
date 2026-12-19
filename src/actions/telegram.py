@@ -18,6 +18,8 @@ from urllib import error as urllib_error
 from urllib import parse as urllib_parse
 from urllib import request as urllib_request
 
+from src.app.ui_helpers import fmt_ids
+
 
 def format_alert_message(record: Mapping[str, Any]) -> str:
     """Format an alert record dict into a concise Telegram message."""
@@ -27,7 +29,7 @@ def format_alert_message(record: Mapping[str, Any]) -> str:
     lines = [
         f"[UniGuard {record.get('level', 'Alert')}] {record.get('category', 'abnormal')}",
         f"Time: {record.get('timestamp', 'unknown')}",
-        f"Track: {record.get('track_id') or 'no one singled out'} "
+        f"Person: {fmt_ids(record.get('track_id'))} "
         f"({dict(record.get('attribution') or {}).get('attribution_label', 'heuristic attribution')})",
         f"Rule: {record.get('rule_fired', 'threshold')}",
     ]

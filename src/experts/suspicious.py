@@ -67,4 +67,4 @@ class SuspiciousExpert:
         best = 1 + int(probs[1:].argmax())
         grad = torch.autograd.grad(probs[best], fmap)[0]
         cam = torch.relu((grad.mean((2, 3), keepdim=True) * fmap).sum(1)).detach().cpu().numpy()
-        return self.classes[best], float(1 - probs[0]), cam / cam.max() if cam.max() > 0 else cam
+        return self.classes[best], float(1 - probs[0].detach()), cam / cam.max() if cam.max() > 0 else cam

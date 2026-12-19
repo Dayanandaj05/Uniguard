@@ -1,0 +1,27 @@
+from src.app.ui_helpers import evidence_file, fmt_ids, top_level
+
+
+def test_fmt_ids():
+    assert fmt_ids(None) == "no one singled out"
+    assert fmt_ids("None") == "no one singled out"
+    assert fmt_ids("5") == "ID 5"
+    assert fmt_ids("45,6") == "IDs 45 and 6"
+    assert fmt_ids("1,2,3") == "IDs 1, 2 and 3"
+
+
+def test_top_level_counts_alerts_as_well_as_windows():
+    windows = [{"level": "Normal"}]
+    assert top_level({"windows": windows, "alerts": []}) == "Normal"
+    assert top_level({"windows": windows, "alerts": [{"level": "Potential"}]}) == "Potential"
+    assert top_level({"windows": [{"level": "Critical"}], "alerts": []}) == "Critical"
+    assert top_level({"windows": [], "alerts": []}) == "Normal"
+
+
+def test_evidence_file_finds_moved_runs(tmp_path):
+    (tmp_path / "evidence").mkdir()
+    real = tmp_path / "evidence" / "alert_0.mp4"
+    real.write_bytes(b"x")
+    assert evidence_file(tmp_path, "/old/place/evidence/alert_0.mp4") == real
+    assert evidence_file(tmp_path, str(real)) == real
+    assert evidence_file(tmp_path, "/old/place/evidence/missing.mp4") is None
+    assert evidence_file(tmp_path, None) is None

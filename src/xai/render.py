@@ -9,6 +9,7 @@ import numpy as np
 
 EDGES = [(5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15),
          (12, 14), (14, 16), (0, 5), (0, 6)]
+MIN_WIDTH = 640  # smaller frames are enlarged so text and boxes stay legible
 COLOURS = {"Normal": (0, 160, 0), "Potential": (0, 165, 255), "Critical": (0, 0, 220)}
 
 
@@ -24,18 +25,20 @@ def _text(img: np.ndarray, text: str, org: tuple[int, int], scale: float, colour
 def draw_frame(frame: np.ndarray, i: int, tracked: Mapping[str, Any], result: Mapping[str, Any],
                conf_min: float = 0.3) -> np.ndarray:
     """Frame with overlays, plus a banner above and a timeline below."""
-    img = frame.copy()
+    scale = max(1.0, MIN_WIDTH / frame.shape[1])
+    img = frame.copy() if scale == 1.0 else cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
     w = window_at(result["windows"], i)
     flagged = set(str(w["track_id"]).split(",")) if w["level"] != "Normal" else set()
     for tid, kpts, boxes in zip(tracked["track_ids"], tracked["tracks"], tracked["boxes"]):
         if boxes[i] is None:
             continue
         colour = COLOURS[w["level"]] if tid in flagged else (200, 200, 200)
-        x1, y1, x2, y2 = (int(v) for v in boxes[i])
+        x1, y1, x2, y2 = (int(v * scale) for v in boxes[i])
         cv2.rectangle(img, (x1, y1), (x2, y2), colour, 2)
         _text(img, f"ID {tid}" + (" (heuristic attribution)" if tid in flagged else ""),
               (x1, max(12, y1 - 4)), 0.45, colour)
-        k = np.asarray(kpts[i])
+        k = np.asarray(kpts[i]).astype(float).copy()
+        k[:, :2] *= scale
         for a, b in EDGES:
             if k[a, 2] >= conf_min and k[b, 2] >= conf_min:
                 cv2.line(img, (int(k[a, 0]), int(k[a, 1])), (int(k[b, 0]), int(k[b, 1])), colour, 1, cv2.LINE_AA)
@@ -70,6 +73,8 @@ def render(video: str | Path, tracked: Mapping[str, Any], result: Mapping[str, A
                                          (img.shape[1], img.shape[0]))
                 if writer.isOpened():
                     break
+            else:
+                raise RuntimeError("this OpenCV build cannot write MP4 video (no avc1 or mp4v codec)")
         writer.write(img)
         i += 1
     cap.release()

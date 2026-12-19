@@ -16,16 +16,40 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from src.app.ui_helpers import evidence_file, fmt_ids, top_level
 from src.actions.telegram import format_alert_message, send_telegram_alert, send_telegram_evidence
 
 RUNS = ROOT / "outputs" / "app"
 REVIEWS = RUNS / "reviews.csv"
+RECENT_RUNS = 10  # the review tab loads every alert video it shows, so it stays short
 
 
 def pipeline_command(video: Path, folder: Path, preset: str, high: bool) -> list[str]:
     """The run_pipeline.py command line for the chosen options."""
     cmd = [sys.executable, "scripts/run_pipeline.py", str(video), "--out", str(folder), "--preset", preset]
     return cmd + ["--high-accuracy"] if high else cmd
+
+
+def run_details(folder: Path) -> None:
+    """Timing, device, modules, thresholds and warnings of one run, from its run_log.json."""
+    path = folder / "run_log.json"
+    if not path.is_file():
+        st.caption("No run log for this run (made before logging was added).")
+        return
+    log = json.loads(path.read_text())
+    st.markdown(f"**Run details** · {log.get('status', '?')} · {log.get('total_s', '?')} s on {log.get('device', '?')}")
+    st.caption(f"{log.get('frames', '?')} frames at {log.get('fps', 0):.0f} fps, {log.get('people_tracks', '?')} people tracked · "
+               f"setting: {log.get('preset', '?')}")
+    if log.get("modules"):
+        st.table({"module": list(log["modules"]), "state": list(log["modules"].values())})
+    if log.get("stages_s"):
+        st.caption("Seconds per stage: " + ", ".join(f"{k} {v}" for k, v in log["stages_s"].items()))
+    if log.get("thresholds"):
+        st.caption("Thresholds: " + ", ".join(f"{k} {v:.3f}" for k, v in log["thresholds"].items() if v is not None))
+    for w in log.get("warnings", []):
+        st.caption(f"warning: {w}")
+    for n in log.get("notes", []):
+        st.caption(f"note: {n}")
 
 
 def analyse_tab() -> None:
@@ -56,6 +80,7 @@ def analyse_tab() -> None:
         with st.spinner("Tracking and scoring. This is slower than real time."):
             done = subprocess.run(pipeline_command(video, folder, preset, high), cwd=ROOT, capture_output=True, text=True)
         if done.returncode:
+            (folder / "error.log").write_text(done.stderr)
             friendly = [ln for ln in done.stderr.splitlines() if ln.startswith("error:")]
             st.error(friendly[-1][len("error: "):] if friendly else done.stderr[-2000:])
         else:
@@ -66,38 +91,47 @@ def analyse_tab() -> None:
 
 def show_run(folder: Path) -> None:
     result = json.loads((folder / "alerts.json").read_text())
-    st.video(str(folder / "annotated.mp4"))
-    levels = [w["level"] for w in result["windows"]]
-    top = max(levels, key=["Normal", "Potential", "Critical"].index)
-    st.subheader(f"{top}: {len(result['alerts'])} alert(s)")
-    for alert in result["alerts"]:
-        with st.container(border=True):
-            show_alert(alert)
+    top = top_level(result)
+    colour = {"Normal": "green", "Potential": "orange", "Critical": "red"}[top]
+    st.subheader(f":{colour}[{top}] · {len(result['alerts'])} alert(s)")
     if not result["alerts"]:
         st.info("Nothing crossed an alert threshold. That is not proof that nothing happened: the thresholds "
                 "are set for few false alarms and miss some events.")
-    st.markdown("**Scores over time**")
-    st.line_chart({"violence": [w.get("violence_score") or 0.0 for w in result["windows"]],
-                   "fall (0 unless over its threshold)": [w.get("fall_score") or 0.0 for w in result["windows"]]})
+    video, details = st.columns([3, 2])
+    video.video(str(folder / "annotated.mp4"))
+    with details:
+        run_details(folder)
+    for alert in result["alerts"]:
+        with st.container(border=True):
+            show_alert(alert, folder)
+    st.markdown("**Scores over time** (1.0 = certain; alerts need a score above the thresholds in the run details)")
+    times = [round(w["end_frame"] / result["fps"], 1) for w in result["windows"]]
+    st.line_chart({"time (s)": times, "violence score": [w.get("violence_score") or 0.0 for w in result["windows"]],
+                   "fall score": [w.get("fall_score") or 0.0 for w in result["windows"]]}, x="time (s)")
+    if len(result["windows"]) > 1:
+        st.caption("An alert needs two high-scoring windows in a row, so the first window of a fight stays Normal.")
     st.dataframe([{"from (s)": round(w["start_frame"] / result["fps"], 1),
                    "to (s)": round(w["end_frame"] / result["fps"], 1), "level": w["level"],
-                   "P(abnormal)": round(w["p_abnormal"], 2), "why": w["why"]} for w in result["windows"]])
+                   "P(abnormal)": f"{w['p_abnormal']:.2f}", "why": w["why"]} for w in result["windows"]],
+                 hide_index=True)
 
 
-def show_alert(alert: dict) -> None:
+def show_alert(alert: dict, folder: Path) -> None:
     """One alert with its evidence: what fired, the tagged clip, the person and the heatmap."""
     st.write(f"**{alert.get('level')}** · {alert.get('module', '')}: {alert.get('rule_fired')} "
              f"({alert.get('timestamp')})")
-    who = alert.get("track_id")
-    st.caption(f"Person: {'no one singled out' if who is None else 'ID ' + str(who)} "
+    st.caption(f"Person: {fmt_ids(alert.get('track_id'))} "
                f"({alert.get('attribution', {}).get('attribution_label', 'unlabelled')})")
-    left, right = st.columns([3, 1])
-    if alert.get("clip_path") and Path(alert["clip_path"]).is_file():
-        left.video(alert["clip_path"])
-    if alert.get("crop_path") and Path(alert["crop_path"]).is_file():
-        right.image(alert["crop_path"], caption="person image")
-    if alert.get("heatmap_path") and Path(alert["heatmap_path"]).is_file():
-        right.image(alert["heatmap_path"], caption="Grad-CAM: where the model looked")
+    clip, crop, heat = (evidence_file(folder, alert.get(k)) for k in ("clip_path", "crop_path", "heatmap_path"))
+    if not (clip or crop or heat):
+        st.caption("No evidence files for this alert.")
+    left, right = st.columns([2, 1])
+    if clip:
+        left.video(str(clip))
+    if crop:
+        right.image(str(crop), caption="person image")
+    if heat:
+        right.image(str(heat), caption="Grad-CAM: where the model looked")
 
 
 PIPELINE = """digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eeeeee", fontsize=11];
@@ -146,12 +180,15 @@ def review_tab() -> None:
     live = st.checkbox("Send real Telegram messages (needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)",
                        disabled=not os.environ.get("TELEGRAM_BOT_TOKEN"))
     found = False
-    for f in sorted(RUNS.glob("*/alerts.json"), reverse=True):
+    runs = sorted(RUNS.glob("*/alerts.json"), reverse=True)
+    if len(runs) > RECENT_RUNS:
+        st.caption(f"Showing the {RECENT_RUNS} most recent of {len(runs)} runs.")
+    for f in runs[:RECENT_RUNS]:
         for k, alert in enumerate(json.loads(f.read_text())["alerts"]):
             found, key = True, f"{f.parent.name}#{k}"
             with st.container(border=True):
                 st.caption(f"run {f.parent.name}")
-                show_alert(alert)
+                show_alert(alert, f.parent)
                 if key in done:
                     st.write(f"Reviewed: **{done[key]}**")
                 a, b, c = st.columns(3)
@@ -166,9 +203,11 @@ def review_tab() -> None:
                         st.rerun()
                 if c.button("Notify", key=f"{key}tg"):
                     message = format_alert_message(alert)
+                    alert = alert | {k: str(p) if (p := evidence_file(f.parent, alert.get(k))) else None
+                                     for k in ("clip_path", "crop_path")}
                     try:
                         sent = send_telegram_alert(message, dry_run=not live)
-                        full = Path(alert.get("clip_path") or "").parent.parent / "annotated.mp4"
+                        full = f.parent / "annotated.mp4"
                         files = send_telegram_evidence(alert | {"video_path": str(full)}, dry_run=not live)
                         st.success(("Sent" if sent["sent"] else "Dry run, nothing sent")
                                    + f". Attachments: {', '.join(files) or 'none'}")
