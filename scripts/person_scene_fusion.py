@@ -56,11 +56,16 @@ def main() -> None:
     train_all = np.flatnonzero(d["split"] == "train")
     _, val = train_test_split(train_all, test_size=0.2, stratify=d["labels"][train_all], random_state=42)
     names = [str(d["paths"][i]) for i in val]
-    zpath = next(Path("cache/kaggle_runs/ucf-scene").glob("out.zip"))
-    with zipfile.ZipFile(zpath) as z, z.open("scene_scores.npz") as f:
-        sc = np.load(f, allow_pickle=True)
-        table = dict(zip(map(str, sc["paths"]), sc["scores"]))
+    table = {}
+    for run in ("ucf-scene", "ucf-scene-normals"):
+        zpath = Path("cache/kaggle_runs") / run / "out.zip"
+        if zpath.is_file():
+            with zipfile.ZipFile(zpath) as z, z.open("scene_scores.npz") as f:
+                sc = np.load(f, allow_pickle=True)
+                table.update(zip(map(str, sc["paths"]), sc["scores"]))
     keep = [i for i, n in enumerate(names) if n in table]
+    if len(set(y[keep] > 0)) < 2:
+        sys.exit('error: no normal validation videos have scene scores (run the ucf-scene-normals job).')
     person, y = person[keep], y[keep]
     scene = np.array([table[names[i]].max() for i in keep])
     x = np.stack([logit(person), logit(scene)], 1)
