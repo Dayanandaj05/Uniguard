@@ -31,6 +31,7 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--datasets", nargs="*", default=[], help="Kaggle datasets to attach")
     ap.add_argument("--kernels", nargs="*", default=[], help="notebooks whose output to attach")
+    ap.add_argument("--cpu", action="store_true", help="no GPU (jobs that only copy or decode files; avoids the GPU session limit)")
     ap.add_argument("cmd", nargs="+", help="script and arguments, after --")
     a = ap.parse_args()
     dest = Path("cache/kaggle_runs") / a.name
@@ -44,10 +45,10 @@ def main() -> None:
     (job / "run.py").write_text(JOB.format(repo=REPO_URL, commit=commit, cmd=a.cmd))
     (job / "kernel-metadata.json").write_text(json.dumps({
         "id": f"{a.user}/{slug}", "title": slug, "code_file": "run.py", "language": "python",
-        "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
+        "kernel_type": "script", "is_private": True, "enable_gpu": not a.cpu, "enable_internet": True,
         "dataset_sources": a.datasets, "competition_sources": [], "kernel_sources": a.kernels}, indent=2))
     while True:  # Kaggle allows two GPU batch sessions; wait for a free one
-        reply = kaggle("kernels", "push", "-p", str(job), "--accelerator", "NvidiaTeslaT4")
+        reply = kaggle("kernels", "push", "-p", str(job), *(() if a.cpu else ("--accelerator", "NvidiaTeslaT4")))
         print(reply.strip(), flush=True)
         if "push error" not in reply.lower():
             break
