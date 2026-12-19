@@ -65,3 +65,17 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
   A passing model must still be checked on MEVA false alarms and retrain the live classifier before going live.
 - CAUCAFall (used three times already) stays untouched. With 76 falls the recall estimate is coarse (one clip is 1.3
   points); the verdict reports it as measured and says so.
+
+## E8: tracker identity through a fall (item 3)
+
+- Observation before the experiment (existing caches, no new run): single-actor fall clips keep one track in only
+  17 to 33% of clips (2.5 to 2.7 tracks on average); normal clips keep one in 44 to 55%, and their longest track covers all
+  detected frames. A lying person's box shape and look differ from the standing one, so DeepSORT's IoU and appearance
+  gates end the track. The fall classifier reads one track at a time, so splitting may hide falls.
+- Hypothesis: a longer track memory and looser gates keep one identity through the fall and raise fall recall.
+- Method: cache detections and appearance features once (live detector yolov8n-pose); replay DeepSORT settings
+  (max_age 30 to 150, max_iou_distance 0.7 to 0.95, max_cosine_distance 0.2 to 0.5) on identical detections.
+- **Rule, fixed before results:** a setting replaces the live one if (1) mean tracks per fall clip falls by at least
+  25%, (2) mean tracks per normal clip does not rise by more than 5%, (3) pooled leave-one-subject-out recall at 5% false
+  alarms does not fall, (4) AUC does not fall. A passing setting must still be checked on MEVA (more than one person
+  at once, where merging two people into one track is the risk) before going live.
