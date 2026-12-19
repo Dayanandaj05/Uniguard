@@ -79,3 +79,21 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
   25%, (2) mean tracks per normal clip does not rise by more than 5%, (3) pooled leave-one-subject-out recall at 5% false
   alarms does not fall, (4) AUC does not fall. A passing setting must still be checked on MEVA (more than one person
   at once, where merging two people into one track is the risk) before going live.
+
+## E9: CLIP-CATA as a violence scorer (follow-up to E5)
+
+- E5 result: frozen CLIP ViT-B/16 features under our own CATA head reach 0.935 mean validation AUC (seeds 0 to 2),
+  above the live fine-tuned CATA (0.912) by more than the E5 bar. E5 only compared models on validation AUC; a scorer
+  also has to hold its false-alarm rate where alerts are decided.
+- Build: three heads (seeds 0, 1, 2; trained on our train split, epoch chosen on our validation split) averaged
+  as one scorer, saved to `weights/cata_clip.pt`; runtime in `src/models/clip_cata.py`; optional pipeline mode, off by
+  default. Frozen CLIP backbone instead of paper 1's fine-tuned MobileNetV2 is a stated deviation. No spatial
+  Grad-CAM (a ViT has no conv feature map); the frame attention is kept.
+- Method: thresholds by the live procedure (`budget_sweep.py`): the Potential threshold admits at most the budget
+  of normal distress tuning clips (two-window persistence rule). Recall is then read on our RWF validation clips and
+  MEVA false alarms are replayed with the real alert code, both against the live CATA at the same budgets.
+- **Rule, fixed before the tuning / MEVA scores exist:** at the standard (10%) budget the CLIP-CATA scorer is
+  offered as an OPTIONAL mode if (1) ensemble validation AUC is at least 0.932, (2) RWF-validation fight recall is at least
+  5 points above the live CATA's at the same budget, (3) MEVA Violence alerts are no more than the live scorer's
+  count plus one (8 clips, so a few alerts decide it). Making it the DEFAULT additionally needs a cross-dataset
+  false-alarm and recall check on RLVS (needs Kaggle) and Daya's decision.
