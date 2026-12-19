@@ -41,10 +41,13 @@ def align(feature_paths: np.ndarray, feats: np.ndarray, paths: list[str]) -> np.
     return feats[[index[p] for p in paths]]
 
 
-def fit(X: np.ndarray, M: np.ndarray, y: np.ndarray, tr: np.ndarray, va: np.ndarray, variant: str, seed: int,
-        epochs: int = 30, patience: int = 5, bs: int = 32, lr: float = 1e-3) -> dict:
-    """Train one head on the train rows, pick the epoch by validation AUC, report validation metrics."""
-    mu, sd = X[tr].mean((0, 1), keepdims=True), X[tr].std((0, 1), keepdims=True) + 1e-6  # TRAIN statistics only
+def train_head(X: np.ndarray, M: np.ndarray, y: np.ndarray, tr: np.ndarray, va: np.ndarray, variant: str, seed: int,
+               epochs: int = 30, patience: int = 5, bs: int = 32, lr: float = 1e-3) -> dict:
+    """Train one head on the train rows and keep the epoch with the best validation AUC.
+
+    Returns the best state, the normalisation statistics (TRAIN rows only), the validation scores and the epoch.
+    """
+    mu, sd = X[tr].mean((0, 1), keepdims=True), X[tr].std((0, 1), keepdims=True) + 1e-6
     Xn = torch.from_numpy(((X - mu) / sd).astype(np.float32))
     mm, ms = float(M[tr].mean()), float(M[tr].std() + 1e-8)
     Mn = torch.from_numpy(((M - mm) / ms).astype(np.float32))
@@ -74,9 +77,16 @@ def fit(X: np.ndarray, M: np.ndarray, y: np.ndarray, tr: np.ndarray, va: np.ndar
             if bad >= patience:
                 break
     model.load_state_dict(best_state)
-    scores = predict(model, Xn[va], Mn[va])
-    return {"best_epoch": best_ep, "val": metrics(y[va], scores, best_thr(y[va], scores)),
-            "params": sum(p.numel() for p in model.parameters())}
+    return {"state": best_state, "mu": mu, "sd": sd, "motion_mu": mm, "motion_sd": ms, "best_epoch": best_ep,
+            "val_scores": predict(model, Xn[va], Mn[va]), "params": sum(p.numel() for p in model.parameters())}
+
+
+def fit(X: np.ndarray, M: np.ndarray, y: np.ndarray, tr: np.ndarray, va: np.ndarray, variant: str, seed: int,
+        epochs: int = 30, patience: int = 5, bs: int = 32, lr: float = 1e-3) -> dict:
+    """Train one head and report its validation metrics (threshold at max F1 on validation)."""
+    r = train_head(X, M, y, tr, va, variant, seed, epochs, patience, bs, lr)
+    return {"best_epoch": r["best_epoch"], "val": metrics(y[va], r["val_scores"], best_thr(y[va], r["val_scores"])),
+            "params": r["params"]}
 
 
 def verdict(mean_auc: float, seed_aucs: list[float], live: float) -> str:

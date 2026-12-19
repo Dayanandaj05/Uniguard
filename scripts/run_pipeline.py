@@ -56,6 +56,40 @@ def load_violence(video: Path, weights: str = "weights/cata_rwf.pt", device: str
     return violence
 
 
+def load_clip_violence(video: Path, device: str = "cpu"):
+    """The experimental CLIP-CATA scorer (experiment E9) for this video; None (reason printed) if unavailable."""
+    from src.models.clip_cata import ClipCata
+
+    try:
+        model = ClipCata("weights/cata_clip.pt", device)
+    except FileNotFoundError as exc:
+        print(f"violence scorer unavailable: {exc}", file=sys.stderr)
+        return None
+    cap = cv2.VideoCapture(str(video))
+    bounds = window_bounds(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0)
+    cap.release()
+
+    def read(start: int, end: int):
+        rgb = read_windows(video, [(start, end)])[0]
+        return rgb, motion_energy(rgb)
+
+    def violence(i: int):
+        return model(*read(*bounds[i]))
+
+    violence.name, violence.bounds = model.name, bounds
+    violence.frames = lambda i: read(*bounds[i])[0]
+    return violence
+
+
+def clip_thresholds(preset: str | None) -> dict:
+    """Potential and Critical thresholds of the CLIP-CATA scorer (configs/clip_cata_thresholds.json, from E9)."""
+    path = Path("configs/clip_cata_thresholds.json")
+    if not path.is_file():
+        sys.exit("error: --violence-model clip needs configs/clip_cata_thresholds.json, which experiment E9 writes "
+                 "only when the scorer passes its rule (docs/IMPROVE_PLAN.md).")
+    return json.loads(path.read_text())[preset or "standard"]
+
+
 def confirmed(violence, device: str = "cpu", t1: float | None = None):
     """CATA's scorer with VideoMAE confirming flagged windows, when configs/violence_confirm.json switches it on."""
     from src.experts.violence_confirm import load_config, with_confirmation
@@ -120,7 +154,11 @@ def main() -> None:
     ap.add_argument("--high-accuracy", action="store_true", dest="high",
                     help="violence score = CATA + fine-tuned VideoMAE ensemble (slower, much more accurate; see README)")
     ap.add_argument("--preset", choices=["strict", "standard"], help="alert thresholds; default is what the config files hold")
+    ap.add_argument("--violence-model", choices=["cata", "clip"], default="cata", dest="vmodel",
+                    help="cata = paper-1 reproduction (default); clip = experimental frozen CLIP features under our CATA head")
     a = ap.parse_args()
+    if a.vmodel == "clip" and a.high:
+        ap.error("--violence-model clip and --high-accuracy are alternatives; pick one")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     log: dict = {"video": str(a.video), "preset": a.preset or "config files", "high_accuracy": a.high,
@@ -160,9 +198,18 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     t = stage("tracking", t)
     log.update(fps=tracked["fps"], frames=tracked["num_frames"], people_tracks=len(tracked["track_ids"]))
     t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
-    violence, high_t = load_violence(video, device=device), None
-    log["modules"]["violence"] = "on" if violence is not None else "off (weights missing)"
-    if a.high:
+    violence, high_t = None, None
+    if a.vmodel == "clip":
+        violence, high_t = load_clip_violence(video, device), clip_thresholds(a.preset)
+        log["notes"].append("Violence scored by the experimental CLIP-CATA model (frozen CLIP ViT-B/16 under our CATA head), "
+                            "a deviation from paper 1; no spatial heatmap.")
+    else:
+        violence = load_violence(video, device=device)
+    log["modules"]["violence"] = ("on (CLIP-CATA)" if a.vmodel == "clip" else "on") if violence is not None \
+        else "off (weights missing)"
+    if a.vmodel == "clip":
+        pass
+    elif a.high:
         violence, high_t = high_accuracy(violence, device, a.preset)
         log["modules"]["violence"] += " + VideoMAE ensemble"
         if not Path("configs/violence_ensemble_site.json").is_file():
