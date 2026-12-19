@@ -115,3 +115,16 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
   tuned on yolov8n boxes), so making it the default is Daya's decision.
   The tracker setting is offered only if, on top of yolov8m, recall at 5% rises by at least 3 more points, AUC does not
   fall, and the same MEVA gate (B) holds under that setting.
+
+## E11: fair retry of CLIP-based violence scoring (follow-up to E9's failed gate)
+
+- E9 set the budget threshold on the small staged distress clips, where CLIP scores sit far below RWF scores, so its recall was
+  not interpretable. Here the threshold is set on one common footing: 10% of our RWF-validation NON-FIGHT clips, for every scorer
+  (live CATA, CLIP-CATA, mean-logit ensemble of the two). Recall is then read on the RWF-validation fights at that
+  same budget (in-sample for all three, so the comparison between them is equal-footing; absolute values are optimistic).
+- Alerts: MEVA (8 normal videos) and the 85 normal tuning clips are replayed through the real alert code with each scorer's
+  threshold; the live scorer keeps its live standard threshold (0.691) for the alert-count baseline.
+- **Rule, fixed before any E11 number exists:** a CLIP-based scorer (CLIP alone or the ensemble, whichever has the higher
+  RWF-val AUC) is offered as an optional mode only if (1) its recall at the common 10% budget is at least 5 points above live
+  CATA's, (2) its MEVA Violence alerts are at most 1 (live standard: 0, plus 1), and (3) at most 15% of normal tuning
+  clips get a Violence alert. Otherwise the CLIP route is closed. Default-on would still need an RLVS check and Daya's decision.
