@@ -2,6 +2,7 @@
 Updated: 2026-12-18 (final test done). Keep this short: newest results first; move finished items to DONE.
 
 NEXT: report and slides (college template needed). Optional: more fall data.
+IMPROVE BRANCH (19 Dec, autonomy granted by Daya): plan and ranked list in `docs/IMPROVE_PLAN.md`. E5 (DINOv2 / CLIP features under the own head) is IN PROGRESS: scripts and rule committed, waiting for the Kaggle feature extraction (command in the plan notes below).
 
 UI AND LOGGING PASS 19 Dec (checked in a real browser: headless Chromium driving `streamlit run`, screenshots read; no model or threshold changed)
 - Dashboard: verdict and alerts now come before the video; video in a half-width column; "Run details" panel from the new `run_log.json` (status, seconds per stage, device, module on/off, thresholds, warnings, note that track IDs can change after a fall); chart on a time axis; IDs read "IDs 45 and 6"; the review tab shows the 10 latest runs; evidence still shows if a run folder is moved (`src/app/ui_helpers.py`, 3 tests). Headline level counts alerts as well as windows.
