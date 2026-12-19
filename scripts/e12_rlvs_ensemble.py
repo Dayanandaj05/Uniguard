@@ -34,7 +34,7 @@ def clip_scores(npz: Path, saved: dict) -> pd.DataFrame:
         head.load_state_dict(state)
         with torch.no_grad():
             probs.append(torch.sigmoid(head(torch.from_numpy(x), torch.from_numpy(m))[0]).numpy())
-    return pd.DataFrame({"path": z["paths"], "label": z["labels"], "clip": np.mean(probs, 0)})
+    return pd.DataFrame({"path": z["paths"], "label": z["labels"], "clipcata": np.mean(probs, 0)})
 
 
 def rates(s: np.ndarray, y: np.ndarray, t: float) -> dict[str, float]:
@@ -48,14 +48,14 @@ def main() -> None:
     sets = {}
     for k in ("val", "test"):
         c = clip_scores(FEATS / f"rlvs_{k}_clip.npz", saved)
-        d = cata[k].merge(c[["path", "clip"]], on="path", how="inner")
+        d = cata[k].merge(c[["path", "clipcata"]], on="path", how="inner")
         assert len(d) >= 0.98 * len(cata[k]), f"only {len(d)} of {len(cata[k])} RLVS {k} clips matched"
-        sets[f"rlvs_{k}"] = d.assign(ens=ensemble(d.cata.values, d.clip.values))
+        sets[f"rlvs_{k}"] = d.assign(ens=ensemble(d.cata.values, d.clipcata.values))
     e9 = Path(sorted(glob.glob("outputs/experiments/*_e9_clip_cata"))[-1])
     v = np.load(e9 / "val_scores.npz")
     live = np.load("cache/kaggle_runs/cata-thresholds/out/cata_val_scores.npz")
-    rwf = pd.DataFrame({"label": v["labels"], "cata": live["scores"], "clip": v["ensemble"]})
-    sets["rwf_val"] = rwf.assign(ens=ensemble(rwf.cata.values, rwf.clip.values))
+    rwf = pd.DataFrame({"label": v["labels"], "cata": live["scores"], "clipcata": v["ensemble"]})
+    sets["rwf_val"] = rwf.assign(ens=ensemble(rwf.cata.values, rwf.clipcata.values))
     per = {n: threshold_for(sets[n].ens.values[sets[n].label.values == 0], BUDGET) for n in ("rwf_val", "rlvs_val")}
     t = max(per.values())
     res = {"data_source": "RWF validation + RLVS validation (threshold), RLVS test read once; official RWF test not used",
