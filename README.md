@@ -110,3 +110,15 @@ domains, so run `python scripts/calibrate_site.py FOLDER_OF_NORMAL_CLIPS` (10 or
 set on half of its normal clips, recall at about 11% false alarms was 0.80 for CATA and 0.95 for the ensemble
 (`outputs/results/violence_site_calibration.json`). It is slower, and the false-alarm rate depends on how representative the
 calibration footage is.
+
+## Other optional modes (off by default; each passed a rule written before its results)
+- `--violence-model ensemble`: averages CATA with a frozen CLIP ViT-B/16 backbone under our own CATA head (experiment E11, a
+  deviation from paper 1). At the same 10% false-alarm budget on our RWF validation clips recall was 0.83 against 0.75 for CATA
+  alone, with no extra alerts on MEVA footage (`outputs/experiments/2026-12-20_e11_clip_fair/summary.json`). Thresholds come
+  from RWF validation normals, so they are not calibrated to your camera; runs CLIP on every window (slower). Not yet checked on
+  a second dataset.
+- `--accurate-falls`: yolov8m-pose detector with its own fall classifier (experiment E10). Leave-one-subject-out recall at 5%
+  false alarms 0.46 against 0.38 for the default yolov8n, 0 fall alerts on MEVA. The pass was narrow (about 9 of 109 falls),
+  tracking is about 2x slower, and the other modules were tuned on yolov8n detections
+  (`outputs/experiments/2026-12-20_e10_fall_v8m/summary.json`). The classifier file is not in git; rebuild it with
+  `python scripts/e10_fall_v8m.py cache && ... meva && ... finish`.
