@@ -57,6 +57,40 @@ def load_violence(video: Path, weights: str = "weights/cata_rwf.pt", device: str
     return violence
 
 
+VIT_CONFIG = Path("configs/vit_cata.json")
+
+
+def vit_violence(video: Path, device: str, preset: str | None):
+    """(scorer, thresholds) for --violence-model vit: a fine-tuned ViT backbone under our CATA head (E14/E15), seeds averaged.
+
+    configs/vit_cata.json (written by scripts/make_vit_config.py only for a model that passed E15) names the weights and the
+    thresholds. No Grad-CAM (a ViT has no convolutional map); the frame attention is kept.
+    """
+    from src.models.vit_cata import VitCataScorer
+
+    if not VIT_CONFIG.is_file():
+        sys.exit("error: --violence-model vit needs configs/vit_cata.json (scripts/make_vit_config.py, after E15).")
+    cfg = json.loads(VIT_CONFIG.read_text())
+    try:
+        model = VitCataScorer(cfg["weights"], device)
+    except FileNotFoundError as exc:
+        sys.exit(f"error: fine-tuned ViT weights missing: {exc}")
+    cap = cv2.VideoCapture(str(video))
+    bounds = window_bounds(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0)
+    cap.release()
+
+    def read(start: int, end: int):
+        rgb = read_windows(video, [(start, end)])[0]
+        return rgb, motion_energy(rgb)
+
+    def violence(i: int):
+        return model(*read(*bounds[i]))
+
+    violence.name, violence.bounds = cfg["name"], bounds
+    violence.frames = lambda i: read(*bounds[i])[0]
+    return violence, cfg[preset or "standard"]
+
+
 def clip_ensemble(violence, device: str, preset: str | None):
     """(scorer, thresholds) for --violence-model ensemble: CATA + frozen CLIP-CATA, mean of logits (experiment E11).
 
@@ -142,15 +176,15 @@ def main() -> None:
     ap.add_argument("--high-accuracy", action="store_true", dest="high",
                     help="violence score = CATA + fine-tuned VideoMAE ensemble (slower, much more accurate; see README)")
     ap.add_argument("--preset", choices=["strict", "standard"], help="alert thresholds; default is what the config files hold")
-    ap.add_argument("--violence-model", choices=["cata", "ensemble"], default="cata", dest="vmodel",
-                    help="cata = paper-1 reproduction (default); ensemble = CATA + frozen CLIP features under our CATA head (E11)")
+    ap.add_argument("--violence-model", choices=["cata", "ensemble", "vit"], default="cata", dest="vmodel",
+                    help="cata = paper-1 reproduction (default); ensemble = CATA + frozen CLIP features under our CATA head (E11); vit = fine-tuned ViT + our CATA head (E15)")
     a = ap.parse_args()
     if a.accurate_falls:
         if a.weights != "weights/yolov8n-pose.pt":
             ap.error("--accurate-falls sets the pose weights itself; drop --weights")
         a.weights = "weights/yolov8m-pose.pt"
-    if a.vmodel == "ensemble" and a.high:
-        ap.error("--violence-model ensemble and --high-accuracy are alternatives; pick one")
+    if a.vmodel != "cata" and a.high:
+        ap.error("--violence-model ensemble/vit and --high-accuracy are alternatives; pick one")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     log: dict = {"video": str(a.video), "preset": a.preset or "config files", "high_accuracy": a.high,
@@ -192,7 +226,13 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
     violence, high_t = load_violence(video, device=device), None
     log["modules"]["violence"] = "on" if violence is not None else "off (weights missing)"
-    if a.vmodel == "ensemble":
+    if a.vmodel == "vit":
+        vit, high_t = vit_violence(video, device, a.preset)
+        violence = vit
+        log["modules"]["violence"] = f"on ({vit.name})"
+        log["notes"].append("Violence scored by a fine-tuned ViT backbone under our CATA head (experimental, a deviation from "
+                            "paper 1; no spatial heatmap); thresholds from RWF and RLVS validation normals, not this camera.")
+    elif a.vmodel == "ensemble":
         violence, high_t = clip_ensemble(violence, device, a.preset)
         log["modules"]["violence"] += " + CLIP-CATA ensemble"
         log["notes"].append("Violence scored by CATA + frozen CLIP ViT-B/16 under our CATA head (experimental, a deviation "
