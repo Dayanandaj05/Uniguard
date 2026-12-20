@@ -27,7 +27,7 @@ def main() -> None:
     e15 = json.loads(Path(sorted(glob.glob("outputs/experiments/*_e15_dinov2_ft/summary.json"))[-1]).read_text())
     e12 = json.loads(Path(sorted(glob.glob("outputs/experiments/*_e12_rlvs_ensemble/summary.json"))[-1]).read_text())
     cand = e15["gates"]["candidate"]
-    score = (lambda d: d.dino.values) if cand == "dino" else (lambda d: ensemble(d.cata.values, d.dino.values))
+    score = (lambda d: d.dino.values) if cand == "ft" else (lambda d: ensemble(d.cata.values, d.dino.values))
     cata = {"val": pd.read_csv("cache/kaggle_runs/confirm-scores-val/out/rlvs_val.csv"),
             "test": pd.read_csv("cache/kaggle_runs/confirm-scores/out/rlvs_test.csv")}
     sets = {k: cata[k].merge(pd.read_csv(RUN / f"rlvs_{k}_dino.csv")[["path", "dino"]], on="path") for k in cata}
