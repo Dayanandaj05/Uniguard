@@ -29,6 +29,13 @@ def clips() -> list[Path]:
 
 
 def main() -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--modes", nargs="+", choices=list(MODES), default=list(MODES))
+    ap.add_argument("--tag", default="modes_benchmark")
+    a = ap.parse_args()
+    modes = {m: MODES[m] for m in a.modes}
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         for clip in clips():
@@ -36,7 +43,7 @@ def main() -> None:
             frames, fps = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0
             size = f"{int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))}x{int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))}"
             cap.release()
-            for mode, flags in MODES.items():
+            for mode, flags in modes.items():
                 out = Path(tmp) / f"{clip.stem}_{mode}"
                 t0 = time.perf_counter()
                 done = subprocess.run([sys.executable, "-W", "ignore", "scripts/run_pipeline.py", str(clip), "--out", str(out),
@@ -51,12 +58,12 @@ def main() -> None:
                              "error": done.stderr.strip().splitlines()[-1][:200] if done.returncode else None})
                 print(json.dumps(rows[-1]), flush=True)
     summary = {}
-    for mode in MODES:
+    for mode in modes:
         r = [x for x in rows if x["mode"] == mode]
         ok = [x for x in r if x["status"] == "ok"]
         summary[mode] = {"runs": len(r), "ok": len(ok),
                          "mean_fps_processed": round(sum(x["fps_processed"] for x in ok) / max(len(ok), 1), 2)}
-    out = Path(f"outputs/experiments/{time.strftime('%Y-%m-%d')}_modes_benchmark")
+    out = Path(f"outputs/experiments/{time.strftime('%Y-%m-%d')}_{a.tag}")
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps({
         "data_source": "3 RWF-2000 validation clips (our split) + 3 distress tuning clips; MacBook Air M4; wall time includes model "
