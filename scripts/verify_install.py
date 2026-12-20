@@ -26,7 +26,9 @@ FILES = {
     "configs/alert_presets.json": "strict / standard presets (in git)",
 }
 OPTIONAL = {"weights/videomae_finetuned.pt": "only needed for the optional VideoMAE confirmation / --high-accuracy",
-            "weights/cata_clip.pt": "CLIP-CATA heads for --violence-model ensemble (scripts/e9_clip_cata.py train)",
+            "configs/vit_cata.json": "fine-tuned CLIP for --violence-model vit (scripts/make_vit_config.py --model clip)",
+            "weights/vit_cata_clip_b16_b2_s0.pt": "fine-tuned CLIP weights for --violence-model vit (3 seeds, s0 to s2)",
+            "weights/cata_clip.pt": "CLIP-CATA heads for --violence-model ensemble (superseded; scripts/e9_clip_cata.py train)",
             "configs/clip_ensemble_thresholds.json": "thresholds for --violence-model ensemble (E11)",
             "weights/yolov8m-pose.pt": "larger pose model for --accurate-falls",
             "cache/fall/fall_classifier_v8m.joblib": "fall classifier for --accurate-falls (in git)"}

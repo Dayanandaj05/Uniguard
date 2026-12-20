@@ -46,6 +46,10 @@ explainable alerts for a person to review. It is a prototype for recorded video,
   Second test access (E13, models and thresholds frozen beforehand): on the RWF-2000 test the ensemble's AUC is 0.92
   against CATA's 0.87, and at both alert settings it finds more fights with fewer false alarms (table "second test access").
   It stays an optional mode: its pre-declared rule for becoming the default asked for a larger recall gain on RLVS.
+- Going one step further (E14, E15b): fine-tuning the last two blocks of the CLIP backbone under the same CATA head, the way
+  paper 1 fine-tunes MobileNetV2's last blocks, raises validation AUC to about 0.97. On RLVS it finds far more fights than CATA
+  at well under half of CATA's false-alarm rate (table "RLVS"), and raises no alerts on MEVA. It is the accurate optional mode;
+  it has no RWF test number because the test set was not read again.
 - Falls (table "Falls"): a larger pose model (yolov8m) finds more falls at the same false-alarm rate on staged clips and
   raises no fall alerts on MEVA; offered as an optional "accurate falls" mode because it is about twice as slow.
 - Deployed pipeline on the RWF test (table "Deployed pipeline"): the violence alert is precise but misses many fights at
