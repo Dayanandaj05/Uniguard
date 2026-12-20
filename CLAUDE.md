@@ -95,7 +95,8 @@ python scripts/eval_test.py --out cache/uniguard_out --res_out outputs/results -
 - Update `STATUS.md`, not this file, when work moves on.
 
 ## 9. Decisions and gotchas (do not revisit)
-- Official RWF `val` is the TEST set; our validation is carved from train by source group. Test was used once; never tune on it.
+- Official RWF `val` is the TEST set; our validation is carved from train by source group. Test read twice: the frozen system (18 Dec) and the CATA + CLIP ensemble (E13, 20 Dec, approved by Daya). No further reads; never tune on it.
+- Every experiment commits its adoption rule (docs/IMPROVE_PLAN.md) before its results; a missed rule means not adopted, even if the numbers look better. Optional modes (`--violence-model ensemble`, `--accurate-falls`, `--high-accuracy`) stay off by default unless Daya switches them on.
 - Frozen: no flips; `attn` is the variant for fusion (best mean val AUC; report all three as tied); thresholds from validation only (max-F1 and max balanced accuracy).
 - VideoMAE rules: reject if val AUC < 0.70; if val AUC exceeds test AUC by more than 0.05, treat it as leaky and use grouped CV for fusion.
 - Rejected checkpoints: `DanJoshua/videomae_v1_rwf-2000` (labels are filenames, likely saw test clips) and the MoViNet backup (TF only, no licence).
