@@ -225,7 +225,7 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     log.update(fps=tracked["fps"], frames=tracked["num_frames"], people_tracks=len(tracked["track_ids"]))
     t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
     violence, high_t = load_violence(video, device=device), None
-    log["modules"]["violence"] = "on" if violence is not None else "off (weights missing)"
+    log["modules"]["violence"] = f"on ({violence.name})" if violence is not None else "off (weights missing)"
     if a.vmodel == "vit":
         vit, high_t = vit_violence(video, device, a.preset)
         violence = vit

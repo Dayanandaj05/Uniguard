@@ -115,7 +115,9 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
                   int(s + np.linspace(0, e - s - 1, len(attn)).round()[int(np.argmax(attn))])}
         windows.append(window)
         if suspicious is not None:  # paper 3: scored person by person, so no guessing who
-            for tid, r in suspicious(s, e).items():
+            people = suspicious(s, e)
+            window["suspicious_score"] = max((r["p"] for r in people.values()), default=0.0)  # for the chart only
+            for tid, r in people.items():
                 if r["p"] < suspicious.threshold or (r["class"], tid) in reported:
                     continue
                 reported.add((r["class"], tid))

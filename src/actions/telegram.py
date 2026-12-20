@@ -18,7 +18,7 @@ from urllib import error as urllib_error
 from urllib import parse as urllib_parse
 from urllib import request as urllib_request
 
-from src.app.ui_helpers import fmt_ids
+from src.app.ui_helpers import fmt_ids, module_label
 
 
 def format_alert_message(record: Mapping[str, Any]) -> str:
@@ -27,7 +27,7 @@ def format_alert_message(record: Mapping[str, Any]) -> str:
         f"{k}={v:.2f}" for k, v in dict(record.get("expert_scores", {})).items()
     )
     lines = [
-        f"[UniGuard {record.get('level', 'Alert')}] {record.get('category', 'abnormal')}",
+        f"[UniGuard {record.get('level', 'Alert')}] {module_label(dict(record))}: {record.get('category', 'abnormal')}",
         f"Time: {record.get('timestamp', 'unknown')}",
         f"Person: {fmt_ids(record.get('track_id'), record.get('later_track_ids'))} "
         f"({dict(record.get('attribution') or {}).get('attribution_label', 'heuristic attribution')})",

@@ -33,3 +33,18 @@ def top_level(result: dict) -> str:
     order = ["Normal", "Potential", "Critical"]
     levels = [w["level"] for w in result["windows"]] + [a.get("level", "Normal") for a in result["alerts"]]
     return max(levels or ["Normal"], key=order.index)
+
+
+POSTURE_CUES = {"fall", "lying", "lying_down", "crouch", "crouching", "hands_over_face", "raising_hands"}
+
+
+def module_label(alert: dict) -> str:
+    """The module that raised an alert: its "module" field, or (older runs) one inferred from its category."""
+    if alert.get("module"):
+        return str(alert["module"])
+    category = str(alert.get("category") or "").lower()
+    if category == "violence":
+        return "Violence"
+    if category in POSTURE_CUES:
+        return "Distress"
+    return "Suspicious activity" if category else "Alert"

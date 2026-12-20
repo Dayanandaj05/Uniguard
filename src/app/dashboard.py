@@ -16,7 +16,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from src.app.ui_helpers import evidence_file, fmt_ids, top_level
+from src.app.ui_helpers import module_label, evidence_file, fmt_ids, top_level
 from src.actions.telegram import format_alert_message, send_telegram_alert, send_telegram_evidence
 
 RUNS = ROOT / "outputs" / "app"
@@ -50,7 +50,8 @@ def run_details(folder: Path) -> None:
     if log.get("stages_s"):
         st.caption("Seconds per stage: " + ", ".join(f"{k} {v}" for k, v in log["stages_s"].items()))
     if log.get("thresholds"):
-        st.caption("Thresholds: " + ", ".join(f"{k} {v:.3f}" for k, v in log["thresholds"].items() if v is not None))
+        st.caption("Thresholds: " + ", ".join(f"{k.replace('_', ' ')} {v:.3f}" for k, v in log["thresholds"].items()
+                                                if v is not None))
     for w in log.get("warnings", []):
         st.caption(f"warning: {w}")
     for n in log.get("notes", []):
@@ -119,10 +120,8 @@ def show_run(folder: Path) -> None:
     for alert in result["alerts"]:
         with st.container(border=True):
             show_alert(alert, folder)
-    st.markdown("**Scores over time** (1.0 = certain; alerts need a score above the thresholds in the run details)")
-    times = [round(w["end_frame"] / result["fps"], 1) for w in result["windows"]]
-    st.line_chart({"time (s)": times, "violence score": [w.get("violence_score") or 0.0 for w in result["windows"]],
-                   "fall score": [w.get("fall_score") or 0.0 for w in result["windows"]]}, x="time (s)")
+    st.markdown("**Scores over time** (each point is one 5 s window, drawn at its end; dashed line: violence alert threshold)")
+    st.altair_chart(score_chart(result, folder), use_container_width=True)
     if len(result["windows"]) > 1:
         st.caption("An alert needs two high-scoring windows in a row, so the first window of a fight stays Normal.")
     st.dataframe([{"from (s)": round(w["start_frame"] / result["fps"], 1),
@@ -131,9 +130,28 @@ def show_run(folder: Path) -> None:
                  hide_index=True)
 
 
+def score_chart(result: dict, folder: Path):
+    """Window scores on a fixed 0-1 axis (an auto-scaled axis made 0.001 look like a rising score)."""
+    import altair as alt
+    import pandas as pd
+
+    names = {"violence_score": "violence", "fall_score": "fall", "suspicious_score": "suspicious (top person)"}
+    rows = [{"time (s)": round(w["end_frame"] / result["fps"], 1), "score": float(w.get(k) or 0.0), "module": label}
+            for w in result["windows"] for k, label in names.items() if k in w]
+    lines = alt.Chart(pd.DataFrame(rows)).mark_line(point=True).encode(
+        x=alt.X("time (s):Q"), y=alt.Y("score:Q", title="score", scale=alt.Scale(domain=[0, 1])),
+        color=alt.Color("module:N", scale=alt.Scale(domain=list(names.values()), range=["#d62728", "#1f77b4", "#ff7f0e"])))
+    log = folder / "run_log.json"
+    t1 = json.loads(log.read_text()).get("thresholds", {}).get("violence_potential") if log.is_file() else None
+    if t1 is None:
+        return lines
+    rule = alt.Chart(pd.DataFrame({"t": [t1]})).mark_rule(strokeDash=[4, 4], color="gray").encode(y=alt.Y("t:Q", title="score"))
+    return lines + rule
+
+
 def show_alert(alert: dict, folder: Path) -> None:
     """One alert with its evidence: what fired, the tagged clip, the person and the heatmap."""
-    st.write(f"**{alert.get('level')}** · {alert.get('module', '')}: {alert.get('rule_fired')} "
+    st.write(f"**{alert.get('level')}** · {module_label(alert)}: {alert.get('rule_fired')} "
              f"({alert.get('timestamp')})")
     st.caption(f"Person: {fmt_ids(alert.get('track_id'), alert.get('later_track_ids'))} "
                f"({alert.get('attribution', {}).get('attribution_label', 'unlabelled')})")
@@ -144,7 +162,7 @@ def show_alert(alert: dict, folder: Path) -> None:
     if clip:
         left.video(str(clip))
     if crop:
-        right.image(str(crop), caption="person image")
+        right.image(str(crop), caption="person image", width=220)
     if heat:
         right.image(str(heat), caption="Grad-CAM: where the model looked")
 

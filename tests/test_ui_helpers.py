@@ -31,3 +31,20 @@ def test_fmt_ids_names_later_ids():
     from src.app.ui_helpers import fmt_ids
     assert fmt_ids("1", {"1": ["11"]}) == "ID 1 (likely later ID 11)"
     assert fmt_ids("4,6", {"6": ["9"]}) == "IDs 4 and 6 (likely later ID 9)"
+
+
+def test_module_label_uses_field_or_infers_from_category():
+    from src.app.ui_helpers import module_label
+
+    assert module_label({"module": "Violence", "category": "fall"}) == "Violence"
+    assert module_label({"category": "fall"}) == "Distress"  # runs saved before alerts carried a module
+    assert module_label({"category": "violence"}) == "Violence"
+    assert module_label({"category": "Stealing"}) == "Suspicious activity"
+    assert module_label({}) == "Alert"
+
+
+def test_telegram_message_names_the_module():
+    from src.actions.telegram import format_alert_message
+
+    first = format_alert_message({"level": "Critical", "category": "fall", "track_id": "1"}).splitlines()[0]
+    assert first == "[UniGuard Critical] Distress: fall"
