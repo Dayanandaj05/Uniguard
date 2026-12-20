@@ -1,0 +1,17 @@
+{
+  "data_source": "e15b_clip_ft: thresholds from RWF-validation and RLVS-validation non-fights (higher of the two)",
+  "name": "CLIP ViT-B/16 fine-tuned + CATA head",
+  "weights": [
+    "weights/vit_cata_clip_b16_b2_s0.pt",
+    "weights/vit_cata_clip_b16_b2_s1.pt",
+    "weights/vit_cata_clip_b16_b2_s2.pt"
+  ],
+  "standard": {
+    "t1_potential": 0.4885647594928742,
+    "t2_critical": 0.9137524366378785
+  },
+  "strict": {
+    "t1_potential": 0.6633980870246888,
+    "t2_critical": 0.9137524366378785
+  }
+}

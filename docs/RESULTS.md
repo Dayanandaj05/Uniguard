@@ -53,8 +53,20 @@ Source: `cache/kaggle_runs/e14-ft-clip/out/e14_clip_b16.json`, `cache/kaggle_run
 |---|---|---|
 | CATA at live standard threshold | 0.840 | 15.3% |
 | CATA + CLIP-CATA ensemble | 0.867 | 4.0% |
+| Fine-tuned CLIP + CATA head (E15b, optional mode) | 0.967 | 6.0% |
+| Fine-tuned DINOv2 + CATA head (E15) | 0.900 | 12.0% |
 
-Source: `outputs/experiments/2026-12-20_e12_rlvs_ensemble/summary.json`
+Source: `outputs/experiments/2026-12-20_e12_rlvs_ensemble/summary.json`, `outputs/experiments/2026-12-20_e15_dinov2_ft/rlvs.json`, `outputs/experiments/2026-12-20_e15b_clip_ft/rlvs.json`
+
+## Our RWF validation, threshold at 10% of its non-fights for every scorer (E15b); MEVA and tuning alerts replayed
+
+| | val AUC | recall at 10% FA | MEVA alerts | normal tuning clips alerted |
+|---|---|---|---|---|
+| CATA (live) | 0.912 | 0.752 | 0 | 5.9% |
+| Fine-tuned CLIP + CATA head | 0.972 | 0.917 | 0 | 0.0% |
+| Fine-tuned CLIP + CATA ensemble | 0.956 | 0.848 | 0 | 2.4% |
+
+Source: `outputs/experiments/2026-12-20_e15b_clip_ft/summary.json`
 
 ## Falls: 230 staged clips, leave one subject out; MEVA normal footage (0.67 h)
 

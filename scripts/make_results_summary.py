@@ -28,6 +28,9 @@ E10 = latest("outputs/experiments/*_e10_fall_v8m/summary.json")
 E11 = latest("outputs/experiments/*_e11_clip_fair/summary.json")
 E12 = latest("outputs/experiments/*_e12_rlvs_ensemble/summary.json")
 E13 = latest("outputs/experiments/*_e13_second_test/summary.json")
+E15B = latest("outputs/experiments/*_e15b_clip_ft/summary.json")
+E15B_R = latest("outputs/experiments/*_e15b_clip_ft/rlvs.json")
+E15D_R = latest("outputs/experiments/*_e15_dinov2_ft/rlvs.json")
 E14C = latest("cache/kaggle_runs/e14-ft-clip/out/e14_clip_b16.json")
 E14D = latest("cache/kaggle_runs/e14-ft-dinov2/out/e14_dinov2_base.json")
 
@@ -57,6 +60,14 @@ CELLS: list[tuple[str, str, str, str, str, str]] = [
     *[("rlvs", lab, col, E12, f"{k}.rlvs_test.{m}", f) for lab, k in
       (("CATA at live standard threshold", "cata_at_live_threshold"), ("CATA + CLIP-CATA ensemble", "ensemble"))
       for col, m, f in (("recall", "recall", ".3f"), ("false alarms", "false_alarm_rate", ".1%"))],
+    ("rlvs", "Fine-tuned CLIP + CATA head (E15b, optional mode)", "recall", E15B_R, "rlvs_test.recall", ".3f"),
+    ("rlvs", "Fine-tuned CLIP + CATA head (E15b, optional mode)", "false alarms", E15B_R, "rlvs_test.false_alarm_rate", ".1%"),
+    ("rlvs", "Fine-tuned DINOv2 + CATA head (E15)", "recall", E15D_R, "rlvs_test.recall", ".3f"),
+    ("rlvs", "Fine-tuned DINOv2 + CATA head (E15)", "false alarms", E15D_R, "rlvs_test.false_alarm_rate", ".1%"),
+    *[("budget", lab, col, E15B, f"scorers.{k}.{m}", f) for lab, k in
+      (("CATA (live)", "live"), ("Fine-tuned CLIP + CATA head", "ft"), ("Fine-tuned CLIP + CATA ensemble", "ft_ensemble"))
+      for col, m, f in (("val AUC", "val_auc", ".3f"), ("recall at 10% FA", "recall_at_budget", ".3f"),
+                        ("MEVA alerts", "meva_violence_alerts", "d"), ("normal tuning clips alerted", "tuning_normal_clip_alert_rate", ".1%"))],
     # falls (leave one subject out, 230 clips)
     *[("falls", lab, col, E7, f"models.{k}.{m}", f) for lab, k in (("yolov8n-pose (live)", "yolov8n"), ("yolov8m-pose", "yolov8m"))
       for col, m, f in (("AUC", "auc", ".3f"), ("recall at 5% FA", "recall_at_5pct_fpr", ".3f"),
@@ -76,6 +87,7 @@ TITLES = {
     "rwf_test_2_thr": "RWF-2000 test, second test access (E13): at frozen thresholds",
     "val_backbones": "Our RWF validation split (256 clips): backbones under our CATA head, mean of 3 seeds",
     "rlvs": "RLVS test (300 clips, cross-dataset, never trained on): violence",
+    "budget": "Our RWF validation, threshold at 10% of its non-fights for every scorer (E15b); MEVA and tuning alerts replayed",
     "falls": "Falls: 230 staged clips, leave one subject out; MEVA normal footage (0.67 h)",
     "pipeline": "Deployed pipeline (strict setting) on RWF-2000 test, first access",
 }

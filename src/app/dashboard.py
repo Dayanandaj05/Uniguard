@@ -24,14 +24,14 @@ REVIEWS = RUNS / "reviews.csv"
 RECENT_RUNS = 10  # the review tab loads every alert video it shows, so it stays short
 
 
-def pipeline_command(video: Path, folder: Path, preset: str, high: bool, clip_ensemble: bool = False,
+def pipeline_command(video: Path, folder: Path, preset: str, high: bool, violence_model: str = "cata",
                      accurate_falls: bool = False) -> list[str]:
     """The run_pipeline.py command line for the chosen options."""
     cmd = [sys.executable, "scripts/run_pipeline.py", str(video), "--out", str(folder), "--preset", preset]
     if high:
         cmd.append("--high-accuracy")
-    elif clip_ensemble:
-        cmd += ["--violence-model", "ensemble"]
+    elif violence_model != "cata":
+        cmd += ["--violence-model", violence_model]
     return cmd + ["--accurate-falls"] if accurate_falls else cmd
 
 
@@ -68,13 +68,14 @@ def analyse_tab() -> None:
                            "standard allows 10% and catches more.")
     site = (ROOT / "configs" / "violence_ensemble_site.json").is_file()
     choices = {"CATA (paper 1, default)": "cata"}
-    if (ROOT / "configs" / "clip_ensemble_thresholds.json").is_file() and (ROOT / "weights" / "cata_clip.pt").is_file():
-        choices["CATA + CLIP ensemble (more accurate, slower)"] = "clip"
+    if (ROOT / "configs" / "vit_cata.json").is_file():
+        choices["Fine-tuned CLIP + CATA head (more accurate, slower)"] = "vit"
     choices["CATA + VideoMAE (high accuracy, slowest)"] = "videomae"
     vmodel = choices[st.radio("Violence model", list(choices), help=(
-        "CATA is the paper-1 reproduction. The CLIP ensemble adds a frozen CLIP backbone under our CATA head: on RLVS, a dataset "
-        "neither model trained on, it found more fights with about a quarter of CATA's false alarms (experiments E11, E12). "
-        "VideoMAE is the most accurate but its thresholds should be set on this camera's normal footage (scripts/calibrate_site.py)."))]
+        "CATA is the paper-1 reproduction. The fine-tuned CLIP keeps our CATA head but swaps MobileNetV2 for a CLIP ViT-B/16 "
+        "whose last two blocks were trained on RWF-2000 (experiments E14, E15b): it found more fights with fewer false alarms on "
+        "RLVS, a dataset it never saw (numbers in the Pipeline and models tab). VideoMAE is the strongest benchmark; its thresholds should be "
+        "set on this camera's normal footage (scripts/calibrate_site.py)."))]
     high = vmodel == "videomae"
     if high:
         st.caption("Thresholds: calibrated on this camera's footage." if site else
@@ -92,7 +93,7 @@ def analyse_tab() -> None:
         else:
             video = pick
         with st.spinner("Tracking and scoring. This is slower than real time."):
-            done = subprocess.run(pipeline_command(video, folder, preset, high, vmodel == "clip", accurate_falls), cwd=ROOT, capture_output=True, text=True)
+            done = subprocess.run(pipeline_command(video, folder, preset, high, vmodel if vmodel in ("vit", "ensemble") else "cata", accurate_falls), cwd=ROOT, capture_output=True, text=True)
         if done.returncode:
             (folder / "error.log").write_text(done.stderr)
             friendly = [ln for ln in done.stderr.splitlines() if ln.startswith("error:")]
@@ -198,11 +199,22 @@ def _json(pattern: str) -> dict | None:
 def optional_mode_rows() -> list[dict[str, str]]:
     """Headline numbers of the optional modes, read from their experiment files (nothing typed by hand)."""
     rows = []
-    e13, e12 = _json("*_e13_second_test/summary.json"), _json("*_e12_rlvs_ensemble/summary.json")
+    e15b, e15b_rlvs = _json("*_e15b_clip_ft/summary.json"), _json("*_e15b_clip_ft/rlvs.json")
+    e12 = _json("*_e12_rlvs_ensemble/summary.json")
+    if e15b and e15b_rlvs and e12:
+        ft, live, r = e15b["scorers"]["ft"], e15b["scorers"]["live"], e15b_rlvs["rlvs_test"]
+        r_c = e12["cata_at_live_threshold"]["rlvs_test"]
+        rows.append({"Mode": "Fine-tuned CLIP + CATA head", "Result": (
+            f"RWF validation AUC {ft['val_auc']:.3f} vs CATA {live['val_auc']:.3f}; recall at the same 10% false-alarm budget "
+            f"{ft['recall_at_budget']:.0%} vs {live['recall_at_budget']:.0%}; RLVS (unseen) {r['recall']:.0%} at "
+            f"{r['false_alarm_rate']:.0%} false alarms vs CATA {r_c['recall']:.0%} at {r_c['false_alarm_rate']:.0%}; MEVA alerts "
+            f"{ft['meva_violence_alerts']}"),
+            "Cost": "no RWF test number (test reads used up); deviation from paper 1; no spatial heatmap; thresholds not per camera"})
+    e13 = _json("*_e13_second_test/summary.json")
     if e13 and e12:
         ens, cata = e13["ensemble"]["standard"], e13["cata"]["standard"]
         r_e, r_c = e12["ensemble"]["rlvs_test"], e12["cata_at_live_threshold"]["rlvs_test"]
-        rows.append({"Mode": "CATA + CLIP ensemble", "Result": (
+        rows.append({"Mode": "CATA + frozen CLIP ensemble (superseded, CLI only)", "Result": (
             f"RWF test AUC {e13['auc']['ens']['auc']:.3f} vs CATA {e13['auc']['cata']['auc']:.3f}; standard setting recall "
             f"{ens['recall']:.0%} at {ens['false_alarm_rate']:.0%} false alarms vs {cata['recall']:.0%} at "
             f"{cata['false_alarm_rate']:.0%}; RLVS (unseen) {r_e['recall']:.0%} at {r_e['false_alarm_rate']:.0%} vs "

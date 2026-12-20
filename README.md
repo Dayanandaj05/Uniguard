@@ -112,6 +112,10 @@ set on half of its normal clips, recall at about 11% false alarms was 0.80 for C
 calibration footage is.
 
 ## Other optional modes (off by default; each passed a rule written before its results)
+- `--violence-model vit`: our CATA head on a CLIP ViT-B/16 whose last two blocks were fine-tuned on our RWF-2000 training split
+  (experiments E14, E15b). On RLVS, a dataset it never saw, it found more fights at a lower false-alarm rate than CATA
+  (`outputs/experiments/2026-12-20_e15b_clip_ft/rlvs.json`, table in `docs/RESULTS.md`). A deviation from paper 1; no RWF
+  test number; weights from `scripts/finetune_backbone.py` (Kaggle) and `scripts/make_vit_config.py --model clip`.
 - `--violence-model ensemble`: averages CATA with a frozen CLIP ViT-B/16 backbone under our own CATA head (experiment E11, a
   deviation from paper 1). At the same 10% false-alarm budget on our RWF validation clips recall was 0.83 against 0.75 for CATA
   alone, with no extra alerts on MEVA footage (`outputs/experiments/2026-12-20_e11_clip_fair/summary.json`). Thresholds come
