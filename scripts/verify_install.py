@@ -25,7 +25,11 @@ FILES = {
     "configs/cata_thresholds.json": "violence thresholds (in git)",
     "configs/alert_presets.json": "strict / standard presets (in git)",
 }
-OPTIONAL = {"weights/videomae_finetuned.pt": "only needed for the optional VideoMAE confirmation"}
+OPTIONAL = {"weights/videomae_finetuned.pt": "only needed for the optional VideoMAE confirmation / --high-accuracy",
+            "weights/cata_clip.pt": "CLIP-CATA heads for --violence-model ensemble (scripts/e9_clip_cata.py train)",
+            "configs/clip_ensemble_thresholds.json": "thresholds for --violence-model ensemble (E11)",
+            "weights/yolov8m-pose.pt": "larger pose model for --accurate-falls",
+            "cache/fall/fall_classifier_v8m.joblib": "fall classifier for --accurate-falls (in git)"}
 
 
 def check_packages(names: list[str] = PACKAGES) -> list[tuple[str, bool, str]]:

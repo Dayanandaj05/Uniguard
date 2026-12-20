@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ITEMS = ["CONTEXT.md", "cache/uniguard_out", "outputs", "weights", "sample_clips.zip",
-         "cache/distress/clips"]
+         "cache/distress/clips", "cache/hf"]  # cache/hf: CLIP weights for the optional ensemble
 
 
 def main() -> None:
