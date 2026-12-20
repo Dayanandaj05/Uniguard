@@ -18,22 +18,22 @@ Source: `outputs/results/final_rwf_test.json`
 
 | | AUC |
 |---|---|
-| CATA | missing |
-| CLIP-CATA (frozen CLIP + our CATA head) | missing |
-| CATA + CLIP-CATA ensemble | missing |
+| CATA | 0.873 |
+| CLIP-CATA (frozen CLIP + our CATA head) | 0.924 |
+| CATA + CLIP-CATA ensemble | 0.918 |
 
-Source: `outputs/experiments/*_e13_second_test/summary.json`
+Source: `outputs/experiments/2026-12-20_e13_second_test/summary.json`
 
 ## RWF-2000 test, second test access (E13): at frozen thresholds
 
 | | threshold | accuracy | recall | false alarms |
 |---|---|---|---|---|
-| Ensemble (standard) | missing | missing | missing | missing |
-| Ensemble (strict) | missing | missing | missing | missing |
-| CATA (standard) | missing | missing | missing | missing |
-| CATA (strict) | missing | missing | missing | missing |
+| Ensemble (standard) | 0.865 | 0.790 | 0.690 | 11.0% |
+| Ensemble (strict) | 0.967 | 0.770 | 0.580 | 4.0% |
+| CATA (standard) | 0.691 | 0.752 | 0.675 | 17.0% |
+| CATA (strict) | 0.959 | 0.745 | 0.555 | 6.5% |
 
-Source: `outputs/experiments/*_e13_second_test/summary.json`
+Source: `outputs/experiments/2026-12-20_e13_second_test/summary.json`
 
 ## Our RWF validation split (256 clips): backbones under our CATA head, mean of 3 seeds
 
