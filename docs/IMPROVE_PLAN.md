@@ -159,3 +159,16 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
   optional ensemble mode) only if its mean validation AUC over the 3 seeds is at least 0.950 and no seed is below 0.936. The
   replacement would then have to repeat the E11 gates (recall at the common 10% budget, MEVA alerts, normal tuning clips) before
   it is used. Test set not read.
+
+## E15: follow-through for the fine-tuned DINOv2-base (E14 passed: mean val AUC 0.966, seeds 0.966 / 0.962 / 0.969)
+
+- Scorer: the three E14 DINOv2-base heads (last 2 blocks fine-tuned), probabilities averaged; alone ("dino") and averaged in
+  logit space with live CATA ("dino_ensemble"), the same construction as E11.
+- Gates (E11's, fixed before any E15 number): thresholds at 10% of our RWF-validation non-fights for every scorer; then for the
+  candidate with the higher RWF-val AUC: (1) recall at that budget at least 5 points above live CATA's, (2) MEVA Violence alerts at
+  most 1, (3) at most 15% of normal tuning clips with a Violence alert.
+- **Replacement rule:** the DINOv2 candidate replaces the CLIP ensemble as the `--violence-model ensemble` scorer only if it passes
+  (1) to (3) AND its recall at the common 10% budget on RWF val is at least 3 points above the CLIP ensemble's (0.828) AND an RLVS
+  check (Kaggle, threshold = higher of RWF-val and RLVS-val 10% thresholds, read once on RLVS test) gives false alarms at most 12%
+  and recall not below the CLIP ensemble's 0.867. Otherwise the CLIP ensemble stays. The RWF test set is not read (CLAUDE.md:
+  no further test reads), so the report would carry validation and RLVS numbers for it, not a test number.
