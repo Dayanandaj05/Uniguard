@@ -184,6 +184,39 @@ def models_tab() -> None:
                    "Fall recall": f"{p[k]['recall']['fall_loso']:.0%}",
                    "Suspicious recall (UCF val)": f"{p[k]['recall']['suspicious_ucf_val']:.0%}"} for k in ("standard", "strict")])
     st.caption("Alerts ask a person to look. Few false alarms is bought with missed events.")
+    rows = optional_mode_rows()
+    if rows:
+        st.markdown("**Optional modes** (off by default; each passed a rule written before its results, `docs/IMPROVE_PLAN.md`)")
+        st.table(rows)
+
+
+def _json(pattern: str) -> dict | None:
+    hits = sorted((ROOT / "outputs" / "experiments").glob(pattern))
+    return json.loads(hits[-1].read_text()) if hits else None
+
+
+def optional_mode_rows() -> list[dict[str, str]]:
+    """Headline numbers of the optional modes, read from their experiment files (nothing typed by hand)."""
+    rows = []
+    e13, e12 = _json("*_e13_second_test/summary.json"), _json("*_e12_rlvs_ensemble/summary.json")
+    if e13 and e12:
+        ens, cata = e13["ensemble"]["standard"], e13["cata"]["standard"]
+        r_e, r_c = e12["ensemble"]["rlvs_test"], e12["cata_at_live_threshold"]["rlvs_test"]
+        rows.append({"Mode": "CATA + CLIP ensemble", "Result": (
+            f"RWF test AUC {e13['auc']['ens']['auc']:.3f} vs CATA {e13['auc']['cata']['auc']:.3f}; standard setting recall "
+            f"{ens['recall']:.0%} at {ens['false_alarm_rate']:.0%} false alarms vs {cata['recall']:.0%} at "
+            f"{cata['false_alarm_rate']:.0%}; RLVS (unseen) {r_e['recall']:.0%} at {r_e['false_alarm_rate']:.0%} vs "
+            f"{r_c['recall']:.0%} at {r_c['false_alarm_rate']:.0%}"),
+            "Cost": "CLIP runs on every window; deviation from paper 1; thresholds not calibrated per camera"})
+    e10 = _json("*_e10_fall_v8m/summary.json")
+    e7 = _json("*_e7_pose_models/summary.json")
+    if e10 and e7:
+        v8m, v8n = e10["settings"]["live"], e7["models"]["yolov8n"]
+        rows.append({"Mode": "Accurate fall detection (yolov8m)", "Result": (
+            f"fall recall at 5% false alarms {v8m['recall_at_5pct_fpr']:.0%} vs {v8n['recall_at_5pct_fpr']:.0%} "
+            f"(leave one subject out, 230 clips); MEVA fall alerts {v8m['meva_fall_alerts']} vs {e10['live_meva_fall_alerts']}"),
+            "Cost": "about 2x slower tracking; narrow pass (about 9 of 109 falls)"})
+    return rows
 
 
 def review_tab() -> None:
