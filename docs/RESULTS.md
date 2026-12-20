@@ -42,8 +42,8 @@ Source: `outputs/experiments/2026-12-20_e13_second_test/summary.json`
 | frozen CLIP ViT-B/16 + CATA head | 0.9351 |
 | frozen DINOv2-base + CATA head | 0.9066 |
 | frozen DINOv2-small + CATA head | 0.8985 |
-| CLIP ViT-B/16, last 2 blocks fine-tuned (E14) | missing |
-| DINOv2-base, last 2 blocks fine-tuned (E14) | missing |
+| CLIP ViT-B/16, last 2 blocks fine-tuned (E14) | 0.9679 |
+| DINOv2-base, last 2 blocks fine-tuned (E14) | 0.9655 |
 
 Source: `cache/kaggle_runs/e14-ft-clip/out/e14_clip_b16.json`, `cache/kaggle_runs/e14-ft-dinov2/out/e14_dinov2_base.json`, `outputs/experiments/2026-12-19_e5_backbones/summary.json`
 
