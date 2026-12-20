@@ -43,7 +43,9 @@ explainable alerts for a person to review. It is a prototype for recorded video,
 - Improving the violence score without leaving paper 1's design: frozen CLIP ViT-B/16 features under our CATA head
   raise validation AUC from 0.91 to 0.94 (table "backbones"); averaging that model with CATA gives the CLIP ensemble.
   On RLVS, which neither model saw, the ensemble finds more fights with about a quarter of CATA's false alarms (table "RLVS").
-  Second test access: table "second test access" (E13).
+  Second test access (E13, models and thresholds frozen beforehand): on the RWF-2000 test the ensemble's AUC is 0.92
+  against CATA's 0.87, and at both alert settings it finds more fights with fewer false alarms (table "second test access").
+  It stays an optional mode: its pre-declared rule for becoming the default asked for a larger recall gain on RLVS.
 - Falls (table "Falls"): a larger pose model (yolov8m) finds more falls at the same false-alarm rate on staged clips and
   raises no fall alerts on MEVA; offered as an optional "accurate falls" mode because it is about twice as slow.
 - Deployed pipeline on the RWF test (table "Deployed pipeline"): the violence alert is precise but misses many fights at
