@@ -172,3 +172,10 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
   check (Kaggle, threshold = higher of RWF-val and RLVS-val 10% thresholds, read once on RLVS test) gives false alarms at most 12%
   and recall not below the CLIP ensemble's 0.867. Otherwise the CLIP ensemble stays. The RWF test set is not read (CLAUDE.md:
   no further test reads), so the report would carry validation and RLVS numbers for it, not a test number.
+
+## E15b: the same follow-through for the fine-tuned CLIP ViT-B/16 (E14 passed: mean val AUC 0.968, seeds 0.962 / 0.971 / 0.970)
+
+- Identical gates and replacement rule to E15 (common 10% RWF-val budget; recall +5 over live CATA; MEVA alerts at most 1; normal
+  tuning clips at most 15%; replaces the CLIP ensemble only if recall at the budget is at least 3 points above 0.828 AND an RLVS
+  check gives false alarms at most 12% and recall not below 0.867). Fixed before any E15b number. If both E15 and E15b qualify,
+  the one with the higher RLVS recall at its threshold is used. The RLVS step needs Kaggle (pending while offline).
