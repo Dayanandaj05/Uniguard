@@ -260,6 +260,7 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     cfg, fall_model = apply_preset(a.preset, alert_config(), fall_model, suspicious)
     if a.accurate_falls:  # its own thresholds (10% / 5% of normal clips, leave-one-subject-out), not the yolov8n ones
         fall_model = dict(fall_model, threshold=fall_model["thresholds"][a.preset or "standard"])
+        log["modules"]["fall"] = "classifier (yolov8m-pose, accurate mode)"
         log["notes"].append("Fall module uses yolov8m-pose and its own classifier (E10); other modules were tuned on yolov8n boxes.")
     if high_t is not None:
         cfg = replace(cfg, t1_potential=high_t["t1_potential"], t2_critical=high_t["t2_critical"],
