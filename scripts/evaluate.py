@@ -37,7 +37,6 @@ from src.eval.analysis import build_failure_table
 from src.eval.metrics import (
     aggregate_seed_metrics,
     bootstrap_ci,
-    choose_threshold_max_balanced_accuracy,
     choose_threshold_max_f1,
     compute_classification_metrics,
     mcnemar_exact_test,
@@ -72,44 +71,15 @@ def _load_preds_csv(csv_path: Path) -> pd.DataFrame:
     return df
 
 
-def _load_thresholds_from_val_json(json_path: Path) -> tuple[float, float | None]:
-    """Extract `(max_f1_threshold, max_bal_acc_threshold)` from a validation JSON.
-
-    Supports both `scripts/train_violence.py` (`threshold`, `threshold_max_bal_acc`),
-    `scripts/evaluate.py` (`operating_points`), and Kaggle JSON (`val.threshold`).
-    """
+def _load_threshold_from_val_json(json_path: Path) -> float:
+    """Extract the validation threshold from a result JSON file."""
     with json_path.open("r", encoding="utf-8") as handle:
         payload = json.load(handle)
-
-    thr_f1: float | None = None
-    if "threshold" in payload:
-        thr_f1 = float(payload["threshold"])
-    elif "threshold_max_f1" in payload:
-        thr_f1 = float(payload["threshold_max_f1"])
-    elif isinstance(payload.get("val"), dict) and "threshold" in payload["val"]:
-        thr_f1 = float(payload["val"]["threshold"])
-
-    if thr_f1 is None:
+    if "threshold" not in payload:
         raise KeyError(
             f"Validation JSON '{json_path}' does not contain a 'threshold' field."
         )
-
-    thr_bacc: float | None = None
-    if "threshold_max_bal_acc" in payload and payload["threshold_max_bal_acc"] is not None:
-        thr_bacc = float(payload["threshold_max_bal_acc"])
-    elif (
-        isinstance(payload.get("val"), dict)
-        and payload["val"].get("threshold_max_bal_acc") is not None
-    ):
-        thr_bacc = float(payload["val"]["threshold_max_bal_acc"])
-    elif (
-        isinstance(payload.get("operating_points"), dict)
-        and isinstance(payload["operating_points"].get("max_bal_acc"), dict)
-        and "threshold" in payload["operating_points"]["max_bal_acc"]
-    ):
-        thr_bacc = float(payload["operating_points"]["max_bal_acc"]["threshold"])
-
-    return thr_f1, thr_bacc
+    return float(payload["threshold"])
 
 
 def _load_motion_lookup(motion_npz: Path | None) -> dict[str, float]:
@@ -128,18 +98,13 @@ def evaluate_predictions(
     preds_paths: Sequence[Path | str],
     output_dir: Path | str,
     val_jsons: Sequence[Path | str] | None = None,
-    val_preds: Sequence[Path | str] | None = None,
     names: Sequence[str] | None = None,
     data_source: str | None = None,
     motion_npz: Path | str | None = None,
     n_resamples: int = 1000,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Evaluate one or more prediction CSVs and write metrics, tables, and failure CSV.
-
-    Reports ROC-AUC as the headline comparison metric plus metrics at two
-    validation operating points: max-F1 and max balanced accuracy.
-    """
+    """Evaluate one or more prediction CSVs and write metrics, tables, and failure CSV."""
     if split not in ("val", "test"):
         raise ValueError(f"Unsupported split '{split}'. Expected 'val' or 'test'.")
     if not preds_paths:
@@ -155,11 +120,6 @@ def evaluate_predictions(
         if not vj.is_file():
             raise FileNotFoundError(f"Validation result JSON not found: {vj}")
 
-    val_preds_files = [Path(vp) for vp in (val_preds or [])]
-    for vp in val_preds_files:
-        if not vp.is_file():
-            raise FileNotFoundError(f"Validation predictions CSV not found: {vp}")
-
     # Enforce strict no-threshold-tuning rule on the held-out test split.
     if split == "test" and not val_json_files:
         raise ValueError(
@@ -170,11 +130,6 @@ def evaluate_predictions(
     if val_json_files and len(val_json_files) not in (1, len(preds_files)):
         raise ValueError(
             f"Number of --val_json files ({len(val_json_files)}) must be 1 or match "
-            f"number of --preds files ({len(preds_files)})."
-        )
-    if val_preds_files and len(val_preds_files) not in (1, len(preds_files)):
-        raise ValueError(
-            f"Number of --val_preds files ({len(val_preds_files)}) must be 1 or match "
             f"number of --preds files ({len(preds_files)})."
         )
 
@@ -202,48 +157,17 @@ def evaluate_predictions(
 
         if val_json_files:
             vj_path = val_json_files[0] if len(val_json_files) == 1 else val_json_files[idx]
-            threshold, threshold_bal = _load_thresholds_from_val_json(vj_path)
+            threshold = _load_threshold_from_val_json(vj_path)
             threshold_source = str(vj_path)
-            bal_source: str | None = str(vj_path) if threshold_bal is not None else None
         else:
             # Only reachable for split == "val".
             threshold = choose_threshold_max_f1(labels, scores)
-            threshold_bal = choose_threshold_max_balanced_accuracy(labels, scores)
             threshold_source = "val_max_f1"
-            bal_source = "val_max_bal_acc"
 
-        # Allow deriving max-balanced-accuracy threshold strictly from validation CSV when absent from JSON.
-        if threshold_bal is None and val_preds_files:
-            vp_path = val_preds_files[0] if len(val_preds_files) == 1 else val_preds_files[idx]
-            val_df = _load_preds_csv(vp_path)
-            threshold_bal = choose_threshold_max_balanced_accuracy(
-                val_df["label"].to_numpy(dtype=np.int64),
-                val_df["score"].to_numpy(dtype=np.float64),
-            )
-            bal_source = f"val_preds:{vp_path}"
-
-        metrics_f1 = compute_classification_metrics(labels, scores, threshold=threshold)
+        metrics = compute_classification_metrics(labels, scores, threshold=threshold)
         ci = bootstrap_ci(
             labels, scores, threshold=threshold, n_resamples=n_resamples, seed=seed
         )
-
-        operating_points: dict[str, Any] = {
-            "max_f1": {
-                "threshold": threshold,
-                "source": threshold_source,
-                **metrics_f1,
-            }
-        }
-        metrics_bal: dict[str, Any] | None = None
-        if threshold_bal is not None:
-            metrics_bal = compute_classification_metrics(
-                labels, scores, threshold=threshold_bal
-            )
-            operating_points["max_bal_acc"] = {
-                "threshold": threshold_bal,
-                "source": bal_source,
-                **metrics_bal,
-            }
 
         record = {
             "data_source": resolved_source,
@@ -251,12 +175,9 @@ def evaluate_predictions(
             "model_name": model_name,
             "model_group": _strip_seed_suffix(model_name),
             "preds_file": str(pred_file),
-            "headline_metric": "auc",
             "threshold": threshold,
-            "threshold_max_bal_acc": threshold_bal,
             "threshold_source": threshold_source,
-            "metrics": metrics_f1,
-            "operating_points": operating_points,
+            "metrics": metrics,
             "bootstrap_ci": ci,
         }
         metrics_json_path = out_dir / f"metrics_{model_name}.json"
@@ -277,7 +198,6 @@ def evaluate_predictions(
         run_records.append(
             {
                 **record,
-                "metrics_bal": metrics_bal,
                 "df": df.assign(pred=(scores >= threshold).astype(np.int64)),
             }
         )
@@ -326,12 +246,6 @@ def evaluate_predictions(
     table_rows: list[dict[str, Any]] = []
     for group_name, group_runs in grouped.items():
         agg = aggregate_seed_metrics([r["metrics"] for r in group_runs])
-        bal_runs = [r["metrics_bal"] for r in group_runs if r["metrics_bal"] is not None]
-        agg_bal = (
-            aggregate_seed_metrics(bal_runs)
-            if len(bal_runs) == len(group_runs)
-            else None
-        )
 
         # Compute bootstrap CI on clip-averaged scores across seeds when aligned, else first run.
         first_ci = group_runs[0]["bootstrap_ci"]
@@ -363,66 +277,44 @@ def evaluate_predictions(
         mcnemar_notes = "; ".join(
             note for gr in group_runs for note in mcnemar_by_run.get(gr["model_name"], [])
         )
-        row_entry: dict[str, Any] = {
-            "model": group_name,
-            "num_seeds": len(group_runs),
-            "auc_mean": agg["auc"]["mean"],
-            "auc_std": agg["auc"]["std"],
-            "auc_ci_95": f"[{group_ci['auc']['low']:.4f}, {group_ci['auc']['high']:.4f}]",
-            "acc_mean": agg["accuracy"]["mean"],
-            "acc_std": agg["accuracy"]["std"],
-            "acc_ci_95": f"[{group_ci['accuracy']['low']:.4f}, {group_ci['accuracy']['high']:.4f}]",
-            "bal_acc_mean": agg["balanced_accuracy"]["mean"],
-            "bal_acc_std": agg["balanced_accuracy"]["std"],
-            "precision_mean": agg["precision"]["mean"],
-            "precision_std": agg["precision"]["std"],
-            "recall_mean": agg["recall"]["mean"],
-            "recall_std": agg["recall"]["std"],
-            "f1_mean": agg["f1"]["mean"],
-            "f1_std": agg["f1"]["std"],
-            "bacc_op_acc_mean": agg_bal["accuracy"]["mean"] if agg_bal else float("nan"),
-            "bacc_op_acc_std": agg_bal["accuracy"]["std"] if agg_bal else float("nan"),
-            "bacc_op_bal_acc_mean": agg_bal["balanced_accuracy"]["mean"] if agg_bal else float("nan"),
-            "bacc_op_bal_acc_std": agg_bal["balanced_accuracy"]["std"] if agg_bal else float("nan"),
-            "bacc_op_f1_mean": agg_bal["f1"]["mean"] if agg_bal else float("nan"),
-            "bacc_op_f1_std": agg_bal["f1"]["std"] if agg_bal else float("nan"),
-            "mcnemar_pvalues": mcnemar_notes or "N/A",
-        }
-        table_rows.append(row_entry)
+        table_rows.append(
+            {
+                "model": group_name,
+                "num_seeds": len(group_runs),
+                "acc_mean": agg["accuracy"]["mean"],
+                "acc_std": agg["accuracy"]["std"],
+                "acc_ci_95": f"[{group_ci['accuracy']['low']:.4f}, {group_ci['accuracy']['high']:.4f}]",
+                "precision_mean": agg["precision"]["mean"],
+                "precision_std": agg["precision"]["std"],
+                "recall_mean": agg["recall"]["mean"],
+                "recall_std": agg["recall"]["std"],
+                "f1_mean": agg["f1"]["mean"],
+                "f1_std": agg["f1"]["std"],
+                "auc_mean": agg["auc"]["mean"],
+                "auc_std": agg["auc"]["std"],
+                "auc_ci_95": f"[{group_ci['auc']['low']:.4f}, {group_ci['auc']['high']:.4f}]",
+                "mcnemar_pvalues": mcnemar_notes or "N/A",
+            }
+        )
 
     table_df = pd.DataFrame(table_rows)
     table_csv_path = out_dir / "e1_table.csv"
     table_df.to_csv(table_csv_path, index=False)
 
     md_lines = [
-        f"# Evaluation Summary (`split={split}`, `data_source={resolved_source}`, headline=`AUC`)",
+        f"# Evaluation Summary (`split={split}`, `data_source={resolved_source}`)",
         "",
-        "| Model | Seeds | AUC (Headline) | AUC 95% CI | Max-F1 Acc | Max-F1 BalAcc | Max-F1 F1 | Max-BalAcc Acc | Max-BalAcc BalAcc | Max-BalAcc F1 |",
-        "|---|---:|---|---|---|---|---|---|---|---|",
+        "| Model | Seeds | Accuracy | Acc 95% CI | Precision | Recall | F1 | AUC | AUC 95% CI |",
+        "|---|---:|---|---|---|---|---|---|---|",
     ]
     for row in table_rows:
-        bacc_acc_str = (
-            f"{row['bacc_op_acc_mean']:.4f} ± {row['bacc_op_acc_std']:.4f}"
-            if np.isfinite(row["bacc_op_acc_mean"])
-            else "N/A"
-        )
-        bacc_bal_str = (
-            f"{row['bacc_op_bal_acc_mean']:.4f} ± {row['bacc_op_bal_acc_std']:.4f}"
-            if np.isfinite(row["bacc_op_bal_acc_mean"])
-            else "N/A"
-        )
-        bacc_f1_str = (
-            f"{row['bacc_op_f1_mean']:.4f} ± {row['bacc_op_f1_std']:.4f}"
-            if np.isfinite(row["bacc_op_f1_mean"])
-            else "N/A"
-        )
         md_lines.append(
             f"| {row['model']} | {row['num_seeds']} | "
-            f"{row['auc_mean']:.4f} ± {row['auc_std']:.4f} | {row['auc_ci_95']} | "
-            f"{row['acc_mean']:.4f} ± {row['acc_std']:.4f} | "
-            f"{row['bal_acc_mean']:.4f} ± {row['bal_acc_std']:.4f} | "
+            f"{row['acc_mean']:.4f} ± {row['acc_std']:.4f} | {row['acc_ci_95']} | "
+            f"{row['precision_mean']:.4f} ± {row['precision_std']:.4f} | "
+            f"{row['recall_mean']:.4f} ± {row['recall_std']:.4f} | "
             f"{row['f1_mean']:.4f} ± {row['f1_std']:.4f} | "
-            f"{bacc_acc_str} | {bacc_bal_str} | {bacc_f1_str} |"
+            f"{row['auc_mean']:.4f} ± {row['auc_std']:.4f} | {row['auc_ci_95']} |"
         )
 
     if mcnemar_rows:
@@ -458,8 +350,7 @@ def evaluate_predictions(
         "data_source": resolved_source,
         "split": split,
         "runs": [
-            {k: v for k, v in r.items() if k not in ("df", "metrics_bal")}
-            for r in run_records
+            {k: v for k, v in r.items() if k != "df"} for r in run_records
         ],
         "mcnemar": mcnemar_rows,
         "table_csv": str(table_csv_path),
@@ -493,13 +384,6 @@ def build_arg_parser() -> argparse.ArgumentParser:
         nargs="*",
         default=None,
         help="Validation JSON file(s) containing 'threshold'. Required when --split test.",
-    )
-    parser.add_argument(
-        "--val_preds",
-        type=str,
-        nargs="*",
-        default=None,
-        help="Optional validation prediction CSV(s) to derive max-balanced-accuracy threshold if absent from --val_json.",
     )
     parser.add_argument(
         "--names",
@@ -552,7 +436,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             preds_paths=args.preds,
             output_dir=out_dir,
             val_jsons=args.val_json,
-            val_preds=args.val_preds,
             names=args.names,
             data_source=args.data_source,
             motion_npz=args.motion_npz,
