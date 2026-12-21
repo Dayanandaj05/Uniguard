@@ -17,3 +17,8 @@ joblib>=1.3.0
 streamlit  # demo interface: streamlit run src/app/dashboard.py
 transformers>=4.40  # VideoMAE benchmarks, DINOv2 / CLIP feature extraction (E5)
 # exact versions this was developed with: requirements-lock.txt
+
+# building and executing the analysis notebook (scripts/build_analysis_notebook.py)
+nbformat
+nbclient
+ipykernel
