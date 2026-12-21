@@ -49,7 +49,8 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
     if scale > 1.0:
         img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
     colour = COLOURS[alert["level"]]
-    role = "PERSON" if alert.get("module") == "Distress" else "POSSIBLE SUSPECT"
+    # violence names people only by a heuristic (no ground truth yet), so the tag says where they are, not what they did
+    role = {"Distress": "PERSON", "Violence": "NEAR THE ACTION"}.get(alert.get("module"), "FLAGGED PERSON")
     for other, boxes in zip(tracked["track_ids"], tracked["boxes"]):
         if boxes[i] is None:
             continue
@@ -137,7 +138,7 @@ def save_evidence(video: Path, tracked: Mapping[str, Any], result: Mapping[str, 
                                    (frames[0].shape[1], frames[0].shape[0]), min_frames=len(frames) // 3)
             ids = [t for t, _ in ranked[:2]]  # empty: better to name nobody than a bystander
             alert["track_id"] = ",".join(ids) or None
-            label = "heuristic: heatmap and movement" if ids else "no one tracked long enough to single out"
+            label = "near the action (heuristic, not verified)" if ids else "no one tracked long enough to single out"
             alert["attribution"] = {"attribution_label": label, "track_ids": ids, "scores": dict(ranked[:5])}
         if person is not None:
             heat = _in_frame(person, frames[0].shape[:2])

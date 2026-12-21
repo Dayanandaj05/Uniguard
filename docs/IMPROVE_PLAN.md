@@ -179,3 +179,35 @@ at the end, with Daya's OK. Experiments write to `outputs/experiments/<date>_<na
   tuning clips at most 15%; replaces the CLIP ensemble only if recall at the budget is at least 3 points above 0.828 AND an RLVS
   check gives false alarms at most 12% and recall not below 0.867). Fixed before any E15b number. If both E15 and E15b qualify,
   the one with the higher RLVS recall at its threshold is used. The RLVS step needs Kaggle (pending while offline).
+
+## E16: unified evaluation of the whole pipeline (evaluation only; changes nothing)
+
+- Question: when every module runs together, does the right module alert on each kind of clip, and how often does a wrong
+  module fire? Until now each module was tested on its own data, and the whole system only on RWF fights and MEVA normals.
+- Data (held-out or validation only; the RWF test set is NOT read): our RWF validation split (145 fights, 111 non-fights);
+  GMDCSA24 held-out subjects 1 and 4 (33 falls, 36 normal daily activity; used before for evaluation, never for tuning);
+  MEVA normal school footage (0.67 h) by replaying cached tracks and scores through the real alert code. UCF-Crime test videos
+  are not on the Mac; a Kaggle run of the full pipeline on them is a follow-up (E16b).
+- Systems: default (CATA) at standard and strict; `--violence-model vit` (fine-tuned CLIP) at standard. Each clip goes through
+  `scripts/run_pipeline.py` exactly as a user would run it; only `alerts.json` and `run_log.json` are kept.
+- Reported per true category (fight, fall, normal): share of clips with an alert from the correct module (recall), with an
+  alert from a wrong module (cross-category alerts), with no alert, and for normal clips the share with any alert (false
+  alarms); plus MEVA alerts per hour by module. Clip-level, Potential or Critical counts as an alert. No adoption decision
+  rests on E16; the RWF validation clips were used to pick thresholds, so their rates are optimistic (stated in the report).
+
+## E17: who is involved in a fight? Violence-person attribution against hand labels
+
+- Labels: Daya marks, for 40 (at least 30) fight clips from OUR validation split with 2+ tracked people (seed 42; tool
+  `scripts/attribution_labels.py`, `src/app/label_attribution.py`), every track ID that takes part in the fight. Clips marked
+  "can't tell" are dropped. Labels: `labels/attribution_rwfval.csv`. The test set is not used.
+- Candidates (fixed now, before any label exists), each naming at most 2 IDs over the whole 5 s clip:
+  A. live: tracks held for a third of the window, ranked by Grad-CAM heat inside the box x (0.01 + limb movement).
+  B. motion: every track seen in at least 8 frames, ranked by mean normalised limb speed (the same movement measure as A).
+  C. motion + contact: B's score x (1 + 1 / (1 + d)), where d is the smallest centre distance (in mean body heights) to
+     another candidate over the clip, so moving people close to another person rank higher.
+- Measures over labelled clips: hit@1 = the first named ID is involved; bystander rate = share of clips where any named ID is
+  not involved; named precision = involved named IDs / named IDs.
+- **Rule:** B or C replaces A only if its hit@1 is at least 15 points above A's AND its bystander rate is not higher than A's.
+  If both qualify, the higher hit@1 wins; tie -> B (simpler). Otherwise A stays, with the "near the action, not verified"
+  wording. Disclosure: the idea for B/C came from one demo clip (restaurant fight, from our validation split) where A named a
+  seated bystander; that clip may be among the 40.

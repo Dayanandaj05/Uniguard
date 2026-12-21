@@ -173,7 +173,7 @@ PIPELINE = """digraph G { rankdir=LR; node [shape=box, style="rounded,filled", f
   d [label="Distress (paper 2)\\nposture rules + fall classifier", fillcolor="#fdebc8"];
   s [label="Suspicious activity (paper 3)\\nper-person CNN-LSTM", fillcolor="#dcf0d8"];
   alert [label="Alert logic\\nNormal / Potential / Critical", fillcolor="#e6dff2"];
-  ev [label="Evidence\\nclip, suspect image, Grad-CAM", fillcolor="#e6dff2"]; tg [label="Telegram + dashboard", fillcolor="#e6dff2"];
+  ev [label="Evidence\\nclip, person image, Grad-CAM", fillcolor="#e6dff2"]; tg [label="Telegram + dashboard", fillcolor="#e6dff2"];
   video -> track; track -> v; track -> d; track -> s; v -> alert; d -> alert; s -> alert; alert -> ev -> tg; }"""
 
 def _models() -> list[tuple[str, str, str, str]]:
