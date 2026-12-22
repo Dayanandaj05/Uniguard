@@ -76,6 +76,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default="/kaggle/input")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--weights", default="yolov8n-pose.pt")
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
     import torch
@@ -92,8 +93,8 @@ def main() -> None:
     assert videos, "no videos found: is the dataset attached?"
     if a.limit:
         videos = videos[::max(len(videos) // a.limit, 1)][:a.limit]
-    YOLO("yolov8n-pose.pt")
-    detector = yolo_pose_detector("yolov8n-pose.pt", "cuda" if torch.cuda.is_available() else "cpu")
+    YOLO(a.weights)
+    detector = yolo_pose_detector(a.weights, "cuda" if torch.cuda.is_available() else "cpu")
     tmp = Path("/kaggle/temp/le2i")
     tmp.mkdir(parents=True, exist_ok=True)
     counts = {"fall": 0, "no_fall": 0, "failed": 0}

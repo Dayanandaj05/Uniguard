@@ -30,6 +30,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--work", default="/kaggle/temp/cauca")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--weights", default="yolov8n-pose.pt")
     a = ap.parse_args()
     work, out = Path(a.work), Path(a.out)
     work.mkdir(parents=True, exist_ok=True)
@@ -39,8 +40,8 @@ def main() -> None:
     import torch
     from ultralytics import YOLO
 
-    YOLO("yolov8n-pose.pt")  # downloads the weights on Kaggle
-    detector = yolo_pose_detector("yolov8n-pose.pt", "cuda" if torch.cuda.is_available() else "cpu")
+    YOLO(a.weights)  # downloads the weights on Kaggle
+    detector = yolo_pose_detector(a.weights, "cuda" if torch.cuda.is_available() else "cpu")
     with zipfile.ZipFile(archive) as z:
         videos = sorted(m for m in z.namelist() if m.lower().endswith((".avi", ".mp4")))
         print(len(videos), "videos", videos[:3], flush=True)
