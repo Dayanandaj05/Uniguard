@@ -70,6 +70,9 @@ def push(job: dict) -> None:
 
 def prereg(job: dict) -> str:
     """Freeze the violence models, threshold and preprocessing from the CV result; commit and push; return the commit."""
+    branch = sh("git", "rev-parse", "--abbrev-ref", "HEAD").strip()
+    if branch != "overnight-acc":  # e.g. demo-safe is checked out for a demo: wait, do not commit there
+        raise RuntimeError(f"prereg waits: check out overnight-acc (now on {branch})")
     cv = json.loads(next((RUNS / "vcv").rglob("cv.json")).read_text())
     reg = {k: cv[k] for k in ("size", "head", "crop", "epochs", "threshold", "tta_flip", "oof_accuracy", "oof_auc",
                               "fold_accuracy", "model_id", "n")}
