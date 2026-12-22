@@ -1,0 +1,19 @@
+{
+  "size": "base",
+  "head": "mean",
+  "crop": false,
+  "epochs": 8,
+  "threshold": 0.489997923374176,
+  "tta_flip": false,
+  "oof_accuracy": 0.945,
+  "oof_auc": 0.97502265625,
+  "fold_accuracy": [
+    0.95,
+    0.9352941176470588,
+    0.980327868852459,
+    0.9496644295302014,
+    0.9159663865546218
+  ],
+  "model_id": "MCG-NJU/videomae-base-finetuned-kinetics",
+  "n": 1600
+}
