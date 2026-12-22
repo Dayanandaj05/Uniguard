@@ -25,6 +25,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 SEGMENTS = Path("cache/overnight/runs/ucfseg/out/ucf_segments.npz")
+NORMALS = Path("cache/overnight/runs/ucfnorm/out/ucf_normals.npz")  # training normals, extracted separately
 PERSON = Path("cache/person/ucf_person.npz")
 OUT, CKPT = Path("outputs/overnight"), Path("cache/overnight/ucf_mil")
 PREREG = Path("configs/prereg_ucf.json")
@@ -43,7 +44,8 @@ def dropped(name: str, split: str) -> bool:
 
 
 def load() -> dict:
-    s, p = np.load(SEGMENTS), np.load(PERSON)
+    a, b, p = np.load(SEGMENTS), np.load(NORMALS), np.load(PERSON)
+    s = {k: np.concatenate([a[k], b[k]]) for k in ("paths", "split", "labels", "vmae", "clip")}
     person = {str(n): i for i, n in enumerate(p["paths"])}
     keep = [i for i, n in enumerate(s["paths"]) if not dropped(str(n), str(s["split"][i])) and str(n) in person]
     j = [person[str(s["paths"][i])] for i in keep]
@@ -137,6 +139,9 @@ def cv() -> None:
     d = load()
     train = np.flatnonzero(d["split"] == "train")
     y = d["y"]
+    counts = np.bincount(y[train], minlength=2)
+    print("train normal / anomalous:", counts.tolist(), flush=True)
+    assert counts.min() >= 150, "a class is missing or incomplete"
     oof: dict[str, np.ndarray] = {}
     candidates = [(k, p) for k in ("vmae", "clip", "both") for p in ("topk", "attn")] + [("person", "topk")]
     CKPT.mkdir(parents=True, exist_ok=True)

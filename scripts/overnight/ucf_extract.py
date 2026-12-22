@@ -7,9 +7,13 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import io
+import random
+import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -19,11 +23,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ucf_features import ARCHIVES, BASE, CLASSES, SEGMENTS, fetch, read_frames, wanted  # noqa: E402
 
 
+def training_normals(train_list: str, work: Path, n: int = 200):
+    """The training normals of person_ucf.py (same list, size limit, seed and count), read from the large archive."""
+    from ucf_normal import ARCHIVE, RangeFile, http_range
+
+    listed = {Path(x).name for x in train_list.split() if x.startswith("Training")}
+    with urllib.request.urlopen(urllib.request.Request(BASE + ARCHIVE, method="HEAD"), timeout=120) as r:
+        size = int(r.headers["Content-Length"])
+    z = zipfile.ZipFile(io.BufferedReader(RangeFile(http_range(BASE + ARCHIVE), size), 8 << 20))
+    members = sorted((m for m in z.infolist() if Path(m.filename).name in listed and m.file_size < 300e6),
+                     key=lambda m: m.filename)
+    random.Random(42).shuffle(members)
+    for m in members[:n]:
+        path = work / Path(m.filename).name
+        with z.open(m) as src, path.open("wb") as dst:
+            shutil.copyfileobj(src, dst, 8 << 20)
+        yield path.name, path
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--work", default="/kaggle/temp/ucf")
     ap.add_argument("--out", required=True)
     ap.add_argument("--hours", type=float, default=3.0)
+    ap.add_argument("--normals", action="store_true", help="only the training normals that person_ucf.py used")
     a = ap.parse_args()
     deadline = time.time() + a.hours * 3600
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers"], check=True)
@@ -61,10 +84,25 @@ def main() -> None:
     todo, rows, failed, seen = wanted(*lists), [], [], set()
 
     def save() -> None:
-        np.savez_compressed(out / "ucf_segments.npz", paths=np.array([r[0] for r in rows]),
+        np.savez_compressed(out / ("ucf_normals.npz" if a.normals else "ucf_segments.npz"), paths=np.array([r[0] for r in rows]),
                             split=np.array([r[1] for r in rows]), labels=np.array([r[2] for r in rows]),
                             vmae=np.stack([r[3] for r in rows]), clip=np.stack([r[4] for r in rows]),
                             classes=np.array(CLASSES))
+
+    if a.normals:
+        for name, path in training_normals(lists[0], work):
+            seg = read_frames(path)
+            path.unlink()
+            if seg is None:
+                failed.append(name)
+                continue
+            rows.append((name, "train", 0, *features(seg)))
+            if len(rows) % 20 == 0:
+                print(len(rows), "normals", flush=True)
+                save()
+        save()
+        print("normals", len(rows), "failed", failed, flush=True)
+        return
 
     for archive in ARCHIVES:
         if time.time() > deadline:
