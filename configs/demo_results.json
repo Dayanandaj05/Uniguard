@@ -1,0 +1,112 @@
+{
+  "data_source": "result files under outputs/ and cache/kaggle_runs; see scripts/demo/build_results.py",
+  "fall_training_loso": {
+    "recall": 0.8532110091743119,
+    "false_alarm_rate": 0.2066115702479339,
+    "n": 230
+  },
+  "rows": [
+    {
+      "category": "Violence",
+      "model": "CATA CNN-LSTM (in this demo)",
+      "dataset": "RWF-2000",
+      "n": 400,
+      "protocol": "official test folder, demo threshold 0.691",
+      "accuracy": 0.7525,
+      "balanced_accuracy": 0.7525,
+      "recall": 0.675,
+      "precision": 0.7988165680473372,
+      "f1": 0.7317073170731707,
+      "false_alarm_rate": 0.17000000000000004,
+      "majority_baseline": 0.5
+    },
+    {
+      "category": "Violence",
+      "model": "Same design trained on RLVS (paper 1's dataset)",
+      "dataset": "RLVS",
+      "n": 300,
+      "protocol": "our own 70/15/15 split, threshold 0.5; not the demo weights",
+      "accuracy": 0.9566666666666667,
+      "balanced_accuracy": 0.9566666666666667,
+      "recall": 0.9133333333333333,
+      "precision": 1.0,
+      "f1": 0.9547038327526133,
+      "false_alarm_rate": 0.0,
+      "majority_baseline": 0.5
+    },
+    {
+      "category": "Violence",
+      "model": "VideoMAE-Base fine-tuned (benchmark, optional)",
+      "dataset": "RWF-2000",
+      "n": 400,
+      "protocol": "official test folder, threshold 0.306 set on validation",
+      "accuracy": 0.9525,
+      "balanced_accuracy": 0.9524999999999999,
+      "recall": 0.965,
+      "precision": 0.9414634146341463,
+      "f1": 0.9530864197530864,
+      "false_alarm_rate": 0.06000000000000005,
+      "majority_baseline": 0.5
+    },
+    {
+      "category": "Falls",
+      "model": "Random forest on pose features (in this demo)",
+      "dataset": "CAUCAFall",
+      "n": 100,
+      "protocol": "trained on other datasets, demo threshold 0.650",
+      "accuracy": 0.77,
+      "balanced_accuracy": 0.77,
+      "recall": 0.6,
+      "precision": 0.9090909090909091,
+      "f1": 0.7228915662650602,
+      "false_alarm_rate": 0.06000000000000005,
+      "majority_baseline": 0.5
+    },
+    {
+      "category": "Suspicious activity",
+      "model": "Per-person CNN-LSTM (in this demo)",
+      "dataset": "UCF-Crime subset",
+      "n": 197,
+      "protocol": "test list at the training threshold 0.895 (the demo uses a stricter 0.965)",
+      "accuracy": 0.8477157360406091,
+      "balanced_accuracy": 0.7465957446808511,
+      "recall": 0.5531914893617021,
+      "precision": 0.7428571428571429,
+      "f1": 0.6341463414634146,
+      "false_alarm_rate": 0.06000000000000005,
+      "majority_baseline": 0.7614213197969543
+    },
+    {
+      "category": "Suspicious activity",
+      "model": "Per-person CNN-LSTM (in this demo)",
+      "dataset": "UCF-Crime subset",
+      "n": 111,
+      "protocol": "validation videos at the demo threshold 0.965",
+      "accuracy": 0.6846846846846847,
+      "balanced_accuracy": 0.7480633802816901,
+      "recall": 0.5211267605633803,
+      "precision": 0.9736842105263158,
+      "f1": 0.6788990825688074,
+      "false_alarm_rate": 0.025000000000000022,
+      "majority_baseline": 0.6396396396396397
+    }
+  ],
+  "papers": [
+    {
+      "paper": "P1: CATA MobileNetV2-LSTM",
+      "dataset": "Real Life Violence Situations (RLVS)",
+      "reported": "97% accuracy"
+    },
+    {
+      "paper": "P2: multi-modal distress detection",
+      "dataset": "evaluation set for pose not named; FER-2013 for emotion",
+      "reported": "pose classification 74.29%, overall 78.33%; emotion 71.24%"
+    },
+    {
+      "paper": "P3: suspicious activity (YOLOv8, DeepSORT, CNN-LSTM)",
+      "dataset": "selected UCF-Crime categories",
+      "reported": "89.2% accuracy; test protocol not stated"
+    }
+  ],
+  "note": "Work in progress: larger models are training overnight; their results are not included here."
+}

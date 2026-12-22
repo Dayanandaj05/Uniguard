@@ -1,0 +1,8 @@
+[browser]
+gatherUsageStats = false
+[server]
+headless = true
+address = "127.0.0.1"
+[theme]
+base = "light"
+primaryColor = "#2457a7"

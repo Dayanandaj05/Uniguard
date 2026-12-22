@@ -22,6 +22,40 @@ from src.actions.telegram import format_alert_message, send_telegram_alert, send
 RUNS = ROOT / "outputs" / "app"
 REVIEWS = RUNS / "reviews.csv"
 RECENT_RUNS = 10  # the review tab loads every alert video it shows, so it stays short
+DEMO = ROOT / "configs" / "demo.yaml"
+DEMO_CLIPS = ROOT / "demo" / "clips"  # git-ignored; see demo/CLIPS.md
+RECORDED = ROOT / "cache" / "demo_runs"  # real runs of the demo clips made beforehand
+STAGES = {"tracking": "Finding and tracking people", "models_loaded": "Loading models",
+          "scoring": "Scoring 5-second windows", "annotated_video": "Writing the annotated video",
+          "evidence": "Saving alert evidence"}
+COLOUR = {"Normal": "#1b7f3b", "Potential": "#b26a00", "Critical": "#b3261e"}
+
+
+def run_analysis(video: Path, folder: Path, extra: list[str]) -> str | None:
+    """Run the pipeline with a progress bar; returns a plain error message, or None on success."""
+    cmd = [sys.executable, "-u", "scripts/run_pipeline.py", str(video), "--out", str(folder), *extra]
+    bar = st.progress(0.0, text=STAGES["tracking"] + " ...")
+    names = list(STAGES)
+    with (folder / "error.log").open("w") as err:
+        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=err, text=True)
+        for line in proc.stdout:
+            if line.startswith("STAGE done "):
+                done = names.index(line.split()[-1]) + 1
+                bar.progress(done / len(names), text=(STAGES[names[done]] + " ...") if done < len(names) else "Done")
+        proc.wait()
+    bar.empty()
+    if not proc.returncode:
+        return None
+    text = (folder / "error.log").read_text()
+    friendly = [ln for ln in text.splitlines() if ln.startswith("error:")]
+    return friendly[-1][len("error: "):] if friendly else (
+        "This video could not be analysed. Try an MP4 or AVI that plays in a normal player. Details are in "
+        f"{(folder / 'error.log').relative_to(ROOT)}.")
+
+
+def badge(level: str, text: str) -> None:
+    st.markdown(f"<div style='background:{COLOUR[level]};color:#fff;padding:14px 20px;border-radius:8px;"
+                f"font-size:1.6rem;font-weight:600'>{level.upper()} &nbsp;·&nbsp; {text}</div>", unsafe_allow_html=True)
 
 
 def pipeline_command(video: Path, folder: Path, preset: str, high: bool, violence_model: str = "cata",
@@ -58,76 +92,107 @@ def run_details(folder: Path) -> None:
         st.caption(f"note: {n}")
 
 
-def analyse_tab() -> None:
-    upload = st.file_uploader("Video file", type=["mp4", "avi", "mov", "mkv"])
-    samples = sorted((ROOT / "cache" / "distress" / "clips" / "tuning").glob("*.mp4")) \
-        + sorted((ROOT / "cache" / "sample_clips").rglob("*.avi"))
-    pick = st.selectbox("...or a sample clip (training / tuning data)", [None, *samples],
-                        format_func=lambda p: "-" if p is None else f"{p.parent.name}/{p.name}")
-    preset = st.radio("Alert setting", ["standard", "strict"], horizontal=True,
-                      help="Strict allows fewer false alarms (5% of normal clips) and misses more events; "
-                           "standard allows 10% and catches more.")
-    site = (ROOT / "configs" / "violence_ensemble_site.json").is_file()
-    choices = {"CATA (paper 1, default)": "cata"}
+def other_models() -> list[str]:
+    """Experimental options outside the pinned demo, kept behind one expander."""
+    choices = {"CATA (paper 1)": "cata", "CATA + VideoMAE (benchmark, slower)": "videomae"}
     if (ROOT / "configs" / "vit_cata.json").is_file():
-        choices["Fine-tuned CLIP + CATA head (more accurate, slower)"] = "vit"
-    choices["CATA + VideoMAE (high accuracy, slowest)"] = "videomae"
-    vmodel = choices[st.radio("Violence model", list(choices), help=(
-        "CATA is the paper-1 reproduction. The fine-tuned CLIP keeps our CATA head but swaps MobileNetV2 for a CLIP ViT-B/16 "
-        "whose last two blocks were trained on RWF-2000 (experiments E14, E15b): it found more fights with fewer false alarms on "
-        "RLVS, a dataset it never saw (numbers in the Pipeline and models tab). VideoMAE is the strongest benchmark; its thresholds should be "
-        "set on this camera's normal footage (scripts/calibrate_site.py)."))]
-    high = vmodel == "videomae"
-    if high:
-        st.caption("Thresholds: calibrated on this camera's footage." if site else
-                   "No camera calibration found: default thresholds are used, so false alarms may be higher than the setting says.")
+        choices["Fine-tuned CLIP + CATA head"] = "vit"
+    vmodel = choices[st.radio("Violence model", list(choices))]
+    preset = st.radio("Alert setting", ["standard", "strict"], horizontal=True)
     falls_ok = (ROOT / "cache" / "fall" / "fall_classifier_v8m.joblib").is_file() and (ROOT / "weights" / "yolov8m-pose.pt").is_file()
-    accurate_falls = st.checkbox("Accurate fall detection (yolov8m, about 2x slower tracking)", value=False, disabled=not falls_ok,
-                                 help="Larger pose model with its own fall classifier (experiment E10): more falls found at the "
-                                      "same false-alarm rate on our fall clips; the other modules were tuned on the default model.")
-    if st.button("Analyse", type="primary", disabled=upload is None and pick is None):
+    accurate = st.checkbox("Larger pose model for falls", value=False, disabled=not falls_ok)
+    return pipeline_command(Path("x"), Path("y"), preset, vmodel == "videomae",
+                            "vit" if vmodel == "vit" else "cata", accurate)[5:]
+
+
+def analyse_tab() -> None:
+    clips = sorted(DEMO_CLIPS.glob("*.mp4")) + sorted(DEMO_CLIPS.glob("*.avi"))
+    left, right = st.columns(2)
+    pick = left.selectbox("Prepared clip", [None, *clips],
+                          format_func=lambda p: "Choose a clip" if p is None else p.stem.replace("_", " "))
+    upload = right.file_uploader("or upload a video", type=["mp4", "avi", "mov", "mkv"])
+    with st.expander("Other models (not part of the demo)"):
+        use_other = st.checkbox("Use these instead of the demo settings", value=False)
+        extra = other_models()
+    if not use_other:
+        extra = ["--config", str(DEMO)] if DEMO.is_file() else ["--preset", "standard"]
+    a, b = st.columns([1, 4])
+    recorded = None if pick is None or upload is not None else RECORDED / pick.stem
+    if a.button("Analyse", type="primary", disabled=upload is None and pick is None, use_container_width=True):
         folder = RUNS / time.strftime("%Y%m%d-%H%M%S")
-        folder.mkdir(parents=True)
+        folder.mkdir(parents=True, exist_ok=True)
         if upload is not None:
             video = folder / f"input{Path(upload.name).suffix.lower()}"
             video.write_bytes(upload.getbuffer())
         else:
             video = pick
-        with st.spinner("Tracking and scoring. This is slower than real time."):
-            done = subprocess.run(pipeline_command(video, folder, preset, high, vmodel if vmodel in ("vit", "ensemble") else "cata", accurate_falls), cwd=ROOT, capture_output=True, text=True)
-        if done.returncode:
-            (folder / "error.log").write_text(done.stderr)
-            friendly = [ln for ln in done.stderr.splitlines() if ln.startswith("error:")]
-            st.error(friendly[-1][len("error: "):] if friendly else done.stderr[-2000:])
+        st.session_state.pop("run", None)
+        error = run_analysis(video, folder, extra)
+        if error:
+            st.error(error)
         else:
-            st.session_state["run"] = str(folder)
+            st.session_state.update(run=str(folder), recorded=False)
+    if recorded is not None and (recorded / "alerts.json").is_file():
+        if b.button("Show recorded run"):
+            st.session_state.update(run=str(recorded), recorded=True)
     if "run" in st.session_state:
         show_run(Path(st.session_state["run"]))
+
+
+def reason(alert: dict) -> str:
+    """One plain sentence built only from the alert's own recorded signals."""
+    scores = alert.get("expert_scores", {})
+    who = fmt_ids(alert.get("track_id"), alert.get("later_track_ids"))
+    cue = str(alert.get("cue") or "")
+    module = module_label(alert).lower()
+    if cue == "fall":
+        return f"The fall classifier scored {scores.get('fall', 0):.2f} on the pose sequence of {who}."
+    if module.startswith("violence"):
+        return (f"The violence model scored this 5-second window {scores.get('violence', 0):.2f}. "
+                f"The people named ({who}) are a guess from their movement, not a verified identification.")
+    if module.startswith("suspicious"):
+        return (f"The per-person model scored {who} {scores.get('suspicious', 0):.2f}; its closest class is "
+                f"{str(alert.get('category', '')).lower()}. It learnt from video-level labels, so treat this as a hint.")
+    return f"A posture rule ({cue.replace('_', ' ')}) held for {who}."
 
 
 def show_run(folder: Path) -> None:
     result = json.loads((folder / "alerts.json").read_text())
     top = top_level(result)
-    colour = {"Normal": "green", "Potential": "orange", "Critical": "red"}[top]
-    st.subheader(f":{colour}[{top}] · {len(result['alerts'])} alert(s)")
-    if not result["alerts"]:
-        st.info("Nothing crossed an alert threshold. That is not proof that nothing happened: the thresholds "
-                "are set for few false alarms and miss some events.")
-    video, details = st.columns([3, 2])
+    if st.session_state.get("recorded"):
+        st.info("Recorded run: processed earlier on this computer by the same pipeline.")
+    n = len(result["alerts"])
+    names = sorted({module_label(a) for a in result["alerts"]})
+    badge(top, f"{n} alert(s): {', '.join(names)}" if n else "no alert")
+    if not n:
+        st.caption("Nothing crossed an alert threshold. That is not proof that nothing happened.")
+    video, chart = st.columns([1, 1])
     video.video(str(folder / "annotated.mp4"))
-    with details:
+    with chart:
+        st.markdown("**Scores over time** (dashed line: violence threshold)")
+        st.altair_chart(score_chart(result, folder), use_container_width=True)
+        for alert in result["alerts"]:
+            st.markdown(f"**{alert.get('level')}** · {module_label(alert)} · {alert.get('timestamp')}")
+        if n:
+            st.caption("Open the Alert details tab for the evidence.")
+    with st.expander("Windows and run details"):
+        st.dataframe([{"from (s)": round(w["start_frame"] / result["fps"], 1),
+                       "to (s)": round(w["end_frame"] / result["fps"], 1), "level": w["level"],
+                       "why": w["why"]} for w in result["windows"]], hide_index=True)
         run_details(folder)
-    for alert in result["alerts"]:
+
+
+def details_tab() -> None:
+    if "run" not in st.session_state:
+        st.info("Analyse a clip first, then its alerts appear here.")
+        return
+    folder = Path(st.session_state["run"])
+    alerts = json.loads((folder / "alerts.json").read_text())["alerts"]
+    if not alerts:
+        st.info("The current run raised no alert.")
+    for alert in alerts:
         with st.container(border=True):
             show_alert(alert, folder)
-    st.markdown("**Scores over time** (each point is one 5 s window, drawn at its end; dashed line: violence alert threshold)")
-    st.altair_chart(score_chart(result, folder), use_container_width=True)
-    if len(result["windows"]) > 1:
-        st.caption("An alert needs two high-scoring windows in a row, so the first window of a fight stays Normal.")
-    st.dataframe([{"from (s)": round(w["start_frame"] / result["fps"], 1),
-                   "to (s)": round(w["end_frame"] / result["fps"], 1), "level": w["level"],
-                   "P(abnormal)": f"{w['p_abnormal']:.2f}", "why": w["why"]} for w in result["windows"]],
-                 hide_index=True)
 
 
 def score_chart(result: dict, folder: Path):
@@ -151,8 +216,10 @@ def score_chart(result: dict, folder: Path):
 
 def show_alert(alert: dict, folder: Path) -> None:
     """One alert with its evidence: what fired, the tagged clip, the person and the heatmap."""
-    st.write(f"**{alert.get('level')}** · {module_label(alert)}: {alert.get('rule_fired')} "
-             f"({alert.get('timestamp')})")
+    scores = ", ".join(f"{k} {v:.2f}" for k, v in alert.get("expert_scores", {}).items())
+    st.markdown(f"### {alert.get('level')} · {module_label(alert)}")
+    st.markdown(f"**Time** {alert.get('timestamp', '').replace('video+', '')} &nbsp; **Score** {scores}")
+    st.write(reason(alert))
     st.caption(f"Person: {fmt_ids(alert.get('track_id'), alert.get('later_track_ids'))} "
                f"({alert.get('attribution', {}).get('attribution_label', 'unlabelled')})")
     clip, crop, heat = (evidence_file(folder, alert.get(k)) for k in ("clip_path", "crop_path", "heatmap_path"))
@@ -176,77 +243,38 @@ PIPELINE = """digraph G { rankdir=LR; node [shape=box, style="rounded,filled", f
   ev [label="Evidence\\nclip, person image, Grad-CAM", fillcolor="#e6dff2"]; tg [label="Telegram + dashboard", fillcolor="#e6dff2"];
   video -> track; track -> v; track -> d; track -> s; v -> alert; d -> alert; s -> alert; alert -> ev -> tg; }"""
 
-def _models() -> list[tuple[str, str, str, str]]:
-    r = json.loads((ROOT / "configs" / "model_results.json").read_text())
-    v, s, f = r["violence_cata"], r["suspicious"], r["fall"]
-    return [("Violence: CATA (paper 1)", "RWF-2000", f"AUC {v['test_auc']:.3f}, F1 {v['test_f1']:.2f} on {v['n_test']} test clips (validation AUC {v['val_auc']:.3f})",
-             "MobileNetV2 features + BiLSTM + temporal attention; decides violence alerts; attention and Grad-CAM explain them"),
-            ("Suspicious activity: per-person CNN-LSTM (paper 3)", "UCF-Crime subset", f"AUC {s['test_auc']:.3f} on {s['n_test']} test videos",
-             "Scores each tracked person; trained on video-level labels (multiple-instance learning)"),
-            ("Fall classifier (paper 2)", "UR Fall + GMDCSA24; tested on CAUCAFall",
-             f"F1 {f['test_f1']:.2f} (precision {f['test_precision']:.2f}, recall {f['test_recall']:.2f}) on {f['n_test']} held-out clips",
-             "Random forest on pose features from the tracker"),
-            ("Posture rules (paper 2)", "thresholds tuned on staged clips", "evaluated on held-out clips; no hands-over-face or raising-hands examples exist",
-             "Lying down, hands over face, raising hands (held for a set time); crouching is off")]
+def results_tab() -> None:
+    path = ROOT / "configs" / "demo_results.json"
+    if not path.is_file():
+        st.info("No results file yet: run python scripts/demo/build_results.py.")
+        return
+    r = json.loads(path.read_text())
+    pct = lambda row, k: f"{row[k]:.0%}" if k in row else "-"
+    st.markdown("**Measured results** (accuracy on data the model was not trained on)")
+    st.table([{"Category": x["category"], "Model": x["model"], "Dataset": x["dataset"], "Clips": x["n"],
+               "Protocol": x["protocol"], "Accuracy": pct(x, "accuracy"), "Balanced": pct(x, "balanced_accuracy"),
+               "Recall": pct(x, "recall"), "False alarms": pct(x, "false_alarm_rate"),
+               "Majority guess": pct(x, "majority_baseline")} for x in r["rows"]])
+    f = r["fall_training_loso"]
+    st.caption(f"Fall threshold was chosen on training data: recall {f['recall']:.0%} at {f['false_alarm_rate']:.0%} "
+               f"false alarms (leave one subject out, {f['n']} clips).")
+    st.markdown("**What the three source papers report** (their own protocols, so not directly comparable)")
+    st.table([{"Paper": p["paper"], "Dataset": p["dataset"], "Reported": p["reported"]} for p in r["papers"]])
+    st.warning(r["note"])
 
 
-def models_tab() -> None:
-    st.graphviz_chart(PIPELINE)
-    st.markdown("**Models and held-out results** (details: `notebooks/UniGuard_quantitative_analysis.ipynb`)")
-    st.table([{"Model": m, "Data": d, "Result": r, "Role": n} for m, d, r, n in _models()])
-    presets = ROOT / "configs" / "alert_presets.json"
-    if presets.is_file():
-        p = json.loads(presets.read_text())
-        st.markdown("**Alert settings**")
-        st.table([{"Setting": k, "False-alarm budget": f"{p[k]['false_alarm_budget']:.0%}",
-                   "Violence recall (RWF val)": f"{p[k]['recall']['violence_rwf_val']:.0%}",
-                   "Fall recall": f"{p[k]['recall']['fall_loso']:.0%}",
-                   "Suspicious recall (UCF val)": f"{p[k]['recall']['suspicious_ucf_val']:.0%}"} for k in ("standard", "strict")])
-    st.caption("Alerts ask a person to look. Few false alarms is bought with missed events.")
-    rows = optional_mode_rows()
-    if rows:
-        st.markdown("**Optional modes** (off by default; each passed a rule written before its results, `docs/IMPROVE_PLAN.md`)")
-        st.table(rows)
+PARTS = [
+    ("Paper 1: violence", "MobileNetV2 frame features, BiLSTM and motion-aware temporal attention (our reading of the abstract)."),
+    ("Paper 2: distress", "Posture from body keypoints: a fall classifier and posture rules; alerts to Telegram. Gender detection left out."),
+    ("Paper 3: suspicious activity", "YOLOv8 people, DeepSORT tracks, a CNN-LSTM per person, Grad-CAM heatmaps."),
+    ("Built here", "One shared front-end, window scoring, the Normal / Potential / Critical alert logic, evidence clips, review queue."),
+]
 
 
-def _json(pattern: str) -> dict | None:
-    hits = sorted((ROOT / "outputs" / "experiments").glob(pattern))
-    return json.loads(hits[-1].read_text()) if hits else None
-
-
-def optional_mode_rows() -> list[dict[str, str]]:
-    """Headline numbers of the optional modes, read from their experiment files (nothing typed by hand)."""
-    rows = []
-    e15b, e15b_rlvs = _json("*_e15b_clip_ft/summary.json"), _json("*_e15b_clip_ft/rlvs.json")
-    e12 = _json("*_e12_rlvs_ensemble/summary.json")
-    if e15b and e15b_rlvs and e12:
-        ft, live, r = e15b["scorers"]["ft"], e15b["scorers"]["live"], e15b_rlvs["rlvs_test"]
-        r_c = e12["cata_at_live_threshold"]["rlvs_test"]
-        rows.append({"Mode": "Fine-tuned CLIP + CATA head", "Result": (
-            f"RWF validation AUC {ft['val_auc']:.3f} vs CATA {live['val_auc']:.3f}; recall at the same 10% false-alarm budget "
-            f"{ft['recall_at_budget']:.0%} vs {live['recall_at_budget']:.0%}; RLVS (unseen) {r['recall']:.0%} at "
-            f"{r['false_alarm_rate']:.0%} false alarms vs CATA {r_c['recall']:.0%} at {r_c['false_alarm_rate']:.0%}; MEVA alerts "
-            f"{ft['meva_violence_alerts']}"),
-            "Cost": "no RWF test number (test reads used up); deviation from paper 1; no spatial heatmap; thresholds not per camera"})
-    e13 = _json("*_e13_second_test/summary.json")
-    if e13 and e12:
-        ens, cata = e13["ensemble"]["standard"], e13["cata"]["standard"]
-        r_e, r_c = e12["ensemble"]["rlvs_test"], e12["cata_at_live_threshold"]["rlvs_test"]
-        rows.append({"Mode": "CATA + frozen CLIP ensemble (superseded, CLI only)", "Result": (
-            f"RWF test AUC {e13['auc']['ens']['auc']:.3f} vs CATA {e13['auc']['cata']['auc']:.3f}; standard setting recall "
-            f"{ens['recall']:.0%} at {ens['false_alarm_rate']:.0%} false alarms vs {cata['recall']:.0%} at "
-            f"{cata['false_alarm_rate']:.0%}; RLVS (unseen) {r_e['recall']:.0%} at {r_e['false_alarm_rate']:.0%} vs "
-            f"{r_c['recall']:.0%} at {r_c['false_alarm_rate']:.0%}"),
-            "Cost": "CLIP runs on every window; deviation from paper 1; thresholds not calibrated per camera"})
-    e10 = _json("*_e10_fall_v8m/summary.json")
-    e7 = _json("*_e7_pose_models/summary.json")
-    if e10 and e7:
-        v8m, v8n = e10["settings"]["live"], e7["models"]["yolov8n"]
-        rows.append({"Mode": "Accurate fall detection (yolov8m)", "Result": (
-            f"fall recall at 5% false alarms {v8m['recall_at_5pct_fpr']:.0%} vs {v8n['recall_at_5pct_fpr']:.0%} "
-            f"(leave one subject out, 230 clips); MEVA fall alerts {v8m['meva_fall_alerts']} vs {e10['live_meva_fall_alerts']}"),
-            "Cost": "about 2x slower tracking; narrow pass (about 9 of 109 falls)"})
-    return rows
+def how_tab() -> None:
+    st.graphviz_chart(PIPELINE, use_container_width=True)
+    st.table([{"Part": a, "What it does": b} for a, b in PARTS])
+    st.caption("Alerts ask a person to look. Fewer false alarms is bought with missed events.")
 
 
 def review_tab() -> None:
@@ -254,7 +282,7 @@ def review_tab() -> None:
     if REVIEWS.is_file():
         with REVIEWS.open(newline="") as fh:
             done = {r["alert"]: r["verdict"] for r in csv.DictReader(fh)}
-    live = st.checkbox("Send real Telegram messages (needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)",
+    live = st.checkbox("Send real Telegram messages (off: dry run)", value=False,
                        disabled=not os.environ.get("TELEGRAM_BOT_TOKEN"))
     found = False
     runs = sorted(RUNS.glob("*/alerts.json"), reverse=True)
@@ -296,13 +324,11 @@ def review_tab() -> None:
 
 
 st.set_page_config(page_title="UniGuard", layout="wide")
+st.markdown("<style>[data-testid='stToolbar'],footer{display:none} .block-container{padding-top:2.2rem}</style>",
+            unsafe_allow_html=True)
 st.title("UniGuard")
-st.caption("Violence, distress posture and suspicious activity in recorded video. "
-           "A prototype: alerts ask a person to look.")
-first, second, third = st.tabs(["Analyse", "Review alerts", "Pipeline and models"])
-with first:
-    analyse_tab()
-with second:
-    review_tab()
-with third:
-    models_tab()
+st.caption("Violence, distress posture and suspicious activity in recorded video. A prototype: alerts ask a person to look.")
+tabs = st.tabs(["Live analysis", "Alert details", "Results", "How it works", "Review"])
+for tab, draw in zip(tabs, (analyse_tab, details_tab, results_tab, how_tab, review_tab)):
+    with tab:
+        draw()

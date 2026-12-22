@@ -1,0 +1,26 @@
+# Pinned live demo (written by scripts/demo/build_config.py). Later work uses new files; do not edit.
+name: demo-safe
+weights:
+  pose: weights/yolov8n-pose.pt
+  violence: weights/cata_rwf.pt
+  suspicious: weights/person_crime.pt
+  fall: cache/demo_models/fall_classifier.joblib
+sha256:
+  pose: c6fa93dd1ee4a2c18c900a45c1d864a1c6f7aba75d84f91648a30b7fb641d212
+  violence: c8c0bc42868f8d431e8a86bd05c600ab6ea790c558c12ba17a0e5ff19c2ccfa1
+  suspicious: 7816dfcbae6f9766642ec00f8c545cde70313e9d791d836e7dee9b83f598f417
+  fall: c7992a8c699bfc3390f0ea620ec34882d688b027ea462764d90007e9463cfce7
+violence_model: cata
+window_seconds: 5.0
+stride_seconds: 2.5
+thresholds:
+  violence_potential: 0.6910329461097718
+  violence_critical: 0.9936487078666688
+  fall: 0.649966
+  suspicious: 0.965309500694275
+fall_threshold_cost:
+  threshold: 0.6499657287157287
+  recall_loso: 0.8532110091743119
+  false_alarm_rate_loso: 0.2066115702479339
+  meva_tracks_flagged: 0
+  meva_hours: 0.6673055555555556

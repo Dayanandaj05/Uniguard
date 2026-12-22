@@ -178,7 +178,16 @@ def main() -> None:
     ap.add_argument("--preset", choices=["strict", "standard"], help="alert thresholds; default is what the config files hold")
     ap.add_argument("--violence-model", choices=["cata", "ensemble", "vit"], default="cata", dest="vmodel",
                     help="cata = paper-1 reproduction (default); ensemble = CATA + frozen CLIP features under our CATA head (E11); vit = fine-tuned ViT + our CATA head (E15)")
+    ap.add_argument("--config", help="pinned demo file (configs/demo.yaml): weights and thresholds; overrides --preset")
     a = ap.parse_args()
+    a.demo = None
+    if a.config:
+        import yaml
+
+        a.demo = yaml.safe_load(Path(a.config).read_text())
+        if a.accurate_falls or a.high or a.vmodel != "cata":
+            ap.error("--config pins the models; drop the other model options")
+        a.weights = a.demo["weights"]["pose"]
     if a.accurate_falls:
         if a.weights != "weights/yolov8n-pose.pt":
             ap.error("--accurate-falls sets the pose weights itself; drop --weights")
@@ -208,6 +217,7 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     import torch
 
     def stage(name: str, since: float) -> float:
+        print(f"STAGE done {name}", flush=True)
         now = time.perf_counter()
         log["stages_s"][name] = round(now - since, 1)
         return now
@@ -224,7 +234,8 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     t = stage("tracking", t)
     log.update(fps=tracked["fps"], frames=tracked["num_frames"], people_tracks=len(tracked["track_ids"]))
     t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
-    violence, high_t = load_violence(video, device=device), None
+    violence, high_t = load_violence(video, device=device) if a.demo is None else \
+        load_violence(video, a.demo["weights"]["violence"], device), None
     log["modules"]["violence"] = f"on ({violence.name})" if violence is not None else "off (weights missing)"
     if a.vmodel == "vit":
         vit, high_t = vit_violence(video, device, a.preset)
@@ -246,13 +257,15 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     else:
         violence = confirmed(violence, device, t1)
     try:
-        suspicious = SuspiciousExpert(video, tracked, device=device)
+        suspicious = SuspiciousExpert(video, tracked, device=device) if a.demo is None else \
+            SuspiciousExpert(video, tracked, a.demo["weights"]["suspicious"], device=device)
         log["modules"]["suspicious"] = "on"
     except FileNotFoundError as exc:
         print(f"suspicious-activity module off: {exc}", file=sys.stderr)
         suspicious = None
         log["modules"]["suspicious"] = f"off ({exc})"
-    fall_model = load_fall_model("cache/fall/fall_classifier_v8m.joblib" if a.accurate_falls else
+    fall_model = load_fall_model(a.demo["weights"]["fall"] if a.demo else
+                                 "cache/fall/fall_classifier_v8m.joblib" if a.accurate_falls else
                                  "cache/fall/fall_classifier.joblib")
     if a.accurate_falls and fall_model is None:
         sys.exit("error: --accurate-falls needs cache/fall/fall_classifier_v8m.joblib (written by scripts/e10_fall_v8m.py finish).")
@@ -262,6 +275,14 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
         fall_model = dict(fall_model, threshold=fall_model["thresholds"][a.preset or "standard"])
         log["modules"]["fall"] = "classifier (yolov8m-pose, accurate mode)"
         log["notes"].append("Fall module uses yolov8m-pose and its own classifier (E10); other modules were tuned on yolov8n boxes.")
+    if a.demo:
+        th = a.demo["thresholds"]
+        cfg = replace(cfg, t1_potential=th["violence_potential"], t2_critical=th["violence_critical"],
+                      release_threshold=th["violence_potential"] * 2 / 3)
+        fall_model = None if fall_model is None else dict(fall_model, threshold=th["fall"])
+        if suspicious is not None:
+            suspicious.threshold = th["suspicious"]
+        log["preset"] = a.demo["name"]
     if high_t is not None:
         cfg = replace(cfg, t1_potential=high_t["t1_potential"], t2_critical=high_t["t2_critical"],
                       release_threshold=high_t["t1_potential"] * 2 / 3)
