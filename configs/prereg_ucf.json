@@ -1,0 +1,8 @@
+{
+  "written": "2026-12-23 02:36",
+  "chosen": "both_topk",
+  "threshold": -0.21890128124505281,
+  "test_score": "mean of 15 fold-model logits per component",
+  "out_of_fold_balanced_accuracy": 0.9313877077696173,
+  "earlier_test_reads": "at least 2 (e4_person_crime, e4_person_live_threshold)"
+}
