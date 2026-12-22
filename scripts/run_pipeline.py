@@ -57,6 +57,22 @@ def load_violence(video: Path, weights: str = "weights/cata_rwf.pt", device: str
     return violence
 
 
+def demo_violence(video: Path, demo: dict, device: str, log: dict):
+    """The violence scorer a pinned config names. A VideoMAE config falls back to its CATA block if weights are missing."""
+    if demo.get("violence_model") == "videomae":
+        from src.experts.violence_videomae import videomae_violence
+
+        try:  # CPU: one window takes under the 2.5 s stride, and its gradient heatmap is far slower on MPS
+            return videomae_violence(video, demo["weights"]["violence"], "cpu")
+        except FileNotFoundError as exc:
+            back = demo["fallback"]
+            log["notes"].append(f"VideoMAE violence model unavailable ({exc}); CATA and its own thresholds used instead.")
+            demo["thresholds"].update(violence_potential=back["violence_potential"],
+                                      violence_critical=back["violence_critical"])
+            return load_violence(video, back["weights"], device)
+    return load_violence(video, demo["weights"]["violence"], device)
+
+
 VIT_CONFIG = Path("configs/vit_cata.json")
 
 
@@ -234,8 +250,11 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     t = stage("tracking", t)
     log.update(fps=tracked["fps"], frames=tracked["num_frames"], people_tracks=len(tracked["track_ids"]))
     t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
-    violence, high_t = load_violence(video, device=device) if a.demo is None else \
-        load_violence(video, a.demo["weights"]["violence"], device), None
+    high_t = None
+    if a.demo is None:
+        violence = load_violence(video, device=device)
+    else:
+        violence = demo_violence(video, a.demo, device, log)
     log["modules"]["violence"] = f"on ({violence.name})" if violence is not None else "off (weights missing)"
     if a.vmodel == "vit":
         vit, high_t = vit_violence(video, device, a.preset)

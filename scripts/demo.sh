@@ -5,15 +5,18 @@
 cd "$(dirname "$0")/.." || exit 1
 PORT="${PORT:-8501}"
 PY=.venv/bin/python
+export UNIGUARD_DEMO="${UNIGUARD_DEMO:-configs/demo.yaml}"
 fail() { echo "PROBLEM: $1"; exit 1; }
 [ -x "$PY" ] || fail "no .venv. Run: python3.11 -m venv .venv && .venv/bin/pip install -r requirements-lock.txt"
 $PY -c "import torch, cv2, ultralytics, deep_sort_realtime, streamlit, sklearn, joblib, yaml" 2>/dev/null \
   || fail "packages missing. Run: .venv/bin/pip install -r requirements-lock.txt"
 $PY - <<'PY' || exit 1
-import hashlib, sys, yaml
+import hashlib, os, sys, yaml
 from pathlib import Path
-d = yaml.safe_load(Path("configs/demo.yaml").read_text())
+d = yaml.safe_load(Path(os.environ["UNIGUARD_DEMO"]).read_text())
 for k, p in d["weights"].items():
+    if Path(p).is_dir():
+        p = str(Path(p) / "final.pt")
     if not Path(p).is_file():
         sys.exit(f"PROBLEM: missing {k} weights: {p}")
     if hashlib.sha256(Path(p).read_bytes()).hexdigest() != d["sha256"][k]:
@@ -29,7 +32,7 @@ lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1 && fail "port $PORT is in us
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 YOLO_OFFLINE=true
 CLIP=$(ls demo/clips/*.mp4 demo/clips/*.avi 2>/dev/null | head -1)
 echo "warming up the models on $(basename "$CLIP") ..."
-$PY scripts/run_pipeline.py "$CLIP" --config configs/demo.yaml --out cache/overnight/warmup > cache/overnight/warmup.log 2>&1 \
+$PY scripts/run_pipeline.py "$CLIP" --config "$UNIGUARD_DEMO" --out cache/overnight/warmup > cache/overnight/warmup.log 2>&1 \
   || fail "warm-up failed; see cache/overnight/warmup.log"
 echo "warm-up done"
 [ "$1" = "--check" ] && exit 0

@@ -22,7 +22,7 @@ from src.actions.telegram import format_alert_message, send_telegram_alert, send
 RUNS = ROOT / "outputs" / "app"
 REVIEWS = RUNS / "reviews.csv"
 RECENT_RUNS = 10  # the review tab loads every alert video it shows, so it stays short
-DEMO = ROOT / "configs" / "demo.yaml"
+DEMO = ROOT / os.environ.get("UNIGUARD_DEMO", "configs/demo.yaml")
 DEMO_CLIPS = ROOT / "demo" / "clips"  # git-ignored; see demo/CLIPS.md
 RECORDED = ROOT / "cache" / "demo_runs"  # real runs of the demo clips made beforehand
 STAGES = {"tracking": "Finding and tracking people", "models_loaded": "Loading models",
