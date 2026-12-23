@@ -17,7 +17,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from src.app.ui_helpers import module_label, evidence_file, fmt_ids, top_level
+from src.app.ui_helpers import forget_stale_run, module_label, evidence_file, fmt_ids, top_level
 from src.actions.telegram import format_alert_message, send_telegram_alert, send_telegram_evidence
 
 RUNS = ROOT / "outputs" / "app"
@@ -120,6 +120,7 @@ def analyse_tab() -> None:
         extra = other_models()
     if not use_other:
         extra = ["--config", str(DEMO)] if DEMO.is_file() else ["--preset", "standard"]
+    forget_stale_run(st.session_state, (str(pick), getattr(upload, "file_id", None)))
     a, b = st.columns([1, 4])
     recorded = None if pick is None or upload is not None else RECORDED / pick.stem
     if a.button("Analyse", type="primary", disabled=upload is None and pick is None, use_container_width=True):

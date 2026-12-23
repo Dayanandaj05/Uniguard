@@ -48,3 +48,11 @@ def module_label(alert: dict) -> str:
     if category in POSTURE_CUES:
         return "Distress"
     return "Suspicious activity" if category else "Alert"
+
+
+def forget_stale_run(state, source: tuple) -> None:
+    """Drop the shown result when the chosen clip or upload changes, so it never sits under another video's name."""
+    if state.get("source") != source:
+        state.pop("run", None)
+        state.pop("recorded", None)
+        state["source"] = source

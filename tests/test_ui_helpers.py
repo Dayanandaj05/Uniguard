@@ -48,3 +48,16 @@ def test_telegram_message_names_the_module():
 
     first = format_alert_message({"level": "Critical", "category": "fall", "track_id": "1"}).splitlines()[0]
     assert first == "[UniGuard Critical] Distress: fall"
+
+
+def test_changing_clip_or_upload_forgets_the_shown_run():
+    from src.app.ui_helpers import forget_stale_run
+
+    state = {"source": ("a.avi", None), "run": "runs/1", "recorded": True}
+    forget_stale_run(state, ("a.avi", None))
+    assert state["run"] == "runs/1"  # same choice: the result stays
+    forget_stale_run(state, ("b.avi", None))
+    assert "run" not in state and "recorded" not in state
+    state["run"] = "runs/2"
+    forget_stale_run(state, ("b.avi", "upload-1"))
+    assert "run" not in state
