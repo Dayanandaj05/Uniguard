@@ -1,7 +1,10 @@
 # UniGuard status
 Updated: 2026-12-18 (final test done). Keep this short: newest results first; move finished items to DONE.
 
-NEXT: report and slides (college template needed). Optional: more fall data.
+OVERNIGHT 23 Dec (branch `overnight-acc`; full report `outputs/overnight/REPORT.md`): VideoMAE-Base fine-tuned scores 0.960 on RWF-2000 test (one pre-registered read, `outputs/overnight/violence.json`) and is in tag `demo-new` (`configs/demo_new.yaml`); `demo-safe` unchanged. Falls 0.96 leave-one-subject-out / 0.72 cross-dataset on CAUCAFall (not live: 106/136 MEVA tracks flagged). UCF suspicious balanced 0.884 (not live). RWF test, UCF test list and CAUCAFall: no further reads.
+NEXT: show the demo (23 Dec); then report and slides.
+
+EARLIER NEXT: report and slides (college template needed). Optional: more fall data.
 IMPROVE BRANCH (19 Dec, autonomy granted by Daya): plan and ranked list in `docs/IMPROVE_PLAN.md`. E5 (DINOv2 / CLIP features under the own head) is IN PROGRESS: scripts and rule committed, waiting for the Kaggle feature extraction (command in the plan notes below).
 
 RESUME POINT (21 Dec): E16 unified evaluation PAUSED at 286/975 runs (laptop heat; Daya asked). Resume with `nohup python scripts/e16_unified_eval.py run >> cache/e16.log 2>&1 &` (skips finished clips), then `python scripts/e16_unified_eval.py evaluate`. E17: waiting for Daya's labels (`streamlit run src/app/label_attribution.py`, clips in cache/attribution), then `python scripts/e17_attribution.py`. Rules for both in docs/IMPROVE_PLAN.md (committed before results).
