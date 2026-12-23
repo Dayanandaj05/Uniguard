@@ -6,11 +6,8 @@
 - Stage 1 (tag `build-stage-1`): live engine `src/live/`, `scripts/live.sh`, parity 12/12, `tests/test_live.py`.
 
 ## Current
-- Stages 0 to 6 finished (tags `build-stage-0..6`).
-- Stage 7: 1.5 h rehearsal passed on battery (`docs/build/soak_rehearsal.json`). The 6 h run is Daya's (HUMAN_TODO 7);
-  not tagged.
-- NEXT: stage 8. Viva files drafted (EXPLAIN, QUESTIONS, DEMO); still to do: outputs/verify_final/VERIFY.md,
-  NUMBERS.md, backup demo video, tag `final-candidate`, MORNING.md, DONE.
+- All stages done except what needs Daya (HUMAN_TODO): 6 h soak (stage 7), real camera, own fall clips, 3 parity
+  videos. Tag `final-candidate` (bug fixes only after it). See MORNING.md.
 
 ## Resume
     cd ~/unigaurd && git checkout live-v2 && source .venv/bin/activate && pytest -q

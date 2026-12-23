@@ -5,6 +5,8 @@ LIVE BUILD (branch `live-v2`, plan and state in `docs/build/`): stage 0 done. Th
 violence / distress states, one suspicious incident across tracker IDs, banner waits for the event, deleted-run message, no full
 paths in errors; `tests/test_stage0_bugs.py`). Six demo clips give the same scores and alerts as before (`docs/build/baseline/`).
 
+LIVE BUILD FINISHED (24 Dec, tag `final-candidate`): live engine, operator screens (`scripts/live.sh`, port 8700), recording review, final check `outputs/verify_final/VERIFY.md`, summary `docs/build/MORNING.md`. Fall model kept; as the system runs it (5 s windows) it catches 66% of CAUCAFall falls with 28% false alarms, not 60% / 6% (whole clips). NOT RUN: 6 h stability test, real camera (docs/build/HUMAN_TODO.md).
+
 VERIFY (23 Dec, branch `verify-demo`, details in `outputs/verify/VERIFY.md`): demo-new (fine-tuned VideoMAE violence, 96.0% on the RWF-2000 test, one pre-registered read, test not fresh; 95.8% without 15 test clips sharing content with train) is the version to show; demo-safe is the CATA fallback. Demo display bugs fixed. Open: a fall during an already-Critical violence alert raises no Distress alert; suspicious alerts have no cooldown across tracker IDs; optional-modes and alert-settings tables are no longer in the UI. Older lines below describe the state before the overnight run.
 
 NEXT: report and slides (college template needed). Optional: more fall data.
