@@ -57,5 +57,8 @@ export const clockTime = (iso) => (iso ? iso.slice(11, 19) : "");
 export const dayTime = (iso) => (iso ? `${iso.slice(0, 10)} ${iso.slice(11, 19)}` : "");
 export const person = (ids) => {
   const list = String(ids || "").split(",").filter((t) => t && t !== "None");
-  return list.length ? `ID ${list.join(", ")}` : "No one singled out";
+  if (!list.length) return "No one singled out";
+  // a long incident collects many tracker IDs (a person can get a new one); the guard needs the first few
+  const more = list.length > 3 ? ` and ${list.length - 3} more tracker IDs` : "";
+  return `ID ${list.slice(0, 3).join(", ")}${more}`;
 };

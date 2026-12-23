@@ -90,6 +90,13 @@ def test_acknowledge_by_button_key_double_click_and_refresh(served: Served, page
     assert served.store.get(m)["acknowledged_at"] and not page.errors
 
 
+def test_a_long_list_of_tracker_ids_is_shortened(served: Served, page) -> None:
+    n = served.add_incident(person="30,27,61,64,95")
+    served.show("LIVE", "Critical", n)
+    page.goto(served.url)
+    expect(page.locator("#current")).to_contain_text("ID 30, 27, 61 and 2 more tracker IDs")
+
+
 def test_two_tabs_see_the_same_thing(served: Served, page) -> None:
     other = page.context.new_page()
     n = served.add_incident()

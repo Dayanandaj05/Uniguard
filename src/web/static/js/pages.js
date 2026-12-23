@@ -62,7 +62,7 @@ export const system = () => load("screen-system", "System", "/api/system", (s) =
       Object.entries(s.speed).map(([k, v]) => [k, `${v.typical_s.toFixed(3)} s`, `${v.slow_s.toFixed(3)} s`]))
       : h("p", { class: "muted" }, "Nothing measured yet."),
     pairs([...Object.entries(s.counts).map(([k, v]) => [words(k), v]),
-      ...Object.entries(s.dropped).map(([k, v]) => [`dropped before ${words(k)}`, v])])),
+      ...Object.entries(s.dropped).map(([k, v]) => [`Dropped before ${k}`, v])])),
   h("div", { class: "block" }, h("h2", {}, "Storage"),
     pairs([["Used", `${s.storage.used_mb} MB of ${s.storage.limit_mb} MB`], ["Evidence kept for", `${s.storage.keep_days} days`]])),
   h("div", { class: "block" }, h("h2", {}, "Alert settings (read only)"),
