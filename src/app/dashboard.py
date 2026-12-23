@@ -17,7 +17,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from src.app.ui_helpers import clip_label, clip_order, demo_results, forget_stale_run, module_label, evidence_file, fmt_ids, top_level
+from src.app.ui_helpers import violence_reason, clip_label, clip_order, demo_results, forget_stale_run, module_label, evidence_file, fmt_ids, top_level
 from src.actions.telegram import format_alert_message, send_telegram_alert, send_telegram_evidence
 
 RUNS = ROOT / "outputs" / "app"
@@ -153,8 +153,7 @@ def reason(alert: dict) -> str:
     if cue == "fall":
         return f"The fall classifier scored {scores.get('fall', 0):.2f} on the pose sequence of {who}."
     if module.startswith("violence"):
-        return (f"The violence model scored this 5-second window {scores.get('violence', 0):.2f}. "
-                f"The people named ({who}) are a guess from their movement, not a verified identification.")
+        return violence_reason(scores.get("violence", 0), (alert.get("track_id"), alert.get("later_track_ids")))
     if module.startswith("suspicious"):
         return (f"The per-person model scored {who} {scores.get('suspicious', 0):.2f}; its closest class is "
                 f"{str(alert.get('category', '')).lower()}. It learnt from video-level labels, so treat this as a hint.")

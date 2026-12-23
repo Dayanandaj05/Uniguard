@@ -79,3 +79,11 @@ def test_prepared_clips_are_in_number_order_and_clip_6_matches_the_model():
     assert sorted(names, key=clip_order) == ["1_cafe.avi", "2_fall.mp4", "3_shop.mp4", "6_x.avi"]
     assert clip_label("6_missed_fight_failure_case", False) == "6 missed fight failure case"
     assert clip_label("6_missed_fight_failure_case", True) == "6 fight the previous model missed"
+
+
+def test_violence_reason_when_nobody_is_singled_out():
+    from src.app.ui_helpers import violence_reason
+
+    assert violence_reason(0.962, (None, None)) == (
+        "The violence model scored this 5-second window 0.96. No one is singled out: nobody was tracked long enough.")
+    assert "people named (ID 10)" in violence_reason(0.95, ("10", None))

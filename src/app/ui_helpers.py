@@ -76,3 +76,12 @@ def clip_label(stem: str, videomae: bool) -> str:
     """Dropdown text. Clip 6 is a miss only for the CATA model, so the VideoMAE build must not call it one."""
     text = stem.replace("_", " ")
     return text.replace("missed fight failure case", "fight the previous model missed") if videomae else text
+
+
+def violence_reason(score: float, ids) -> str:
+    """Alert sentence for violence; says plainly when the tracker could single nobody out."""
+    first = f"The violence model scored this 5-second window {score:.2f}."
+    who = fmt_ids(*ids)
+    if who == "no one singled out":
+        return f"{first} No one is singled out: nobody was tracked long enough."
+    return f"{first} The people named ({who}) are a guess from their movement, not a verified identification."
