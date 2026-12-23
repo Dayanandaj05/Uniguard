@@ -17,7 +17,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from src.app.ui_helpers import forget_stale_run, module_label, evidence_file, fmt_ids, top_level
+from src.app.ui_helpers import demo_results, forget_stale_run, module_label, evidence_file, fmt_ids, top_level
 from src.actions.telegram import format_alert_message, send_telegram_alert, send_telegram_evidence
 
 RUNS = ROOT / "outputs" / "app"
@@ -254,18 +254,19 @@ def results_tab() -> None:
         st.info("No results file yet: run python scripts/demo/build_results.py.")
         return
     r = json.loads(path.read_text())
+    rows, note = demo_results(r)
     pct = lambda row, k: f"{row[k]:.0%}" if k in row else "-"
     st.markdown("**Measured results** (accuracy on data the model was not trained on)")
     st.table([{"Category": x["category"], "Model": x["model"], "Dataset": x["dataset"], "Clips": x["n"],
                "Protocol": x["protocol"], "Accuracy": pct(x, "accuracy"), "Balanced": pct(x, "balanced_accuracy"),
                "Recall": pct(x, "recall"), "False alarms": pct(x, "false_alarm_rate"),
-               "Majority guess": pct(x, "majority_baseline")} for x in r["rows"]])
+               "Majority guess": pct(x, "majority_baseline")} for x in rows])
     f = r["fall_training_loso"]
     st.caption(f"Fall threshold was chosen on training data: recall {f['recall']:.0%} at {f['false_alarm_rate']:.0%} "
                f"false alarms (leave one subject out, {f['n']} clips).")
     st.markdown("**What the three source papers report** (their own protocols, so not directly comparable)")
     st.table([{"Paper": p["paper"], "Dataset": p["dataset"], "Reported": p["reported"]} for p in r["papers"]])
-    st.warning(r["note"])
+    st.warning(note)
 
 
 PARTS = [

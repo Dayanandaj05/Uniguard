@@ -56,3 +56,12 @@ def forget_stale_run(state, source: tuple) -> None:
         state.pop("run", None)
         state.pop("recorded", None)
         state["source"] = source
+
+
+def demo_results(results: dict) -> tuple[list[dict], str]:
+    """Rows and note for the Results screen: only models that are in the demo (or a stated variant of one).
+
+    Figures of research models left out of the demo are easy to quote as the demo's own, so they are not shown."""
+    rows = [r for r in results["rows"] if "NOT in the demo" not in r["model"]]
+    note = results.get("note", "").replace("Rows marked NOT in the demo are research results. ", "")
+    return rows, note

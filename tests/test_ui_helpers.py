@@ -61,3 +61,12 @@ def test_changing_clip_or_upload_forgets_the_shown_run():
     state["run"] = "runs/2"
     forget_stale_run(state, ("b.avi", "upload-1"))
     assert "run" not in state
+
+
+def test_results_screen_shows_no_model_left_out_of_the_demo():
+    from src.app.ui_helpers import demo_results
+
+    rows, note = demo_results({"rows": [{"model": "A (in this demo)"}, {"model": "B (NOT in the demo: whole videos only)"}],
+                               "note": "Rows marked NOT in the demo are research results. Lists had been scored before."})
+    assert [r["model"] for r in rows] == ["A (in this demo)"]
+    assert note == "Lists had been scored before."
