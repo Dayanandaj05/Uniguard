@@ -1,0 +1,37 @@
+{
+ "windows": [
+  {
+   "start_frame": 0,
+   "end_frame": 150,
+   "level": "Critical",
+   "violence_score": 0.9979792237281799,
+   "fall_score": 0.0,
+   "suspicious_score": 0.0
+  }
+ ],
+ "alerts": [
+  {
+   "module": "Violence",
+   "category": "violence",
+   "level": "Critical",
+   "timestamp": "video+5.00s",
+   "track_id": null
+  }
+ ],
+ "data_source": "demo/clips/1_violence_in_a_cafe.avi",
+ "config": "configs/demo.yaml",
+ "thresholds": {
+  "violence_potential": 0.6910329461097718,
+  "violence_critical": 0.9936487078666688,
+  "fall": 0.649966,
+  "suspicious": 0.965309500694275
+ },
+ "total_s": 6.1,
+ "stages_s": {
+  "tracking": 3.0,
+  "models_loaded": 0.4,
+  "scoring": 0.4,
+  "annotated_video": 0.5,
+  "evidence": 1.9
+ }
+}

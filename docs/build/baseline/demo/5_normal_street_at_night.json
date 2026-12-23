@@ -1,0 +1,29 @@
+{
+ "windows": [
+  {
+   "start_frame": 0,
+   "end_frame": 150,
+   "level": "Normal",
+   "violence_score": 0.01409817487001419,
+   "fall_score": 0.0,
+   "suspicious_score": 0.0
+  }
+ ],
+ "alerts": [],
+ "data_source": "demo/clips/5_normal_street_at_night.avi",
+ "config": "configs/demo.yaml",
+ "thresholds": {
+  "violence_potential": 0.6910329461097718,
+  "violence_critical": 0.9936487078666688,
+  "fall": 0.649966,
+  "suspicious": 0.965309500694275
+ },
+ "total_s": 3.5,
+ "stages_s": {
+  "tracking": 2.4,
+  "models_loaded": 0.4,
+  "scoring": 0.3,
+  "annotated_video": 0.5,
+  "evidence": 0.0
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "windows": [
+  {
+   "start_frame": 0,
+   "end_frame": 150,
+   "level": "Normal",
+   "violence_score": 0.0012083372566848993,
+   "fall_score": 0.0,
+   "suspicious_score": 0.0
+  }
+ ],
+ "alerts": [],
+ "data_source": "demo/clips/6_missed_fight_failure_case.avi",
+ "config": "configs/demo.yaml",
+ "thresholds": {
+  "violence_potential": 0.6910329461097718,
+  "violence_critical": 0.9936487078666688,
+  "fall": 0.649966,
+  "suspicious": 0.965309500694275
+ },
+ "total_s": 4.5,
+ "stages_s": {
+  "tracking": 3.3,
+  "models_loaded": 0.4,
+  "scoring": 0.4,
+  "annotated_video": 0.5,
+  "evidence": 0.0
+ }
+}

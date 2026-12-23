@@ -1,0 +1,85 @@
+{
+ "windows": [
+  {
+   "start_frame": 0,
+   "end_frame": 150,
+   "level": "Potential",
+   "violence_score": 0.06328134983778,
+   "fall_score": 0.0,
+   "suspicious_score": 0.9986417889595032
+  },
+  {
+   "start_frame": 75,
+   "end_frame": 225,
+   "level": "Normal",
+   "violence_score": 0.05777902156114578,
+   "fall_score": 0.0,
+   "suspicious_score": 0.9983198046684265
+  },
+  {
+   "start_frame": 150,
+   "end_frame": 300,
+   "level": "Normal",
+   "violence_score": 0.04585152119398117,
+   "fall_score": 0.0,
+   "suspicious_score": 0.9945131540298462
+  },
+  {
+   "start_frame": 225,
+   "end_frame": 375,
+   "level": "Normal",
+   "violence_score": 0.03731219470500946,
+   "fall_score": 0.0,
+   "suspicious_score": 0.9641205668449402
+  },
+  {
+   "start_frame": 300,
+   "end_frame": 450,
+   "level": "Normal",
+   "violence_score": 0.047752782702445984,
+   "fall_score": 0.0,
+   "suspicious_score": 0.9341378211975098
+  },
+  {
+   "start_frame": 375,
+   "end_frame": 525,
+   "level": "Normal",
+   "violence_score": 0.04883365333080292,
+   "fall_score": 0.0,
+   "suspicious_score": 0.8490671515464783
+  },
+  {
+   "start_frame": 450,
+   "end_frame": 600,
+   "level": "Normal",
+   "violence_score": 0.05610973760485649,
+   "fall_score": 0.0,
+   "suspicious_score": 0.957109272480011
+  }
+ ],
+ "alerts": [
+  {
+   "module": "Suspicious activity",
+   "category": "Shoplifting",
+   "level": "Potential",
+   "timestamp": "video+5.00s",
+   "track_id": "1"
+  }
+ ],
+ "data_source": "demo/clips/3_suspicious_activity_in_a_shop.mp4",
+ "config": "configs/demo_new.yaml",
+ "thresholds": {
+  "violence_potential": 0.489997923374176,
+  "violence_critical": 0.9463988542556764,
+  "fall": 0.649966,
+  "suspicious": 0.965309500694275
+ },
+ "total_s": 18.2,
+ "stages_s": {
+  "tracking": 11.2,
+  "models_loaded": 2.1,
+  "scoring": 3.7,
+  "annotated_video": 0.7,
+  "evidence": 0.4
+ }
+}

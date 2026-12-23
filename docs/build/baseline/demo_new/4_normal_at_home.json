@@ -1,0 +1,53 @@
+{
+ "windows": [
+  {
+   "start_frame": 0,
+   "end_frame": 149,
+   "level": "Normal",
+   "violence_score": 0.044768717139959335,
+   "fall_score": 0.0,
+   "suspicious_score": 0.4910852313041687
+  },
+  {
+   "start_frame": 75,
+   "end_frame": 224,
+   "level": "Normal",
+   "violence_score": 0.1421201229095459,
+   "fall_score": 0.0,
+   "suspicious_score": 0.9532888531684875
+  },
+  {
+   "start_frame": 150,
+   "end_frame": 299,
+   "level": "Normal",
+   "violence_score": 0.03312167897820473,
+   "fall_score": 0.0,
+   "suspicious_score": 0.33704471588134766
+  },
+  {
+   "start_frame": 191,
+   "end_frame": 340,
+   "level": "Normal",
+   "violence_score": 0.04019690677523613,
+   "fall_score": 0.0,
+   "suspicious_score": 0.06315284967422485
+  }
+ ],
+ "alerts": [],
+ "data_source": "demo/clips/4_normal_at_home.mp4",
+ "config": "configs/demo_new.yaml",
+ "thresholds": {
+  "violence_potential": 0.489997923374176,
+  "violence_critical": 0.9463988542556764,
+  "fall": 0.649966,
+  "suspicious": 0.965309500694275
+ },
+ "total_s": 12.4,
+ "stages_s": {
+  "tracking": 5.9,
+  "models_loaded": 2.2,
+  "scoring": 3.4,
+  "annotated_video": 1.0,
+  "evidence": 0.0
+ }
+}
