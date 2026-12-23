@@ -2,9 +2,10 @@
 
 ## Finished
 - Stage 0 (tag `build-stage-0`): baseline, five open VERIFY bugs fixed, docs updated.
+- Stage 1 (tag `build-stage-1`): live engine `src/live/`, `scripts/live.sh`, parity 12/12, `tests/test_live.py`.
 
 ## Current
-- Stage 1: live engine (`src/live/`). Next step: sources (webcam / RTSP / file replay).
+- Stage 2: real-time speed. Next step: measure time per stage over 10 minutes of replay.
 
 ## Resume
     cd ~/unigaurd && git checkout live-v2 && source .venv/bin/activate && pytest -q

@@ -1,0 +1,101 @@
+"""Watch one camera (or a file replayed as a camera) and print a status line when something changes.
+
+    scripts/live.sh --source webcam:0 | rtsp://USER:PASSWORD@HOST/STREAM | file:PATH [--loop]
+
+Telegram is never contacted from here. Incidents and evidence are written under outputs/live/.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import signal
+import sys
+import threading
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.common.paths import redact_paths
+from src.live.config import load_live_config
+from src.live.engine import Engine
+from src.live.models import LiveModels
+from src.live.sources import make_source
+from src.live.store import IncidentStore
+
+
+def build(a: argparse.Namespace) -> Engine:
+    cfg = load_live_config(a.config)
+    if a.models:
+        cfg["models"] = a.models
+    if a.out:
+        cfg["storage"]["folder"] = a.out
+    source = make_source(a.source, loop=a.loop or cfg["camera"]["loop_files"], speed=a.speed,
+                         read_timeout_s=cfg["health"]["read_timeout_s"])
+    print(f"loading the models of {cfg['models']} ...", flush=True)
+    models = LiveModels(cfg["models"])
+    tracker = models.new_tracker()
+    models.warm_up(tracker)
+    return Engine(source, cfg, models, IncidentStore(cfg["storage"]["folder"]), tracker)
+
+
+def line(s: dict) -> str:
+    d = s["decision"] or {}
+    text = f"{s['timestamp'][11:]} {s['state']:<8} {s['level'] or '-':<9}"
+    if d:
+        text += (f" window {d['start']:.1f}-{d['end']:.1f}s violence {d['violence_score']:.2f} fall {d['fall_score']:.2f}"
+                 f" suspicious {d['suspicious_score']:.2f} delay {d['delay_s']:.1f}s")
+        if d["level"] != "Normal":
+            text += f" | {d['module']}: {d['why']}"
+    return text
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--source", required=True, help='"webcam:N", "rtsp://..." or "file:PATH"')
+    ap.add_argument("--loop", action="store_true", help="replay a file again and again")
+    ap.add_argument("--speed", type=float, default=1.0, help="replay speed of a file (1 = real time)")
+    ap.add_argument("--config", help="live settings (default configs/live.yaml)")
+    ap.add_argument("--models", help="pinned model file, e.g. configs/demo.yaml for the CATA violence model")
+    ap.add_argument("--out", help="folder for incidents and evidence (default outputs/live)")
+    ap.add_argument("--seconds", type=float, help="stop after this long")
+    ap.add_argument("--summary", help="write the decisions, incidents and timings to this JSON file")
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
+    try:
+        engine = build(a)
+    except (FileNotFoundError, ValueError) as exc:
+        sys.exit(redact_paths(f"error: {exc}"))
+    stop = threading.Event()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: stop.set())
+    engine.start()
+    seen, printed, waited = 0, None, 0.0
+    while not stop.wait(0.25):
+        waited += 0.25
+        s = engine.status()
+        now = (s["state"], engine.counts["windows"])
+        if now != printed:
+            print(line(s), flush=True)
+            printed = now
+        for row in reversed(engine.store.recent(20)):
+            if row["id"] > seen:
+                seen = row["id"]
+                if waited > 0.25:
+                    print(f"  INCIDENT {row['id']}: {row['level']} {row['module']}: {row['reason']}", flush=True)
+        if engine.finished() or (a.seconds and waited >= a.seconds):
+            break
+    if engine.input_ended:
+        engine.wait_finished(60)
+    status = engine.status()
+    clean = engine.stop()
+    print(f"stopped{'' if clean else ' (a worker did not end in time)'}: {status['counts']}, dropped {status['dropped']}")
+    if a.summary:
+        out = {"data_source": redact_paths(a.source.split('@')[-1]), "status": status,
+               "decisions": list(engine.decisions), "incidents": engine.store.recent(100),
+               "timings": {k: list(v) for k, v in engine.timings.items()}}
+        Path(a.summary).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.summary).write_text(json.dumps(out, indent=1, default=float))
+
+
+if __name__ == "__main__":
+    main()

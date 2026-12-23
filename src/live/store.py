@@ -1,0 +1,87 @@
+"""Incident log (SQLite) and the clean-up of old evidence."""
+from __future__ import annotations
+
+import json
+import shutil
+import sqlite3
+import threading
+import time
+from pathlib import Path
+from typing import Any, Mapping
+
+FIELDS = ("camera", "category", "module", "level", "started", "ended", "stream_start", "stream_end", "peak_score",
+          "threshold", "person", "attribution", "reason", "evidence", "model_version", "review", "reviewed_at")
+JSON_FIELDS = ("evidence",)
+
+
+class IncidentStore:
+    """One table of incidents; safe to use from several threads."""
+
+    def __init__(self, folder: str | Path) -> None:
+        self.folder = Path(folder)
+        (self.folder / "evidence").mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(self.folder / "incidents.db", check_same_thread=False)
+        self.db.row_factory = sqlite3.Row
+        self._lock = threading.Lock()
+        with self._lock, self.db:
+            self.db.execute("CREATE TABLE IF NOT EXISTS incidents (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                            + ", ".join(FIELDS) + ")")
+
+    def add(self, **values: Any) -> int:
+        names = [n for n in values if n in FIELDS]
+        if len(names) != len(values):
+            raise KeyError(f"unknown incident field in {sorted(values)}")
+        row = [json.dumps(values[n]) if n in JSON_FIELDS else values[n] for n in names]
+        with self._lock, self.db:
+            cursor = self.db.execute(f"INSERT INTO incidents ({', '.join(names)}) "
+                                     f"VALUES ({', '.join('?' * len(names))})", row)
+        return int(cursor.lastrowid)
+
+    def update(self, incident: int, **values: Any) -> None:
+        if not set(values) <= set(FIELDS):
+            raise KeyError(f"unknown incident field in {sorted(values)}")
+        row = [json.dumps(v) if n in JSON_FIELDS else v for n, v in values.items()]
+        with self._lock, self.db:
+            self.db.execute(f"UPDATE incidents SET {', '.join(f'{n} = ?' for n in values)} WHERE id = ?",
+                            (*row, incident))
+
+    def _row(self, row: sqlite3.Row) -> dict[str, Any]:
+        out = dict(row)
+        for name in JSON_FIELDS:
+            out[name] = json.loads(out[name]) if out[name] else {}
+        return out
+
+    def get(self, incident: int) -> dict[str, Any] | None:
+        with self._lock:
+            row = self.db.execute("SELECT * FROM incidents WHERE id = ?", (incident,)).fetchone()
+        return None if row is None else self._row(row)
+
+    def recent(self, limit: int = 50) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self.db.execute("SELECT * FROM incidents ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        return [self._row(r) for r in rows]
+
+    def evidence_folder(self, incident: int) -> Path:
+        return self.folder / "evidence" / f"incident_{incident}"
+
+    def clean(self, max_age_days: float, max_total_mb: float, now: float | None = None) -> list[str]:
+        """Delete evidence folders older than the age limit, then the oldest ones while over the size limit.
+
+        The incident rows stay, so the history remains; only their video and images go.
+        """
+        now = time.time() if now is None else now
+        folders = sorted((p for p in (self.folder / "evidence").iterdir() if p.is_dir()), key=lambda p: p.stat().st_mtime)
+        size = {p: sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) for p in folders}
+        total, removed = sum(size.values()), []
+        for p in folders:
+            if now - p.stat().st_mtime > max_age_days * 86400 or total > max_total_mb * 1e6:
+                shutil.rmtree(p, ignore_errors=True)
+                total -= size[p]
+                removed.append(p.name)
+        return removed
+
+    def used_mb(self) -> float:
+        return sum(f.stat().st_size for f in self.folder.rglob("*") if f.is_file()) / 1e6
+
+    def close(self) -> None:
+        self.db.close()

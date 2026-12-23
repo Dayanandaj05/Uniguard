@@ -1,0 +1,238 @@
+"""The live engine with a fake camera and fake models: failures, dropping, clean shutdown."""
+from __future__ import annotations
+
+import copy
+import threading
+import time
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from src.fusion.alerts import load_alerts_config
+from src.live.buffers import DropQueue, TimedRing
+from src.live.config import load_live_config
+from src.live.engine import Engine
+from src.live.sources import CaptureSource, Source, make_source, mask_url
+from src.live.store import IncidentStore
+from src.live.windows import WindowClock
+
+
+class Camera(Source):
+    """A scripted camera: `mode` can be changed while it runs."""
+
+    def __init__(self, fps: float = 20.0) -> None:
+        super().__init__("fake camera")
+        self.fps, self.mode, self.opens, self.n = fps, "ok", 0, 0
+        self.still = np.full((90, 160, 3), 128, np.uint8)
+        self.began = time.monotonic()
+        self.rng = np.random.default_rng(0)
+
+    def open(self) -> bool:
+        self.opens += 1
+        return self.mode != "dead"
+
+    def read(self):
+        time.sleep(1.0 / self.fps)
+        if self.mode == "dead":
+            return None
+        self.n += 1
+        if self.mode == "frozen":
+            frame = self.still
+        elif self.mode == "black":
+            frame = np.zeros_like(self.still)
+        else:
+            frame = self.rng.integers(60, 200, self.still.shape, np.uint8)
+        return frame, time.monotonic() - self.began
+
+
+class Models:
+    def __init__(self) -> None:
+        self.gpu = threading.Lock()
+        self.alert_cfg = replace(load_alerts_config(), t1_potential=0.5, t2_critical=0.9, release_threshold=0.3)
+        self.fall_model, self.violence_name, self.version = None, "fake", "test"
+        self.thresholds = {"violence_potential": 0.5, "violence_critical": 0.9, "fall": 0.5, "suspicious": 0.9}
+        self.score, self.sleep, self.fail, self.calls, self.people = 0.0, 0.0, 0, 0, 0
+        outer = self
+
+        class Suspicious:
+            threshold = 0.9
+
+            def window(self, tracked, frames):
+                return {}
+
+        self.suspicious = Suspicious()
+        self.detect = lambda frame: []
+
+    def new_tracker(self):
+        class Tracker:
+            def update_tracks(self, raw, frame=None, others=None):
+                return []
+
+        return Tracker()
+
+    def violence(self, frames):
+        self.calls += 1
+        if self.fail:
+            self.fail -= 1
+            raise RuntimeError("scorer crashed")
+        time.sleep(self.sleep)
+        return self.score, None
+
+    def heat(self, frames):
+        return np.arange(2), np.zeros((2, 90, 160), np.float32)
+
+
+def config(tmp_path: Path) -> dict:
+    cfg = copy.deepcopy(load_live_config())
+    cfg["windows"] = {"seconds": 1.0, "stride_seconds": 0.5, "min_frames": 4}
+    cfg["health"].update(offline_after_s=0.4, delayed_after_s=1.0, frozen_after_s=0.4, black_after_s=0.4,
+                         reconnect_first_s=0.1, reconnect_max_s=0.4)
+    cfg["evidence"].update(before_s=1.0, after_s=0.5)
+    cfg["storage"]["folder"] = str(tmp_path)
+    return cfg
+
+
+def wait(condition, timeout: float = 8.0) -> bool:
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if condition():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+@pytest.fixture
+def running(tmp_path: Path):
+    camera, models = Camera(), Models()
+    engine = Engine(camera, config(tmp_path), models, IncidentStore(tmp_path))
+    engine.start()
+    assert wait(lambda: engine.status()["state"] == "LIVE")
+    yield engine, camera, models
+    assert engine.stop(), "a worker did not stop"
+    assert not any(w.is_alive() for w in engine.workers)
+
+
+def test_empty_scene_is_scored_and_normal(running) -> None:
+    engine, _, models = running
+    status = engine.status()
+    assert status["level"] == "Normal" and status["decision"]["people"] == 0 and models.calls >= 1
+
+
+def test_dead_camera_is_offline_never_normal_and_reconnects(running) -> None:
+    engine, camera, _ = running
+    camera.mode = "dead"
+    assert wait(lambda: engine.status()["state"] == "OFFLINE")
+    assert engine.status()["level"] is None
+    assert wait(lambda: camera.opens >= 3)
+    before = engine.counts["windows"]
+    camera.mode = "ok"
+    assert wait(lambda: engine.status()["state"] == "LIVE" and engine.counts["windows"] > before)
+
+
+@pytest.mark.parametrize("mode", ["frozen", "black"])
+def test_bad_picture_is_reported_and_not_scored(running, mode: str) -> None:
+    engine, camera, _ = running
+    camera.mode = mode
+    assert wait(lambda: engine.status()["state"] == mode.upper())
+    assert engine.status()["level"] is None
+    scored = engine.counts["windows"]
+    assert wait(lambda: engine.counts["skipped_windows"] >= 2)
+    assert engine.counts["windows"] <= scored + 1
+    camera.mode = "ok"
+    assert wait(lambda: engine.status()["state"] == "LIVE")
+
+
+def test_windows_follow_time_when_the_frame_rate_changes(running) -> None:
+    engine, camera, _ = running
+    camera.fps = 8.0
+    start = len(engine.decisions)
+    assert wait(lambda: len(engine.decisions) >= start + 5)
+    last = list(engine.decisions)[-3:]
+    assert all(abs((d["end"] - d["start"]) - 1.0) < 1e-6 for d in last)
+    assert all(abs((b["end"] - a["end"]) - 0.5) < 1e-6 for a, b in zip(last, last[1:]))
+    assert last[-1]["frames"] < 12  # about 8 frames in a 1 s window
+
+
+def test_crashed_scorer_is_restarted(running) -> None:
+    engine, _, models = running
+    models.fail = 1
+    assert wait(lambda: engine.status()["workers"]["scoring"]["restarts"] == 1)
+    before = engine.counts["windows"]
+    assert wait(lambda: engine.counts["windows"] >= before + 2)
+
+
+def test_slow_scorer_drops_windows_instead_of_falling_behind(running) -> None:
+    engine, _, models = running
+    models.sleep = 1.2  # a window arrives every 0.5 s
+    assert wait(lambda: engine.to_score.dropped >= 3, timeout=15)
+    assert max(engine.timings["delay"]) < 4.0
+    assert len(engine.to_score) <= 2
+
+
+def test_violence_raises_one_incident_with_evidence(running) -> None:
+    engine, _, models = running
+    models.score = 0.95
+    assert wait(lambda: engine.store.recent() and engine.store.recent()[0]["evidence"])
+    time.sleep(1.5)  # it goes on; no repeat
+    rows = engine.store.recent()
+    assert len(rows) == 1 and rows[0]["level"] == "Critical" and rows[0]["module"] == "Violence"
+    folder = engine.store.evidence_folder(rows[0]["id"])
+    assert (folder / "clip.mp4").is_file() and (folder / "key.jpg").is_file()
+
+
+def test_stopping_saves_the_evidence_still_waiting(tmp_path: Path) -> None:
+    models, cfg = Models(), config(tmp_path)
+    cfg["evidence"]["after_s"] = 60.0  # far longer than the test runs
+    models.score = 0.95
+    engine = Engine(Camera(), cfg, models, IncidentStore(tmp_path))
+    engine.start()
+    assert wait(lambda: engine.store.recent())
+    assert engine.stop()
+    assert engine.store.recent()[0]["evidence"].get("clip") == "clip.mp4"
+
+
+def test_window_clock_matches_the_file_pipeline_grid() -> None:
+    clock = WindowClock(5.0, 2.5)
+    got = [w for i in range(181) for w in clock.push(i / 25)] + clock.finish(181 / 25)
+    assert [(round(a * 25), round(b * 25)) for a, b in got] == [(0, 125), (56, 181)]  # as window_bounds(181, 25)
+    from src.features.windows import window_bounds
+
+    assert window_bounds(181, 25)[-1] == (56, 181)
+
+
+def test_drop_queue_and_timed_ring() -> None:
+    q: DropQueue = DropQueue(2)
+    assert q.put(1) is None and q.put(2) is None and q.put(3) == 1 and q.dropped == 1 and q.get() == 2
+    ring = TimedRing(1.0)
+    for i in range(30):
+        ring.add(i / 10, i)
+    assert len(ring) == 11 and [x for _, x in ring.between(2.0, 2.3)] == [20, 21, 22]
+
+
+def test_rtsp_password_is_never_shown() -> None:
+    url = "rtsp://admin:s3cr@t@192.168.1.5:554/stream"
+    assert "s3cr" not in mask_url(url) and "admin:***@192.168.1.5" in mask_url(url)
+    source = make_source(url)
+    assert isinstance(source, CaptureSource) and "s3cr" not in source.label
+    with pytest.raises(FileNotFoundError) as err:
+        make_source("file:/Users/nobody/private/clip.mp4")
+    assert "/Users" not in str(err.value)
+    with pytest.raises(ValueError):
+        make_source("banana")
+
+
+def test_old_and_excess_evidence_is_deleted_but_the_record_stays(tmp_path: Path) -> None:
+    store = IncidentStore(tmp_path)
+    ids = [store.add(category="fall", level="Critical") for _ in range(3)]
+    for k, i in enumerate(ids):
+        folder = store.evidence_folder(i)
+        folder.mkdir()
+        (folder / "clip.mp4").write_bytes(b"0" * 1_000_000)
+        import os
+
+        os.utime(folder, (1000 + k, 1000 + k))
+    assert store.clean(max_age_days=1e9, max_total_mb=2.5) == [f"incident_{ids[0]}"]
+    assert store.clean(max_age_days=1.0, max_total_mb=100) == [f"incident_{i}" for i in ids[1:]]
+    assert len(store.recent()) == 3

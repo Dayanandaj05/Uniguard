@@ -1,0 +1,45 @@
+# Settings of the live engine (src/live/). Model weights and alert thresholds are NOT here: they come from
+# the pinned model file below, so live mode and file analysis use the same ones.
+
+models: configs/demo_new.yaml   # pinned weights, checksums and thresholds (configs/demo.yaml = CATA violence)
+
+camera:
+  name: Camera 1                # shown on screen and stored with incidents
+  max_width: 1280               # wider frames are scaled down on arrival (limits memory)
+  loop_files: false             # replay a file source again and again
+
+windows:
+  seconds: 5.0                  # length of one scored window (the models were trained and tested on this)
+  stride_seconds: 2.5           # a new window this often
+  min_frames: 16                # fewer frames than this in a window: not scored
+
+queues:
+  tracking: 4                   # frames waiting for pose + tracking; the oldest is dropped when full
+  windows: 2                    # windows waiting for scoring; the oldest is dropped when full
+  explain: 4                    # alerts waiting for a heatmap
+  evidence: 8                   # alerts waiting for their clip
+
+health:
+  offline_after_s: 3.0          # no frame for this long: camera OFFLINE
+  delayed_after_s: 4.0          # decisions older than one stride plus this: DELAYED
+  frozen_after_s: 5.0           # the picture has not changed at all for this long: FROZEN
+  # mean grey-level change (0-255, on a 160x90 copy) below which two frames count as identical. On 40 minutes of
+  # MEVA footage the longest stretch below it was 1.5 s, well under frozen_after_s
+  frozen_diff: 0.005
+  black_after_s: 3.0            # picture darker than black_level for this long: BLACK
+  black_level: 8.0              # mean grey level, 0-255
+  reconnect_first_s: 1.0        # wait before the first reconnect; doubles each time
+  reconnect_max_s: 30.0         # longest wait between reconnects
+  read_timeout_s: 5.0           # RTSP: give up a blocked open or read after this
+
+evidence:
+  before_s: 5.0                 # video kept before the alert
+  after_s: 5.0                  # and after it
+  fps: 12                       # frame rate of the saved clip
+  width: 960                    # widest saved frame
+  jpeg_quality: 85              # quality of the frames held in the rolling buffer
+
+storage:
+  folder: outputs/live          # incident database and evidence clips (not in git)
+  max_age_days: 14              # evidence older than this is deleted
+  max_total_mb: 2000            # and the oldest evidence is deleted while the folder is larger than this
