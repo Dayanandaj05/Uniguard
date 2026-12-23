@@ -18,7 +18,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts.overnight.violence import ViolenceVideoMAE, tensors  # noqa: E402
-from src.features.windows import sample_indices, window_bounds  # noqa: E402
+from src.features.windows import window_bounds  # noqa: E402
 
 
 def person_box(frames: list[np.ndarray], detector) -> tuple[float, float, float, float] | None:
@@ -31,6 +31,18 @@ def person_box(frames: list[np.ndarray], detector) -> tuple[float, float, float,
     x1, y1, x2, y2 = b[:, 0].min() / w, b[:, 1].min() / h, b[:, 2].max() / w, b[:, 3].max() / h
     px, py = 0.1 * (x2 - x1), 0.1 * (y2 - y1)
     return max(0, x1 - px), max(0, y1 - py), min(1, x2 + px), min(1, y2 + py)
+
+
+def window_indices(n: int) -> np.ndarray:
+    """The 16 frames of a clip of n frames as in training: 16 of 32 uniformly spaced frames."""
+    return np.linspace(0, max(n - 1, 0), 32).round().astype(int)[np.linspace(0, 31, 16).round().astype(int)]
+
+
+def as_cached(frame: np.ndarray) -> np.ndarray:
+    """The training cache of one frame: short side 256 (area filter), then a JPEG round trip at quality 92."""
+    s = 256 / min(frame.shape[:2])
+    small = cv2.resize(frame, (round(frame.shape[1] * s), round(frame.shape[0] * s)), interpolation=cv2.INTER_AREA)
+    return cv2.imdecode(cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 92])[1], 1)
 
 
 class VideoMAEScorer:
@@ -55,6 +67,7 @@ class VideoMAEScorer:
 
     def prepare(self, frames: list[np.ndarray]) -> torch.Tensor:
         """[1, 16, 224, 224, 3] RGB uint8, cropped to the people when the model was trained that way."""
+        frames = [as_cached(f) for f in frames]
         box = person_box(frames, self._detector) if self._detector is not None else None
         if box is not None:
             h, w = frames[0].shape[:2]
@@ -106,10 +119,10 @@ class VideoMAEScorer:
 
 
 def read_frames(video: Path, start: int, end: int) -> list[np.ndarray]:
-    """The 16 uniformly spaced BGR frames of one window, full size."""
+    """The 16 BGR frames of one window (see window_indices), full size."""
     cap = cv2.VideoCapture(str(video))
     cap.set(cv2.CAP_PROP_POS_FRAMES, start)
-    want = (start + sample_indices(end - start)).tolist()
+    want = (start + window_indices(end - start)).tolist()
     got: dict[int, np.ndarray] = {}
     for i in range(start, want[-1] + 1):
         ok, f = cap.read()
@@ -135,7 +148,7 @@ def videomae_violence(video: Path, folder: str | Path, device: str) -> Callable:
         return model(read_frames(video, *bounds[i]))
 
     def heat(start: int, end: int):
-        return start + sample_indices(end - start), model.heat(read_frames(video, start, end))
+        return start + window_indices(end - start), model.heat(read_frames(video, start, end))
 
     violence.name = f"VideoMAE-{model.info['size'].title()} (fine-tuned)"
     violence.bounds, violence.heat = bounds, heat

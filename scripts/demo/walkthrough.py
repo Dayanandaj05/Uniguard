@@ -17,7 +17,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default="8501")
     ap.add_argument("--clips", type=int, nargs="*", default=[1, 2, 3, 6])
+    ap.add_argument("--out", default="demo/recording")
     a = ap.parse_args()
+    global OUT
+    OUT = Path(a.out)
     OUT.mkdir(parents=True, exist_ok=True)
     errors: list[str] = []
     with sync_playwright() as p:

@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 import streamlit as st
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -24,7 +25,10 @@ REVIEWS = RUNS / "reviews.csv"
 RECENT_RUNS = 10  # the review tab loads every alert video it shows, so it stays short
 DEMO = ROOT / os.environ.get("UNIGUARD_DEMO", "configs/demo.yaml")
 DEMO_CLIPS = ROOT / "demo" / "clips"  # git-ignored; see demo/CLIPS.md
-RECORDED = ROOT / "cache" / "demo_runs"  # real runs of the demo clips made beforehand
+PINNED = yaml.safe_load(DEMO.read_text()) if DEMO.is_file() else {}
+RECORDED = ROOT / PINNED.get("recorded", "cache/demo_runs")  # real runs of the demo clips made beforehand
+RESULTS = ROOT / PINNED.get("results", "configs/demo_results.json")
+VIDEOMAE = PINNED.get("violence_model") == "videomae"
 STAGES = {"tracking": "Finding and tracking people", "models_loaded": "Loading models",
           "scoring": "Scoring 5-second windows", "annotated_video": "Writing the annotated video",
           "evidence": "Saving alert evidence"}
@@ -231,7 +235,7 @@ def show_alert(alert: dict, folder: Path) -> None:
     if crop:
         right.image(str(crop), caption="person image", width=220)
     if heat:
-        right.image(str(heat), caption="Grad-CAM: where the model looked")
+        right.image(str(heat), caption="Gradient heatmap: where the model looked")
 
 
 PIPELINE = """digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eeeeee", fontsize=11];
@@ -244,7 +248,7 @@ PIPELINE = """digraph G { rankdir=LR; node [shape=box, style="rounded,filled", f
   video -> track; track -> v; track -> d; track -> s; v -> alert; d -> alert; s -> alert; alert -> ev -> tg; }"""
 
 def results_tab() -> None:
-    path = ROOT / "configs" / "demo_results.json"
+    path = RESULTS
     if not path.is_file():
         st.info("No results file yet: run python scripts/demo/build_results.py.")
         return
@@ -272,8 +276,13 @@ PARTS = [
 
 
 def how_tab() -> None:
-    st.graphviz_chart(PIPELINE, use_container_width=True)
-    st.table([{"Part": a, "What it does": b} for a, b in PARTS])
+    pipeline, parts = PIPELINE, PARTS
+    if VIDEOMAE:
+        pipeline = pipeline.replace("CATA MobileNetV2-BiLSTM", "fine-tuned VideoMAE-Base")
+        parts = [("Paper 1: violence", "A fine-tuned VideoMAE-Base video transformer replaces the paper's MobileNetV2 and "
+                  "attention design (a stated change; the CATA reproduction is the fallback)."), *PARTS[1:]]
+    st.graphviz_chart(pipeline, use_container_width=True)
+    st.table([{"Part": a, "What it does": b} for a, b in parts])
     st.caption("Alerts ask a person to look. Fewer false alarms is bought with missed events.")
 
 
