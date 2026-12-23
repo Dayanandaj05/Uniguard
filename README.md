@@ -14,6 +14,10 @@ YOLOv8-pose and DeepSORT find and track people once; three modules then look at 
 | Distress | Multi-modal distress detection | Posture rules (lying, hands over face, raising hands) and a learned fall classifier |
 | Suspicious activity | YOLOv8 + DeepSORT + CNN-LSTM + Grad-CAM | Scores each tracked person |
 
+Violence, distress and suspicious activity keep separate alert states, so one never hides another; continuous
+suspicious behaviour is one incident even when the tracker changes the person's ID. In the annotated video a fall or
+posture turns the banner from the frame it is first seen, not from the start of its 5-second window.
+
 Alerts are Normal, Potential or Critical. Each keeps a tagged clip, an image of the person where one can be
 singled out, a heatmap where the model produces one, and the rule or score that fired. They go to a review
 queue, with optional Telegram messages.
@@ -69,7 +73,7 @@ attended frames lowers the violence logit by 1.03 (random frames: 0.05); greying
 Grad-CAM lowers it by 2.17 (a random rectangle of the same size: 0.91). This shows the highlights matter to
 the model, not that they are causes in the scene.
 
-Speed with all modules on an Apple M4: about 4 to 5 frames per second on 720p video.
+Speed with all modules on an Apple M4: about 7 to 9 frames per second on 720p video (file analysis).
 
 RWF-2000 test of the 18 Dec system (400 clips, at the strict 5% settings; this test set was also read on 16, 20 and 23 Dec; `outputs/results/final_rwf_test.json`):
 

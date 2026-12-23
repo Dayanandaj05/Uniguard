@@ -30,7 +30,7 @@ def _held(states: list[str], frames: int) -> bool:
     return False
 
 
-def _lying(k: np.ndarray, conf: float) -> list[str]:
+def lying_states(k: np.ndarray, conf: float) -> list[str]:
     out = []
     for f in k:
         sh = f[[5, 6]][f[[5, 6], 2] >= conf]
@@ -50,12 +50,45 @@ def _raising(k: np.ndarray, conf: float) -> list[str]:
     return ["unknown" if not s else "yes" if u else "no" for s, u in zip(seen, up)]
 
 
+def _run_start(states: list[str], frames: int) -> int | None:
+    """Index where the first run of `frames` consecutive "yes" states begins."""
+    run = 0
+    for i, s in enumerate(states):
+        run = run + 1 if s == "yes" else 0
+        if run >= frames:
+            return i - frames + 1
+    return None
+
+
+def onset_frame(keypoints: np.ndarray, fps: float, cfg: Mapping[str, Any], cue: str) -> int | None:
+    """Frame of this window where the alerted posture or fall starts, or None if the keypoints do not show it.
+
+    A window verdict covers 5 s; this is only used so that the display does not turn red before the person is down.
+    """
+    k = np.asarray(keypoints, dtype=np.float64)
+    conf = cfg["conf_min"]
+    if cue == "fall":
+        down = _run_start(lying_states(k, conf), max(1, int(round(0.3 * fps))))
+        if down is not None:
+            return down
+        # never horizontal (a fall towards the camera): take the fastest half-second drop of the hips instead
+        seen = (k[:, [11, 12], 2] >= conf).all(1)
+        y = np.where(seen, k[:, [11, 12], 1].mean(1), np.nan)
+        step = max(1, int(round(0.5 * fps)))
+        drop = y[step:] - y[:-step]
+        return int(np.nanargmax(drop)) + step if np.isfinite(drop).any() and np.nanmax(drop) > 0 else None
+    res = evaluate_track_pose(k, fps=fps, config=cfg)
+    states = {"lying down": lying_states(k, conf), "crouching": res.crouch.frame_states,
+              "hands covering face": res.hands_over_face.frame_states, "raising hands": _raising(k, conf)}[cue]
+    return _run_start(states, max(1, int(round((HOLD_SECONDS.get(cue) or 1.0) * fps))))
+
+
 def distress_cues(keypoints: np.ndarray, fps: float, cfg: Mapping[str, Any],
                   holds: Mapping[str, float | None] = HOLD_SECONDS) -> list[str]:
     """Names of the distress postures one track holds somewhere in this window."""
     k = np.asarray(keypoints, dtype=np.float64)
     res = evaluate_track_pose(k, fps=fps, config=cfg)
-    states = {"lying down": _lying(k, cfg["conf_min"]), "crouching": res.crouch.frame_states,
+    states = {"lying down": lying_states(k, cfg["conf_min"]), "crouching": res.crouch.frame_states,
               "hands covering face": res.hands_over_face.frame_states,
               "raising hands": _raising(k, cfg["conf_min"])}
     return [name for name, s in states.items()

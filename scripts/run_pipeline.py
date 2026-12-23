@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.actions.evidence import save_evidence
 from scripts.preprocess_rwf import motion_energy
 from src.app.pipeline import analyse
+from src.common.paths import redact_paths
 from src.experts.suspicious import SuspiciousExpert
 from src.features.runtime import read_windows
 from src.features.windows import sample_indices, window_bounds
@@ -36,7 +37,7 @@ def load_violence(video: Path, weights: str = "weights/cata_rwf.pt", device: str
     try:
         model = load_cata(weights, device)
     except FileNotFoundError as exc:
-        print(f"violence scorer unavailable: {exc}", file=sys.stderr)
+        print(redact_paths(f"violence scorer unavailable: {exc}"), file=sys.stderr)
         return None
 
     def read(start: int, end: int):
@@ -90,7 +91,7 @@ def vit_violence(video: Path, device: str, preset: str | None):
     try:
         model = VitCataScorer(cfg["weights"], device)
     except FileNotFoundError as exc:
-        sys.exit(f"error: fine-tuned ViT weights missing: {exc}")
+        sys.exit(redact_paths(f"error: fine-tuned ViT weights missing: {exc}"))
     cap = cv2.VideoCapture(str(video))
     bounds = window_bounds(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0)
     cap.release()
@@ -222,11 +223,14 @@ def main() -> None:
             warnings.simplefilter("always")
             _run(a, out, log)
         log["status"] = "ok"
+    except FileNotFoundError as exc:  # a missing model or config: name it, without a traceback full of local paths
+        log["error"] = str(exc)
+        sys.exit(redact_paths(f"error: a required file is missing ({exc})"))
     finally:  # the log is written even when the run fails, so the dashboard can say why
         log["warnings"] = sorted({f"{w.category.__name__}: {str(w.message).strip()[:200]}" for w in caught}) \
             if "caught" in locals() else []
         log["total_s"] = round(time.perf_counter() - t0, 1)
-        (out / "run_log.json").write_text(json.dumps(log, indent=2))
+        (out / "run_log.json").write_text(redact_paths(json.dumps(log, indent=2)))
 
 
 def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
@@ -246,7 +250,7 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
         tracked = track_video(video, yolo_pose_detector(a.weights, device), deepsort_tracker())
     except ValueError as exc:  # unreadable, empty or non-video file: say so plainly, no traceback
         log["error"] = str(exc)
-        sys.exit(f"error: cannot read this video ({exc}). Use an MP4 or AVI that plays in a normal player.")
+        sys.exit(redact_paths(f"error: cannot read this video ({exc}). Use an MP4 or AVI that plays in a normal player."))
     t = stage("tracking", t)
     log.update(fps=tracked["fps"], frames=tracked["num_frames"], people_tracks=len(tracked["track_ids"]))
     t1 = json.loads(Path("configs/alert_presets.json").read_text())[a.preset]["violence_potential"] if a.preset else None
@@ -280,7 +284,7 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
             SuspiciousExpert(video, tracked, a.demo["weights"]["suspicious"], device=device)
         log["modules"]["suspicious"] = "on"
     except FileNotFoundError as exc:
-        print(f"suspicious-activity module off: {exc}", file=sys.stderr)
+        print(redact_paths(f"suspicious-activity module off: {exc}"), file=sys.stderr)
         suspicious = None
         log["modules"]["suspicious"] = f"off ({exc})"
     fall_model = load_fall_model(a.demo["weights"]["fall"] if a.demo else

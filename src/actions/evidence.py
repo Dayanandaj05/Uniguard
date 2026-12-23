@@ -48,7 +48,8 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
     scale = max(1.0, MIN_WIDTH / img.shape[1])
     if scale > 1.0:
         img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
-    colour = COLOURS[alert["level"]]
+    early = alert.get("event_frame") is not None and i < alert["event_frame"]
+    colour = (110, 110, 110) if early else COLOURS[alert["level"]]  # no alarm colour before the event
     # violence names people only by a heuristic (no ground truth yet), so the tag says where they are, not what they did
     role = {"Distress": "PERSON", "Violence": "NEAR THE ACTION"}.get(alert.get("module"), "FLAGGED PERSON")
     for other, boxes in zip(tracked["track_ids"], tracked["boxes"]):
@@ -83,7 +84,8 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
     if not any(t in tracked["track_ids"] and tracked["boxes"][tracked["track_ids"].index(t)][i] is not None
                for t in ids) and ids:
         note = f"ID {', '.join(ids) or '-'} not tracked in this frame"
-    lines = [f"{alert.get('module', '')} module: {alert['level']} - {alert.get('rule_fired', '')}",
+    head = f"{alert.get('module', '')} module: {alert['level']} - {alert.get('rule_fired', '')}"
+    lines = ["before the event" if early else head,
              f"person chosen: {alert.get('attribution', {}).get('attribution_label', 'n/a')}; {note}"]
     banner = np.full((44, img.shape[1], 3), 25, np.uint8)
     for n, text in enumerate(lines):

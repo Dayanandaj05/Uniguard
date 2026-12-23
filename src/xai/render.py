@@ -13,9 +13,27 @@ MIN_WIDTH = 640  # smaller frames are enlarged so text and boxes stay legible
 COLOURS = {"Normal": (0, 160, 0), "Potential": (0, 165, 255), "Critical": (0, 0, 220)}
 
 
+RANK = {"Normal": 0, "Potential": 1, "Critical": 2}
+
+
 def window_at(windows: list[dict[str, Any]], frame: int) -> dict[str, Any]:
     """The latest window that has started by this frame."""
     return [w for w in windows if w["start_frame"] <= frame][-1]
+
+
+def view_at(windows: list[dict[str, Any]], frame: int) -> dict[str, Any]:
+    """What to show at this frame: a distress event appears from the frame it starts, not from its window's start.
+
+    A window covering this frame whose event has already started still counts after the next window has begun.
+    """
+    w = window_at(windows, frame)
+    if w.get("event_frame") is not None and frame < w["event_frame"]:
+        w = {**w, **w["before"]}
+    for other in windows:
+        at = other.get("event_frame")
+        if at is not None and at <= frame < other["end_frame"] and RANK[other["level"]] > RANK[w["level"]]:
+            w = other
+    return w
 
 
 def _text(img: np.ndarray, text: str, org: tuple[int, int], scale: float, colour=(255, 255, 255)) -> None:
@@ -27,7 +45,7 @@ def draw_frame(frame: np.ndarray, i: int, tracked: Mapping[str, Any], result: Ma
     """Frame with overlays, plus a banner above and a timeline below."""
     scale = max(1.0, MIN_WIDTH / frame.shape[1])
     img = frame.copy() if scale == 1.0 else cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
-    w = window_at(result["windows"], i)
+    w = view_at(result["windows"], i)
     flagged = set(str(w["track_id"]).split(",")) if w["level"] != "Normal" else set()
     for tid, kpts, boxes in zip(tracked["track_ids"], tracked["tracks"], tracked["boxes"]):
         if boxes[i] is None:
@@ -52,7 +70,11 @@ def draw_frame(frame: np.ndarray, i: int, tracked: Mapping[str, Any], result: Ma
     for win in result["windows"]:
         x1, x2 = int(win["start_frame"] / n * width), int(win["end_frame"] / n * width)
         y = 38 - int(34 * win["p_abnormal"])
-        cv2.line(line, (x1, y), (max(x1 + 1, x2), y), COLOURS[win["level"]], 2)
+        level = win["level"]
+        if win.get("event_frame") is not None:  # the part before the event keeps the earlier colour
+            x0, x1 = x1, max(x1, int(win["event_frame"] / n * width))
+            cv2.line(line, (x0, y), (x1, y), COLOURS[win["before"]["level"]], 2)
+        cv2.line(line, (x1, y), (max(x1 + 1, x2), y), COLOURS[level], 2)
     cursor = int(i / n * width)
     cv2.line(line, (cursor, 0), (cursor, 39), (255, 255, 255), 1)
     _text(line, "score", (4, 12), 0.35, (180, 180, 180))
@@ -79,6 +101,6 @@ def render(video: str | Path, tracked: Mapping[str, Any], result: Mapping[str, A
         i += 1
     cap.release()
     if writer is None:
-        raise ValueError(f"no frames decoded: {video}")
+        raise ValueError(f"no frames decoded: {Path(video).name}")
     writer.release()
     return Path(out)

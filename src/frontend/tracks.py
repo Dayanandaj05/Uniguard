@@ -137,7 +137,7 @@ def track_video(path: str | Path, detector: Detector, tracker: Any) -> dict[str,
             n += 1
     cap.release()
     if n == 0:
-        raise ValueError(f"no frames decoded: {path}")
+        raise ValueError(f"no frames decoded: {Path(path).name}")
 
     ids, keypoints, boxes = [], [], []
     for tid, frames in seen.items():

@@ -3,6 +3,8 @@ gatherUsageStats = false
 [server]
 headless = true
 address = "127.0.0.1"
+[client]
+showErrorDetails = "type"  # no tracebacks with local paths on screen
 [theme]
 base = "light"
 primaryColor = "#2457a7"

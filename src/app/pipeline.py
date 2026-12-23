@@ -1,10 +1,10 @@
 """Video -> tracks -> windows -> scores -> alerts.
 
-P(abnormal) comes from the logistic-regression fusion when the model and both violence scores are
-available, else from the larger of the own violence score and the fall score. A detected fall is
-always Critical. Held distress postures (lying, hands over face,
-raising hands; see distress.HOLD_SECONDS) raise Potential on their own.
-A missing violence scorer is recorded as null, never as 0.
+Violence, distress and suspicious activity keep separate alert states, so an alert in one category
+never hides another. Violence is driven by the violence score (or the optional fused score), distress
+by falls (always Critical) and held postures (lying, hands over face, raising hands; see
+distress.HOLD_SECONDS), suspicious activity is one incident until it has been quiet for the cooldown.
+A window shows its most serious state. A missing violence scorer is recorded as null, never as 0.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from typing import Any, Callable, Mapping
 import numpy as np
 
 from src.actions.alert_record import build_alert_record
-from src.experts.distress import distress_cues
+from src.experts.distress import distress_cues, onset_frame
 from src.features.windows import window_bounds
 from src.fusion.alerts import AlertStateMachine
 from src.fusion.arbitration import ArbitrationConfig, arbitrate
@@ -39,12 +39,14 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
     """Score every window of a `track_video` result and run the alert state machine."""
     fps, n = float(tracked["fps"]), int(tracked["num_frames"])
     pose_cfg = pose_cfg or load_pose_rules_config()
-    machine = AlertStateMachine(alert_cfg)
+    scene, distress = AlertStateMachine(alert_cfg), AlertStateMachine(alert_cfg)  # violence; falls
     bounds = window_bounds(n, fps)
     if len(bounds) == 1:  # a single window cannot show persistence, so it decides on its own
-        machine.cfg = replace(machine.cfg, persistence_windows=1)
+        scene.cfg = replace(scene.cfg, persistence_windows=1)
     windows, alerts = [], []
     reported: set[tuple[str, str]] = set()  # (posture, track) already alerted
+    suspicious_active: float | None = None  # end time of the last window with suspicious behaviour
+    fall_active: float | None = None  # end time of the last window with a fall
     for i, (s, e) in enumerate(bounds):
         falls, other, postures = {}, {}, {}
         for tid, kpts, boxes in zip(tracked["track_ids"], tracked["tracks"], tracked["boxes"]):
@@ -77,84 +79,104 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             p = float(fusion.predict_proba(np.array([[v_score, pretrained, fall_score, motion, people]]))[0])
             used = getattr(fusion, "name", "fusion")
         t = e / fps
-        step = machine.update(timestamp_s=t, p_abnormal=p, fall_fired=bool(falls))
-        if falls:
-            category, who = "fall", max(falls, key=falls.get)
-            why = f"fall detected for ID {who} (score {fall_score:.2f})"
-            attribution = {"attribution_label": "heuristic attribution", "track_ids": [who]}
-        else:
-            category = "violence"
-            present = {tid: _boxes_array(b, s, e) for tid, b in zip(tracked["track_ids"], tracked["boxes"])
-                       if any(x is not None for x in b[s:e])}
-            # choose among people the tracker held: a third of the window, else the three longest seen
-            seen = sorted(present, key=lambda t_: -np.isfinite(present[t_][:, 0]).sum())
-            held = [t_ for t_ in seen if np.isfinite(present[t_][:, 0]).mean() >= 1 / 3]
-            present = {t_: present[t_] for t_ in (held or seen[:3])}
-            attribution = attribute_violence_event(present)
-            who = attribution["track_id"]
-            why = "violence score unavailable" if v_score is None else f"violence score {v_score:.2f}" + (
-                f" ({violence.name})" if hasattr(violence, "name") else "")
-        if used != "max_rule" and not falls:
+
+        def onset(who: str, cue: str) -> int:
+            """Frame where this distress event starts; the window's last frame when the keypoints do not say."""
+            kpts = np.asarray(tracked["tracks"][tracked["track_ids"].index(who)])[s:e]
+            at = onset_frame(kpts, fps, pose_cfg, cue)
+            return e - 1 if at is None else s + at
+
+        # violence: its own state, so a fall in the same window neither hides it nor feeds it
+        scene_p = p if used != "max_rule" else (v_score or 0.0)
+        v_step = scene.update(timestamp_s=t, p_abnormal=scene_p)
+        d_step = distress.update(timestamp_s=t, p_abnormal=fall_score, fall_fired=bool(falls))
+
+        present = {tid: _boxes_array(b, s, e) for tid, b in zip(tracked["track_ids"], tracked["boxes"])
+                   if any(x is not None for x in b[s:e])}
+        # choose among people the tracker held: a third of the window, else the three longest seen
+        seen = sorted(present, key=lambda t_: -np.isfinite(present[t_][:, 0]).sum())
+        held = [t_ for t_ in seen if np.isfinite(present[t_][:, 0]).mean() >= 1 / 3]
+        attribution = attribute_violence_event({t_: present[t_] for t_ in (held or seen[:3])})
+        why = "violence score unavailable" if v_score is None else f"violence score {v_score:.2f}" + (
+            f" ({violence.name})" if hasattr(violence, "name") else "")
+        if used != "max_rule":
             why = f"violence score {pretrained:.2f} (fine-tuned VideoMAE)" if used == "videomae_or_fall" \
                 else f"fused score {p:.2f}"
-        level = step.level
-        module = "Distress" if falls else "Violence"
-        cue = "fall" if falls else ""
-        if postures and not falls and level == "Normal":  # posture alone: Potential Distress
-            who = next(iter(postures))
-            cue = postures[who][0]
-            level, module, category = "Potential", "Distress", cue
-            why = f"{cue} held by ID {who}"
-            attribution = {"attribution_label": "person whose posture fired", "track_ids": [who]}
+        calm = v_step.level == "Normal"
+        base = {"level": v_step.level, "why": why, "track_id": attribution["track_id"],
+                "module": None if calm else "Violence", "category": None if calm else "violence"}
+
+        # distress: a fall, else a held posture
+        fall_who = max(falls, key=falls.get) if falls else None
+        posture_who = next(iter(postures)) if postures and not falls else None
+        event = None  # what the window shows instead of `base` once the distress event has started
+        if fall_who is not None:
+            event = {"level": d_step.level, "module": "Distress", "category": "fall", "track_id": fall_who,
+                     "why": f"fall detected for ID {fall_who} (score {fall_score:.2f})",
+                     "event_frame": onset(fall_who, "fall")}
+        elif posture_who is not None and calm:
+            cue = postures[posture_who][0]
+            event = {"level": "Potential", "module": "Distress", "category": cue, "track_id": posture_who,
+                     "why": f"{cue} held by ID {posture_who}", "event_frame": onset(posture_who, cue)}
         window = {"index": i, "start_frame": s, "end_frame": e, "p_abnormal": p, "violence_score": v_score,
-                  "scored_by": used,
-                  "fall_score": fall_score, "other_rules": other, "postures": postures, "level": level, "why": why,
-                  "module": module if level != "Normal" else None,
-                  "category": category if level != "Normal" else None, "track_id": who,
+                  "scored_by": used, "fall_score": fall_score, "other_rules": other, "postures": postures,
+                  **base, "event_frame": None,
                   "attention_peak_frame": None if attn is None else
                   int(s + np.linspace(0, e - s - 1, len(attn)).round()[int(np.argmax(attn))])}
+        if event is not None:
+            window.update(event, before=base)
         windows.append(window)
+
         if suspicious is not None:  # paper 3: scored person by person, so no guessing who
             people = suspicious(s, e)
             window["suspicious_score"] = max((r["p"] for r in people.values()), default=0.0)  # for the chart only
-            for tid, r in people.items():
-                if r["p"] < suspicious.threshold or (r["class"], tid) in reported:
-                    continue
-                reported.add((r["class"], tid))
-                if window["level"] == "Normal":
-                    window.update(level="Potential", module="Suspicious activity", category=r["class"],
-                                  track_id=tid, why=f"suspicious behaviour by ID {tid}")
-                record = build_alert_record(
-                    category=r["class"], level="Potential", track_id=tid, expert_scores={"suspicious": r["p"]},
-                    rule_fired=f"suspicious behaviour by ID {tid} (score {r['p']:.2f}, closest class {r['class'].lower()})",
-                    timestamp=f"video+{t:.2f}s",
-                    attribution={"attribution_label": "scored individually", "track_ids": [tid]})
-                alerts.append(record | {"module": "Suspicious activity", "cue": "", "heat": r})
-        posture_only = module == "Distress" and not falls and level != "Normal"
-        if step.emit_alert or (posture_only and (cue, str(who)) not in reported):
-            reported.add((cue, str(who)))
-            scores = {"fall": fall_score} | ({} if v_score is None else {"violence": v_score})
+            hot = {tid: r for tid, r in people.items() if r["p"] >= suspicious.threshold}
+            if hot:  # one incident however many tracker IDs it passes through
+                new = suspicious_active is None or t - suspicious_active >= scene.cfg.cooldown_seconds
+                suspicious_active = t
+                if new:
+                    tid = max(hot, key=lambda k: hot[k]["p"])
+                    r = hot[tid]
+                    if window["level"] == "Normal":
+                        window.update(level="Potential", module="Suspicious activity", category=r["class"],
+                                      track_id=tid, why=f"suspicious behaviour by ID {tid}")
+                    record = build_alert_record(
+                        category=r["class"], level="Potential", track_id=tid, expert_scores={"suspicious": r["p"]},
+                        rule_fired=f"suspicious behaviour by ID {tid} (score {r['p']:.2f}, "
+                                   f"closest class {r['class'].lower()})",
+                        timestamp=f"video+{t:.2f}s",
+                        attribution={"attribution_label": "scored individually", "track_ids": [tid]})
+                    alerts.append(record | {"module": "Suspicious activity", "cue": "", "heat": r})
+
+        scores = {} if v_score is None else {"violence": v_score}
+        if d_step.emit_alert and fall_who is not None:
             record = build_alert_record(
-                category=category, level=level, track_id=who, expert_scores=scores,
-                rule_fired=why, timestamp=f"video+{t:.2f}s", attribution=attribution)
-            alerts.append(record | {"module": module, "cue": cue})
-        # a fall must not hide violence in the same window: report that separately
-        t1 = machine.cfg.t1_potential
-        fighting = v_score is not None and v_score >= t1 and (
-            machine.cfg.persistence_windows == 1 or (windows[-2:-1] and (windows[-2]["violence_score"] or 0) >= t1))
-        if falls and fighting and not any(a["module"] == "Violence" for a in alerts):
-            present = {tid: _boxes_array(b, s, e) for tid, b in zip(tracked["track_ids"], tracked["boxes"])
-                       if any(x is not None for x in b[s:e])}
-            pair = attribute_violence_event(present)
+                category="fall", level=d_step.level, track_id=fall_who, expert_scores={"fall": fall_score} | scores,
+                rule_fired=event["why"], timestamp=f"video+{t:.2f}s",
+                attribution={"attribution_label": "heuristic attribution", "track_ids": [fall_who]})
+            alerts.append(record | {"module": "Distress", "cue": "fall", "event_frame": event["event_frame"],
+                                    "event_s": round(event["event_frame"] / fps, 2)})
+        if fall_who is not None:
+            fall_active = t
+        after_fall = fall_active is not None and t - fall_active < distress.cfg.cooldown_seconds
+        # lying down just after a fall is the same event, even if the tracker has given the person a new ID
+        cue = next((c for c in postures.get(posture_who, ()) if not (after_fall and c == "lying down")), None)
+        if cue is not None and (cue, str(posture_who)) not in reported:
+            reported.add((cue, str(posture_who)))
+            at = onset(posture_who, cue)
             record = build_alert_record(
-                category="violence", level="Critical" if v_score >= machine.cfg.t2_critical else "Potential",
-                track_id=pair["track_id"], expert_scores={"violence": v_score},
-                rule_fired=f"violence score {v_score:.2f}" + (
-                    f" ({violence.name})" if hasattr(violence, "name") else ""),
-                timestamp=f"video+{t:.2f}s", attribution=pair)
+                category=cue, level="Potential", track_id=posture_who, expert_scores={"fall": fall_score} | scores,
+                rule_fired=f"{cue} held by ID {posture_who}", timestamp=f"video+{t:.2f}s",
+                attribution={"attribution_label": "person whose posture fired", "track_ids": [posture_who]})
+            alerts.append(record | {"module": "Distress", "cue": cue, "event_frame": at, "event_s": round(at / fps, 2)})
+        if v_step.emit_alert:
+            record = build_alert_record(
+                category="violence", level=v_step.level, track_id=attribution["track_id"],
+                expert_scores={"fall": fall_score} | scores, rule_fired=why, timestamp=f"video+{t:.2f}s",
+                attribution=attribution)
             alerts.append(record | {"module": "Violence", "cue": ""})
     if arbitration is not None:  # optional cross-category rules (src/fusion/arbitration.py); only removes alerts
-        alerts = arbitrate(alerts, windows, tracked, arbitration, machine.cfg.t2_critical)
+        alerts = arbitrate(alerts, windows, tracked, arbitration, scene.cfg.t2_critical)
     links = successors(tracked)  # same person, new ID (e.g. after a fall); reporting only, scores unchanged
     for a in alerts:
         later = {tid: later_ids(tid, links) for tid in str(a.get("track_id") or "").split(",") if tid and tid != "None"}

@@ -18,6 +18,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from src.app.ui_helpers import violence_reason, clip_label, clip_order, demo_results, forget_stale_run, module_label, evidence_file, fmt_ids, top_level
+from src.common.paths import redact_paths
 from src.actions.telegram import format_alert_message, send_telegram_alert, send_telegram_evidence
 
 RUNS = ROOT / "outputs" / "app"
@@ -52,7 +53,7 @@ def run_analysis(video: Path, folder: Path, extra: list[str]) -> str | None:
         return None
     text = (folder / "error.log").read_text()
     friendly = [ln for ln in text.splitlines() if ln.startswith("error:")]
-    return friendly[-1][len("error: "):] if friendly else (
+    return redact_paths(friendly[-1][len("error: "):]) if friendly else (
         "This video could not be analysed. Try an MP4 or AVI that plays in a normal player. Details are in "
         f"{(folder / 'error.log').relative_to(ROOT)}.")
 
@@ -160,8 +161,18 @@ def reason(alert: dict) -> str:
     return f"A posture rule ({cue.replace('_', ' ')}) held for {who}."
 
 
+def load_run(folder: Path) -> dict | None:
+    """A run's alerts.json, or None (with a message) when the run has been deleted from disk."""
+    if not (folder / "alerts.json").is_file():
+        st.warning(f"The run {folder.name} is no longer on this computer. Analyse the video again.")
+        return None
+    return json.loads((folder / "alerts.json").read_text())
+
+
 def show_run(folder: Path) -> None:
-    result = json.loads((folder / "alerts.json").read_text())
+    result = load_run(folder)
+    if result is None:
+        return
     top = top_level(result)
     if st.session_state.get("recorded"):
         st.info("Recorded run: processed earlier on this computer by the same pipeline.")
@@ -171,7 +182,10 @@ def show_run(folder: Path) -> None:
     if not n:
         st.caption("Nothing crossed an alert threshold. That is not proof that nothing happened.")
     video, chart = st.columns([1, 1])
-    video.video(str(folder / "annotated.mp4"))
+    if (folder / "annotated.mp4").is_file():
+        video.video(str(folder / "annotated.mp4"))
+    else:
+        video.warning("The annotated video of this run has been deleted. Run the analysis again to rebuild it.")
     with chart:
         st.markdown("**Scores over time** (dashed line: violence threshold)")
         st.altair_chart(score_chart(result, folder), use_container_width=True)
@@ -191,7 +205,10 @@ def details_tab() -> None:
         st.info("Analyse a clip first, then its alerts appear here.")
         return
     folder = Path(st.session_state["run"])
-    alerts = json.loads((folder / "alerts.json").read_text())["alerts"]
+    result = load_run(folder)
+    if result is None:
+        return
+    alerts = result["alerts"]
     if not alerts:
         st.info("The current run raised no alert.")
     for alert in alerts:
@@ -329,7 +346,7 @@ def review_tab() -> None:
                                    + f". Attachments: {', '.join(files) or 'none'}")
                         st.code(message)
                     except RuntimeError as exc:
-                        st.error(str(exc))
+                        st.error(redact_paths(str(exc)))
     if not found:
         st.info("No alerts yet. Analyse a video first.")
 

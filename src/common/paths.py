@@ -11,6 +11,7 @@ unmounted.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,14 @@ import yaml
 # Resolve repository root from `src/common/paths.py` -> repo root is two levels up.
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH: Path = PROJECT_ROOT / "configs" / "default.yaml"
+
+
+_FOLDERS = re.compile(r"""(?<![\w.~/-])/(?:[^/\s'",:;()\[\]]+/)+""")
+
+
+def redact_paths(text: str) -> str:
+    """Text safe to show or log: paths inside the repo become relative, other absolute paths lose their folders."""
+    return _FOLDERS.sub("", text.replace(f"{PROJECT_ROOT}/", ""))
 
 
 class ReadOnlyDataRootError(ValueError):
