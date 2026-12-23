@@ -25,7 +25,14 @@ SCORES = ("violence_score", "fall_score", "suspicious_score")
 
 
 def categories(alerts: list) -> list:
-    return sorted({(a["module"], a["level"]) for a in alerts})
+    """The highest level each module reached. Live mode keeps one incident per event and raises its level, and it
+    calls suspicious activity "Watch" where file analysis says "Potential"."""
+    best: dict[str, str] = {}
+    for a in alerts:
+        level = "Potential" if a["level"] == "Watch" else a["level"]
+        if a["module"] not in best or level == "Critical":
+            best[a["module"]] = level
+    return sorted(best.items())
 
 
 def main() -> None:

@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any, Mapping
 
 FIELDS = ("camera", "category", "module", "level", "started", "ended", "stream_start", "stream_end", "peak_score",
-          "threshold", "person", "attribution", "reason", "evidence", "model_version", "review", "reviewed_at")
+          "threshold", "person", "attribution", "reason", "evidence", "model_version", "review", "reviewed_at",
+          "acknowledged_at", "status", "notified")
+REVIEWS = ("confirmed", "false alarm")
 JSON_FIELDS = ("evidence",)
 
 
@@ -26,6 +28,10 @@ class IncidentStore:
         with self._lock, self.db:
             self.db.execute("CREATE TABLE IF NOT EXISTS incidents (id INTEGER PRIMARY KEY AUTOINCREMENT, "
                             + ", ".join(FIELDS) + ")")
+            have = {r["name"] for r in self.db.execute("PRAGMA table_info(incidents)")}
+            for name in FIELDS:  # a database from an older version gains the new columns
+                if name not in have:
+                    self.db.execute(f"ALTER TABLE incidents ADD COLUMN {name}")
 
     def add(self, **values: Any) -> int:
         names = [n for n in values if n in FIELDS]
@@ -60,6 +66,24 @@ class IncidentStore:
         with self._lock:
             rows = self.db.execute("SELECT * FROM incidents ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
         return [self._row(r) for r in rows]
+
+    def acknowledge(self, incident: int) -> bool:
+        """The operator has seen it. The first time is kept; False if there is no such incident."""
+        row = self.get(incident)
+        if row is None:
+            return False
+        if not row["acknowledged_at"]:
+            self.update(incident, acknowledged_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
+        return True
+
+    def review(self, incident: int, verdict: str) -> bool:
+        """The operator's verdict. It is only recorded; no model or threshold ever changes because of it."""
+        if verdict not in REVIEWS:
+            raise ValueError(f"verdict must be one of {REVIEWS}")
+        if not self.acknowledge(incident):
+            return False
+        self.update(incident, review=verdict, reviewed_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
+        return True
 
     def evidence_folder(self, incident: int) -> Path:
         return self.folder / "evidence" / f"incident_{incident}"

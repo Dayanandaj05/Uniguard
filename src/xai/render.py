@@ -10,7 +10,7 @@ import numpy as np
 EDGES = [(5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15),
          (12, 14), (14, 16), (0, 5), (0, 6)]
 MIN_WIDTH = 640  # smaller frames are enlarged so text and boxes stay legible
-COLOURS = {"Normal": (0, 160, 0), "Potential": (0, 165, 255), "Critical": (0, 0, 220)}
+COLOURS = {"Normal": (0, 160, 0), "Watch": (160, 110, 70), "Potential": (0, 165, 255), "Critical": (0, 0, 220)}
 
 
 RANK = {"Normal": 0, "Potential": 1, "Critical": 2}

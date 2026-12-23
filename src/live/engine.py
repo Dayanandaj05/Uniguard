@@ -25,6 +25,8 @@ from src.common.paths import redact_paths
 from src.live.buffers import DropQueue, TimedRing
 from src.live.evidence import Heat, person_heat, write_evidence
 from src.live.health import PictureHealth
+from src.live.incidents import MODULE_NAMES, Change, IncidentManager
+from src.live.notify import Notifier
 from src.live.sources import CaptureSource, Source
 from src.live.store import IncidentStore
 from src.live.tracklog import Tracked, on_every_frame, step_tracker, window_tracks
@@ -79,6 +81,10 @@ class Engine:
         self.picture = PictureHealth(self.health_cfg)
         self.tracker = tracker
         self.decider = self._new_decider()
+        self.incidents = IncidentManager(cfg["incidents"]["close_after_s"], tuple(cfg["incidents"]["watch_modules"]))
+        self.notifier = Notifier(cfg["telegram"])
+        self.to_notify: DropQueue = DropQueue(20)
+        self.history: deque[dict[str, Any]] = deque(maxlen=int(300 / float(cfg["windows"]["stride_seconds"])) + 1)
         self.stopping = threading.Event()
         self.decisions: deque[dict[str, Any]] = deque(maxlen=200)  # one per scored window, newest last
         self.timings: dict[str, deque[float]] = {k: deque(maxlen=2000) for k in
@@ -86,6 +92,7 @@ class Engine:
         self.counts = {"frames": 0, "tracked": 0, "windows": 0, "skipped_windows": 0, "reconnects": 0, "alerts": 0}
         self.latest: tuple[float, np.ndarray] | None = None
         self.latest_people: dict[str, tuple[list[float], np.ndarray]] = {}
+        self.live_heat: tuple[float, np.ndarray] | None = None  # (window end, map) of the last violence alert
         self.input_ended = False
         self.generation = 0  # raised after a gap in the input; the tracker then starts afresh
         self._tracker_generation = 0
@@ -107,6 +114,7 @@ class Engine:
             Worker("scoring", self._score, self.stopping),
             Worker("explain", self._explain, self.stopping),
             Worker("evidence", self._save, self.stopping),
+            Worker("notify", self._notify, self.stopping),
         ]
 
     # ---- life cycle -------------------------------------------------------
@@ -131,6 +139,8 @@ class Engine:
         if not self.workers[0].is_alive():
             self.source.close()
         if clean:
+            for change in self.incidents.close_all():
+                self.store.update(change.incident.row, status="closed")
             self._flush()
         return clean
 
@@ -311,37 +321,54 @@ class Engine:
             "track_id": window["track_id"], "why": window["why"], "violence_score": score,
             "fall_score": window["fall_score"], "suspicious_score": window.get("suspicious_score", 0.0),
             "people": len(tracked["track_ids"]), "frames": len(frames), "tracked_frames": n, "delay_s": now - job.ready})
-        for alert in alerts:
-            self._raise(alert, job, times)
+        self.history.append({"wall": now, "time": self.decisions[-1]["time"], "violence": score,
+                             "fall": window["fall_score"], "suspicious": window.get("suspicious_score", 0.0)})
+        reports = {name: dict(info, threshold=self._threshold(name, info)) for name, info in window["modules"].items()}
+        for change in self.incidents.update(job.end, reports):
+            self._apply(change, job, times)
         self._busy.discard("scoring")
 
-    def _threshold(self, alert: Mapping[str, Any]) -> float | None:
+    def _threshold(self, module: str, info: Mapping[str, Any]) -> float | None:
         th = self.models.thresholds
-        if alert["module"] == "Violence":
-            return th["violence_critical" if alert["level"] == "Critical" else "violence_potential"]
-        if alert["module"] == "Suspicious activity":
+        if module == "violence":
+            return th["violence_critical" if info["level"] == "Critical" else "violence_potential"]
+        if module == "suspicious":
             return th["suspicious"]
-        return th["fall"] if alert.get("cue") == "fall" else None
+        return th["fall"] if info.get("category") == "fall" else None
 
-    def _raise(self, alert: dict[str, Any], job: Job, times: list[float]) -> None:
-        """Store a new alert and send it on for evidence."""
-        alert["stream_s"] = job.end
-        scores = alert.get("expert_scores", {})
-        key = {"Violence": "violence", "Suspicious activity": "suspicious"}.get(alert["module"], "fall")
-        now = dt.datetime.now().isoformat(timespec="seconds")
-        incident = self.store.add(
-            camera=self.cfg["camera"]["name"], category=alert["category"], module=alert["module"], level=alert["level"],
-            started=now, ended=now, stream_start=alert.get("event_s", job.start), stream_end=job.end,
-            peak_score=scores.get(key), threshold=self._threshold(alert), person=str(alert.get("track_id") or ""),
-            attribution=alert.get("attribution", {}).get("attribution_label", ""), reason=alert["rule_fired"],
-            evidence={}, model_version=self.models.version)
-        self.counts["alerts"] += 1
-        if alert["module"] != "Violence":  # only the violence heatmap needs the window's frames again
+    def _apply(self, change: Change, job: Job, times: list[float]) -> None:
+        """Write one incident change to the log and ask for evidence and a message when it opens or gets worse."""
+        incident, now = change.incident, dt.datetime.now().isoformat(timespec="seconds")
+        if change.kind == "closed":
+            self.store.update(incident.row, status="closed")
+            return
+        values = {"category": incident.category, "level": incident.level, "ended": now, "stream_end": job.end,
+                  "peak_score": incident.peak_score, "threshold": incident.threshold, "person": incident.person,
+                  "reason": incident.reason, "status": "open"}
+        if change.kind == "opened":
+            incident.row = self.store.add(
+                camera=self.cfg["camera"]["name"], module=MODULE_NAMES[incident.module], started=now,
+                stream_start=incident.started, attribution=incident.attribution, evidence={},
+                model_version=self.models.version, **values)
+            self.counts["alerts"] += 1
+        else:
+            self.store.update(incident.row, **values)
+        if change.kind == "updated":
+            return
+        alert = {"module": MODULE_NAMES[incident.module], "level": incident.level, "category": incident.category,
+                 "track_id": change.info.get("person"), "rule_fired": incident.reason, "stream_s": job.end,
+                 "cue": incident.category if incident.module == "distress" else "",
+                 "event_s": change.info.get("event_s") if incident.module == "distress" else None,
+                 "expert_scores": {}, "timestamp": now, "attribution": {"attribution_label": incident.attribution}}
+        self.to_notify.put((incident.row, dict(alert)))
+        if incident.module == "suspicious":
+            alert["heat"] = self.decider.heat
+        if incident.module != "violence":  # only the violence heatmap needs the window's frames again
             job = replace(job, frames=job.frames[:1])
-        pending = Pending(incident, alert, job, times)
+        pending = Pending(incident.row, alert, job, times)
         self._pending.append(pending)
         skipped = self.to_explain.put(pending)
-        if skipped is not None:  # too many alerts at once: no heatmap for the oldest, but keep its clip
+        if skipped is not None:  # too many at once: no heatmap for the oldest, but keep its clip
             skipped.alert.pop("heat", None)
             self._queue_save(skipped)
 
@@ -350,6 +377,14 @@ class Engine:
         lost = self.to_save.put(pending)
         if lost is not None:
             self._pending.remove(lost)
+
+    def _notify(self) -> None:
+        item = self.to_notify.get()
+        if item is None:
+            return
+        done = self.notifier.offer(*item)
+        if done:
+            self.store.update(item[0], notified=done)
 
     # ---- explanation and evidence ----------------------------------------
     def _explain(self) -> None:
@@ -367,6 +402,7 @@ class Engine:
             elif item.alert["module"] == "Violence":
                 picks, cams = self.models.heat([f for _, f in item.job.frames])
                 item.heat = Heat(np.asarray([item.job.frames[p][0] for p in picks]), cams)
+                self.live_heat = (item.job.end, cams.max(0).astype(np.float32))
         finally:  # evidence is saved even when the heatmap fails
             self.timings["explain"].append(time.perf_counter() - began)
             self._queue_save(item)
@@ -443,16 +479,19 @@ class Engine:
         now = time.monotonic()
         state = self.camera_state(now)
         last = self.decisions[-1] if self.decisions else None
+        worst = self.incidents.worst()
         level = None
         if last is not None and state in ("LIVE", "ENDED"):
-            level = last["level"]
-        elif last is not None and state == "DELAYED" and last["level"] != "Normal":
-            level = last["level"]  # an alarm is not withdrawn just because the next decision is late
+            level = worst.level if worst else "Normal"
+        elif worst is not None and state == "DELAYED":
+            level = worst.level  # an alarm is not withdrawn just because the next decision is late
         seconds = max(now - self._started, 1e-6)
         return {
             "timestamp": dt.datetime.now().isoformat(timespec="seconds"), "camera": self.cfg["camera"]["name"],
             "source": self.source.label, "state": state, "level": level, "decision": last,
             "delay_s": None if last is None else round(last["delay_s"], 2),
+            "current_incident": None if worst is None else worst.row,
+            "open_incidents": [i.row for i in list(self.incidents.open.values())],
             "decision_age_s": None if last is None else round(now - last["wall"], 1),
             "frame_age_s": None if self._last_frame is None else round(now - self._last_frame, 1),
             "uptime_s": round(seconds, 1), "counts": dict(self.counts),

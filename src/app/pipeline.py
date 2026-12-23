@@ -48,7 +48,7 @@ class WindowDecider:
         self.reported: dict[tuple[str, str], float] = {}  # (posture, track) -> when last seen
         self.suspicious_active: float | None = None  # end time of the last window with suspicious behaviour
         self.fall_active: float | None = None  # end time of the last window with a fall
-        self.previous: dict[str, Any] | None = None
+        self.heat: Mapping[str, Any] | None = None  # per-person heatmaps of the last suspicious window
 
     def step(self, i: int, tracked: Mapping[str, Any], s: int, e: int, t: float, v_score: float | None,
              attn: "np.ndarray | None" = None, violence_name: str | None = None,
@@ -131,10 +131,36 @@ class WindowDecider:
                   int(s + np.linspace(0, e - s - 1, len(attn)).round()[int(np.argmax(attn))])}
         if event is not None:
             window.update(event, before=base)
+
+        # each module's own view of this window (the live engine builds incidents from these)
+        first_cue = None if posture_who is None else postures[posture_who][0]
+        window["modules"] = {
+            "violence": {"level": v_step.level, "category": "violence", "score": v_score, "reason": why,
+                         "person": attribution["track_id"], "attribution": attribution["attribution_label"],
+                         "event_s": t - (e - s) / fps if fps else t},
+            "distress": {"level": "Normal", "category": None},
+            "suspicious": {"level": "Normal", "category": None}}
+        if fall_who is not None:
+            window["modules"]["distress"] = {
+                "level": "Critical", "category": "fall", "score": float(fall_score), "person": fall_who,
+                "reason": event["why"], "attribution": "heuristic attribution",
+                "event_s": t - (e - event["event_frame"]) / fps}
+        elif first_cue is not None:
+            window["modules"]["distress"] = {
+                "level": "Potential", "category": first_cue, "score": None, "person": posture_who,
+                "reason": f"{first_cue} held by ID {posture_who}", "attribution": "person whose posture fired",
+                "event_s": t - (e - onset(posture_who, first_cue)) / fps}
         if people is not None:  # paper 3: scored person by person, so no guessing who
             window["suspicious_score"] = max((r["p"] for r in people.values()), default=0.0)  # for the chart only
             hot = {tid: r for tid, r in people.items() if r["p"] >= suspicious_threshold}
             if hot:  # one incident however many tracker IDs it passes through
+                best = max(hot, key=lambda k: hot[k]["p"])
+                self.heat = hot[best]
+                window["modules"]["suspicious"] = {
+                    "level": "Potential", "category": hot[best]["class"], "score": float(hot[best]["p"]),
+                    "person": best, "event_s": t - (e - s) / fps if fps else t, "attribution": "scored individually",
+                    "reason": f"suspicious behaviour by ID {best} (score {hot[best]['p']:.2f}, "
+                              f"closest class {hot[best]['class'].lower()})"}
                 new = self.suspicious_active is None or t - self.suspicious_active >= scene.cfg.cooldown_seconds
                 self.suspicious_active = t
                 if new:

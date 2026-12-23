@@ -32,6 +32,15 @@ health:
   reconnect_max_s: 30.0         # longest wait between reconnects
   read_timeout_s: 5.0           # RTSP: give up a blocked open or read after this
 
+incidents:
+  close_after_s: 30.0           # an incident closes after this long without its module reporting anything
+  watch_modules: [suspicious]   # shown as "Watch": never sounds, never sends a message
+
+telegram:
+  send: false                   # false = dry run: the message is only logged. Real sending needs a token in .env
+  min_level: Potential          # Potential or Critical
+  max_per_hour: 12              # further messages in the hour are held back and noted on the incident
+
 evidence:
   before_s: 5.0                 # video kept before the alert
   after_s: 5.0                  # and after it
