@@ -278,7 +278,8 @@ PARTS = [
 def how_tab() -> None:
     pipeline, parts = PIPELINE, PARTS
     if VIDEOMAE:
-        pipeline = pipeline.replace("CATA MobileNetV2-BiLSTM", "fine-tuned VideoMAE-Base")
+        pipeline = (pipeline.replace("CATA MobileNetV2-BiLSTM", "fine-tuned VideoMAE-Base")
+                    .replace("person image, Grad-CAM", "person image, heatmap"))
         parts = [("Paper 1: violence", "A fine-tuned VideoMAE-Base video transformer replaces the paper's MobileNetV2 and "
                   "attention design (a stated change; the CATA reproduction is the fallback)."), *PARTS[1:]]
     st.graphviz_chart(pipeline, use_container_width=True)
