@@ -35,3 +35,11 @@
 - "Alert within 3 s" is from the window's end. Violence also needs two windows in a row, so after a fight starts the
   alert takes up to about 5 s plus this delay.
 - Scope: one 720p camera and at most a few people. Crowded scenes cost more per frame and were not stress-tested.
+
+## Stage 6 step 2: what the strong fall model's false alarms have in common (24 Dec)
+`python scripts/study_fall_false_alarms.py --videos G419 G421 G420 --out outputs/experiments/2026-12-24_fall_fp_study/summary.json`
+On normal MEVA footage from three cameras it flags 76 of 103 tracked people. The suspected causes do not explain it:
+flagged and unflagged people have the same visible joints (median 14.6 vs 14.5 of 17), similar size (282 vs 263 px
+tall, only 4 of 103 are under 160 px) and similar tracker jumps; flagged people have their legs MORE often visible.
+So a quality gate ("unknown" for unclear people) cannot fix it: the model and its 85% recall threshold do not fit
+this footage. Real normal footage as training negatives (step 4) is the thing to try.
