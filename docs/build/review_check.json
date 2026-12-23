@@ -1,0 +1,96 @@
+{
+ "data_source": "local files uploaded to the review server",
+ "cancel": {
+  "file": "4_normal_at_home.mp4",
+  "state": "cancelled",
+  "processes_left": 0
+ },
+ "files": [
+  {
+   "file": "4_normal_at_home.mp4",
+   "state": "done",
+   "seconds": 27.3,
+   "message": null,
+   "duration_s": 11.39,
+   "flagged": [],
+   "scene": {
+    "score": 0.007,
+    "anomalous": false
+   },
+   "scene_error": null,
+   "annotated_video": true
+  },
+  {
+   "file": "one_second.mp4",
+   "state": "done",
+   "seconds": 18.2,
+   "message": null,
+   "duration_s": 1.0,
+   "flagged": [],
+   "scene": {
+    "score": 0.0,
+    "anomalous": false
+   },
+   "scene_error": null,
+   "annotated_video": true
+  },
+  {
+   "file": "one_frame.mp4",
+   "state": "done",
+   "seconds": 18.2,
+   "message": null,
+   "duration_s": 0.03,
+   "flagged": [],
+   "scene": {
+    "score": 0.0,
+    "anomalous": false
+   },
+   "scene_error": null,
+   "annotated_video": true
+  },
+  {
+   "file": "random_bytes.mp4",
+   "state": "failed",
+   "seconds": 3.1,
+   "message": "cannot read this video (no frames decoded: input.mp4). Use an MP4 or AVI that plays in a normal player."
+  },
+  {
+   "file": "truncated.mp4",
+   "state": "failed",
+   "seconds": 3.1,
+   "message": "cannot read this video (no frames decoded: input.mp4). Use an MP4 or AVI that plays in a normal player."
+  },
+  {
+   "file": "2018-03-05.11-20-01.11-25-01.school.G420.avi",
+   "state": "done",
+   "seconds": 233.5,
+   "message": null,
+   "duration_s": 300.0,
+   "flagged": [],
+   "scene": {
+    "score": 0.337,
+    "anomalous": false
+   },
+   "scene_error": null,
+   "annotated_video": true
+  },
+  {
+   "file": "Shoplifting006_x264.mp4",
+   "state": "done",
+   "seconds": 109.2,
+   "message": null,
+   "duration_s": 105.2,
+   "flagged": [
+    "Watch Suspicious activity",
+    "Potential Violence"
+   ],
+   "scene": {
+    "score": 1.0,
+    "anomalous": true
+   },
+   "scene_error": null,
+   "annotated_video": true
+  }
+ ],
+ "browser_console_errors": []
+}

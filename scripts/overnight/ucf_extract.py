@@ -23,6 +23,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ucf_features import ARCHIVES, BASE, CLASSES, SEGMENTS, fetch, read_frames, wanted  # noqa: E402
 
 
+def segment_features(seg: np.ndarray, vmae, clip, device: str, progress=None) -> "tuple[np.ndarray, np.ndarray]":
+    """[32, 16, 224, 224, 3] RGB segments -> (VideoMAE [32, 768], CLIP [32, 512]) float16, in the models' precision.
+
+    Used by the Kaggle extraction that produced the training features and by the review of an uploaded recording.
+    """
+    import torch
+
+    dtype = next(vmae.parameters()).dtype
+
+    def normalise(x: np.ndarray, mean, std):
+        t = torch.from_numpy(x.copy()).to(device).permute(0, 3, 1, 2).to(dtype) / 255.0
+        return (t - torch.tensor(mean, device=device).view(1, 3, 1, 1).to(dtype)) / torch.tensor(std, device=device).view(1, 3, 1, 1).to(dtype)
+
+    with torch.no_grad():
+        flat = seg.reshape(-1, 224, 224, 3)
+        v = []
+        for i in range(0, SEGMENTS, 8):
+            x = normalise(flat[i * 16:(i + 8) * 16], (0.485, 0.456, 0.406), (0.229, 0.224, 0.225))
+            v.append(vmae(pixel_values=x.reshape(-1, 16, 3, 224, 224)).last_hidden_state.mean(1).float().cpu().numpy())
+            if progress:
+                progress((i + 8) / SEGMENTS * 0.8)
+        c = normalise(seg[:, ::4].reshape(-1, 224, 224, 3), (0.48145466, 0.4578275, 0.40821073),
+                      (0.26862954, 0.26130258, 0.27577711))
+        c = torch.cat([clip(pixel_values=c[i:i + 64]).image_embeds for i in range(0, len(c), 64)])
+    return np.concatenate(v).astype(np.float16), c.reshape(SEGMENTS, 4, -1).float().mean(1).cpu().numpy().astype(np.float16)
+
+
 def training_normals(train_list: str, work: Path, n: int = 200):
     """The training normals of person_ucf.py (same list, size limit, seed and count), read from the large archive."""
     from ucf_normal import ARCHIVE, RangeFile, http_range
@@ -58,21 +85,8 @@ def main() -> None:
     vmae = vmae.half().eval().to(device)
     clip = CLIPVisionModelWithProjection.from_pretrained("openai/clip-vit-base-patch16").half().eval().to(device)
 
-    def normalise(x: np.ndarray, mean, std):
-        t = torch.from_numpy(x.copy()).to(device).permute(0, 3, 1, 2).half() / 255.0
-        return (t - torch.tensor(mean, device=device).view(1, 3, 1, 1).half()) / torch.tensor(std, device=device).view(1, 3, 1, 1).half()
-
-    @torch.no_grad()
     def features(seg: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        flat = seg.reshape(-1, 224, 224, 3)
-        v = []
-        for i in range(0, SEGMENTS, 8):
-            x = normalise(flat[i * 16:(i + 8) * 16], (0.485, 0.456, 0.406), (0.229, 0.224, 0.225))
-            v.append(vmae(pixel_values=x.reshape(-1, 16, 3, 224, 224)).last_hidden_state.mean(1).float().cpu().numpy())
-        c = normalise(seg[:, ::4].reshape(-1, 224, 224, 3), (0.48145466, 0.4578275, 0.40821073),
-                      (0.26862954, 0.26130258, 0.27577711))
-        c = torch.cat([clip(pixel_values=c[i:i + 64]).image_embeds for i in range(0, len(c), 64)])
-        return np.concatenate(v).astype(np.float16), c.reshape(SEGMENTS, 4, -1).float().mean(1).cpu().numpy().astype(np.float16)
+        return segment_features(seg, vmae, clip, device)
 
     work, out = Path(a.work), Path(a.out)
     work.mkdir(parents=True, exist_ok=True)

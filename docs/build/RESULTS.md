@@ -60,3 +60,23 @@ The footage is short: a count of 0 is still compatible with about 4.5 false alar
 about 0.4 to 11 an hour (95%, Poisson). No level was changed: the only noisy category, suspicious activity, is already
 at Watch. One crowded video (G421) made tracking drop about 2,000 of 9,000 frames (22%) in both runs; no scoring
 window was skipped, but speed depends on how many people are in view.
+
+## Stage 5: review of a recording (24 Dec)
+Parity of the scene model on this Mac against the features it was trained on
+(`python scripts/scene_parity.py cache/demo_candidates/{Shoplifting006,Burglary014}_x264.mp4 --out docs/build/scene_parity.json`,
+2 UCF-Crime training videos; the brief asks for 5, see HUMAN_TODO): feature cosine similarity at least 0.999 (VideoMAE)
+and 0.993 (CLIP), video score within 0.022 logits, segment scores within 0.75 logits, same decision on both.
+
+Real uploads (`python scripts/review_check.py`, `docs/build/review_check.json`):
+
+| File | Outcome | Time |
+|---|---|---|
+| normal, 11 s | nothing flagged, scene 0.007 | 27 s |
+| 1 s and 1 frame | nothing flagged (scene model answered 0.0; it now refuses under 5 s) | 18 s |
+| random bytes, truncated MP4 | plain "cannot read this video" | 3 s |
+| normal surveillance, 5 min | nothing flagged, scene 0.337 (not marked) | 3.9 min |
+| shoplifting, 105 s (a TRAINING video of the scene model, so no evidence of accuracy) | Watch suspicious, Potential violence, scene 1.0 | 1.8 min |
+| cancel after 8 s | cancelled, no process left | |
+
+The annotated video is written by the file pipeline and calls suspicious activity "Potential"; the screens call it
+"Watch".

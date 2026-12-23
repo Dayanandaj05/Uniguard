@@ -26,3 +26,10 @@
      by more than one person if possible. Stay on the floor for 3 seconds. Stop if anyone is uncomfortable.
    - Put the files in cache/own_falls/ named PLACE_PERSON_normal_01.mp4 or PLACE_PERSON_fall_01.mp4
      (for example room1_p2_fall_03.mp4). They stay on this Mac and are never committed.
+
+5. Finish the scene-model parity check (stage 5). The brief asks for 5 videos; only 2 UCF-Crime training videos are on
+   this Mac (both passed, docs/build/scene_parity.json) and the build does not download data. Put 3 more TRAINING
+   videos (original names, e.g. one normal, one assault, one robbery; none from the test list) in
+   cache/demo_candidates/ and run:
+       source .venv/bin/activate && python scripts/scene_parity.py cache/demo_candidates/*_x264.mp4 --out docs/build/scene_parity.json
+   The script refuses any video that is not in the training split.

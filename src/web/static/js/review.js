@@ -76,6 +76,7 @@ function results(job) {
     h("div", { class: "moments" },
       h("h2", {}, r.moments.length ? `${r.moments.length} flagged ${r.moments.length === 1 ? "moment" : "moments"}` : "Nothing flagged"),
       r.moments.length ? null : h("p", { class: "muted" }, "No score crossed an alert threshold. That does not prove nothing happened."),
+      r.duration < 5 ? h("p", {}, "This recording is shorter than one 5-second window, so very little can be concluded from it.") : null,
       r.moments.map((m) => h("button", { type: "button", onclick: () => jump(m.seconds) },
         chip(m.level), ` ${headline(m)} at ${stamp(m.seconds)}`, h("br"), h("span", { class: "muted" }, m.reason))),
       h("p", { class: "note" }, `${r.windows.length} ${r.windows.length === 1 ? "window" : "windows"} of up to 5 seconds over ${stamp(r.duration)}.`)));

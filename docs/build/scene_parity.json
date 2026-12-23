@@ -1,0 +1,25 @@
+{
+ "data_source": "UCF-Crime training videos on this computer",
+ "device": "mps",
+ "threshold_logit": -0.21890128124505281,
+ "rows": [
+  {
+   "video": "Shoplifting006_x264.mp4",
+   "videomae_cosine_min": 0.99926,
+   "clip_cosine_min": 0.99793,
+   "logit_local": 11.047,
+   "logit_training_features": 11.028,
+   "max_segment_logit_difference": 0.413,
+   "same_decision": true
+  },
+  {
+   "video": "Burglary014_x264.mp4",
+   "videomae_cosine_min": 0.99888,
+   "clip_cosine_min": 0.99335,
+   "logit_local": 10.406,
+   "logit_training_features": 10.384,
+   "max_segment_logit_difference": 0.744,
+   "same_decision": true
+  }
+ ]
+}
