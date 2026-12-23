@@ -1,11 +1,12 @@
-# Pre-registration: UCF-Crime test (written before the read, 23 Dec 2026)
-One read of the authors' anomaly test list, chosen classes (196 videos after removing the duplicate Normal 937).
+# Pre-registration: RWF-2000 violence test (written by scripts/overnight/driver.py before the read)
+Written 2026-12-23 05:17 IST. Exactly one read of the official RWF-2000 `val` folder (400 clips) follows.
 
-- Task: normal vs suspicious, one score per video.
-- Model: top-3 multiple-instance pooling over 32 segments, features VideoMAE-Base (Kinetics) + CLIP ViT-B/16 (`both_topk`);
-  mean logit of the 15 fold models (5 folds x 3 seeds). Code: scripts/overnight/ucf_mil.py.
-- Threshold -0.218901 on the logit: best balanced accuracy on out-of-fold training scores (0.9314, AUC 0.979, n = 550).
-- Lead metrics: balanced accuracy and recall (always answering "anomalous" or "normal" scores 0.50 balanced).
-- Folds are stratified by class over videos (the known duplicate videos were removed first).
+- PRIMARY: one model trained on all 1600 official-train clips for 8 epochs (8-epoch cosine schedule).
+- SECONDARY: mean probability of the 5 cross-validation fold models at the same epoch.
+- Model: MCG-NJU/videomae-base-finetuned-kinetics, all layers fine-tuned, head `mean`, person-union crop: False.
+- Preprocessing: 16 uniform frames of 32 cached frames, whole frame resized to 224x224, ImageNet normalisation; flip
+  averaging: False.
+- Threshold 0.489998: best accuracy on the out-of-fold scores (OOF accuracy 0.9450, AUC 0.9750).
 - Reported whatever the result; no second attempt.
-- Earlier reads of this test list: e4_person_crime and e4_person_live_threshold (17 Dec); e3_ucf.
+- Earlier reads of this test set (audit): 16 Dec BiLSTM heads, 16 Dec pretrained VideoMAE, 18 Dec frozen system (which
+  included a VideoMAE-Base fine-tuned on our train split: AUC 0.990, accuracy 0.953), 20 Dec CATA + CLIP ensemble.

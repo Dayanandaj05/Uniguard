@@ -118,6 +118,8 @@ Task: normal vs anomalous, one score per video, authors' test list (chosen class
   e4_person_crime and e4_person_live_threshold; CAUCAFall about four times. Tonight: one read of RWF test and one of
   UCF test, each after a committed pre-registration. CLAUDE.md said no further RWF reads; your overnight instruction
   replaced that. No demo choice or threshold was made on test data.
+- The violence pre-registration committed before the read (commit 3102432, 05:17) is docs/PREREG_overnight.md. The same
+  text in outputs/overnight/PREREG.md, the path your rule names, was only committed after the read.
 - RWF is one dataset from web surveillance footage; 96% there does not show it works on a campus camera.
 - The first thresholds of demo-new (0.519 / 0.946) were computed with a scorer whose frame preparation differed from
   training. Fixed (parity with Kaggle within 0.005 on 3 training clips) and recomputed under the same rule; test numbers
