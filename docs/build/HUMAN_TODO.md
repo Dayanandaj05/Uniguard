@@ -38,3 +38,10 @@
    on CAUCAFall normal clips. The older 60% / 6% judges whole clips and is not how the system runs. The Streamlit
    dashboard still shows only the whole-clip figure (it reads configs/demo_results*.json, which the build does not
    overwrite); say if you want it changed.
+
+7. Run the 6-hour stability test (stage 7). It could not be done: the Mac was on battery (49% at 04:33).
+   Plug in the charger, close other heavy apps, then in Terminal:
+       cd ~/unigaurd && git checkout live-v2 && scripts/soak.sh --hours 6
+   Leave it overnight and use the Mac for nothing else. It writes docs/build/soak_6h.json. Good result: "ended_cleanly"
+   true, every fault "recovered" true, all events caught, memory "slope_per_hour" near 0, "power" only "AC".
+   If it is cut off: python scripts/soak.py --report cache/soak/<folder>

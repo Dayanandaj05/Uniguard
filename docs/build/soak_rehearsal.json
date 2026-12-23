@@ -1,0 +1,142 @@
+{
+ "data_source": "soak test: MEVA normal footage looped, staged demo clips, injected faults",
+ "folder": "cache/soak/20261224-030217",
+ "hours": 1.5,
+ "ended_cleanly": true,
+ "power": [
+  "battery"
+ ],
+ "unique_normal_hours": 0.629,
+ "false_incidents_on_unique_normal_footage": {
+  "Distress (Potential)": {
+   "count": 1,
+   "per_hour": 1.59
+  },
+  "Suspicious activity (Watch)": {
+   "count": 1,
+   "per_hour": 1.59
+  }
+ },
+ "false_incidents_all_passes": 5,
+ "events": {
+  "Distress": {
+   "inserted": 6,
+   "caught": 6
+  },
+  "Violence": {
+   "inserted": 6,
+   "caught": 6
+  },
+  "Suspicious activity": {
+   "inserted": 5,
+   "caught": 5
+  }
+ },
+ "faults": [
+  {
+   "kind": "fault",
+   "fault": "camera_lost",
+   "stream_s": 540.0466666668308,
+   "seconds": 60,
+   "restarts_before": 0,
+   "states": [
+    "LIVE",
+    "OFFLINE",
+    "DELAYED"
+   ],
+   "recovered": true,
+   "recovery_s": 6.8,
+   "restarts": 0
+  },
+  {
+   "kind": "fault",
+   "fault": "frozen",
+   "stream_s": 1620.4167577907406,
+   "seconds": 30,
+   "restarts_before": 0,
+   "states": [
+    "LIVE",
+    "FROZEN",
+    "DELAYED"
+   ],
+   "recovered": true,
+   "recovery_s": 1.6,
+   "restarts": 0
+  },
+  {
+   "kind": "fault",
+   "fault": "worker_crash",
+   "stream_s": 2720.4634244564068,
+   "seconds": 0,
+   "restarts_before": 0,
+   "states": [
+    "LIVE"
+   ],
+   "recovered": true,
+   "recovery_s": 4.1,
+   "restarts": 1
+  },
+  {
+   "kind": "fault",
+   "fault": "storage_full",
+   "stream_s": 3800.5767577887577,
+   "seconds": 300,
+   "restarts_before": 1,
+   "used_mb_before": 58.6,
+   "states": [
+    "LIVE"
+   ],
+   "used_mb_lowest": 26.8,
+   "recovered": true,
+   "recovery_s": 0.3,
+   "restarts": 0,
+   "used_mb_after": 26.8
+  },
+  {
+   "kind": "fault",
+   "fault": "camera_lost",
+   "stream_s": 4881.103424465053,
+   "seconds": 60,
+   "restarts_before": 1,
+   "states": [
+    "LIVE",
+    "OFFLINE",
+    "DELAYED"
+   ],
+   "recovered": true,
+   "recovery_s": 9.3,
+   "restarts": 0
+  }
+ ],
+ "memory_mb": {
+  "first_fifth": 3368,
+  "last_fifth": 3450,
+  "max": 4172,
+  "slope_per_hour": 42.5,
+  "mps_first_fifth": 1238,
+  "mps_last_fifth": 1245
+ },
+ "speed": {
+  "delay_median_s": {
+   "first_fifth": 0.425,
+   "last_fifth": 0.424
+  },
+  "track_median_s": {
+   "first_fifth": 0.0194,
+   "last_fifth": 0.0175
+  },
+  "tracked": {
+   "first_fifth": 1785,
+   "last_fifth": 1787
+  }
+ },
+ "worker_restarts": 1,
+ "workers_alive_at_end": 6,
+ "disk_mb_max": 58.6,
+ "client": {
+  "status": 10612,
+  "status_errors": 0,
+  "video_bytes": 5783513928,
+  "video_errors": 0
+ }
+}

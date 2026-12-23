@@ -101,3 +101,21 @@ over time lowered recall in every pair at these thresholds. Out-of-fold recall o
 **Correction found here:** the CAUCAFall figures quoted for the live fall model (60% caught, 6% false alarms) judge
 each 10-second clip as a whole. Judged in 5-second windows, as the pipeline and live mode actually do, the same model
 and threshold give **66% and 28%**. The Performance screen now shows both.
+
+## Stage 7: stability, 1.5 h rehearsal ON BATTERY (24 Dec). The 6 h plugged-in run is NOT RUN
+`scripts/soak.sh --hours 1.5 --fault-minutes 18 --out docs/build/soak_rehearsal.json` (whole system with the web
+server, one status client and one video client; 40 min of MEVA looped, a staged clip every 5 minutes).
+
+| Measure | Result |
+|---|---|
+| Crashes; workers alive at the end | none; 6 of 6 (1 restart, the injected crash) |
+| Staged events caught (fall / violence / suspicious) | 6/6, 6/6, 5/5 (clips partly used in training or validation: shows it keeps working, not accuracy) |
+| False incidents on 0.63 h of unique normal footage | 1 posture alert, 1 suspicious "watch" (1.6 an hour each); no violence, no fall |
+| Recovery: camera lost 60 s (twice) / frozen 30 s / worker crash / storage limit | 6.8 and 9.3 s / 1.6 s / 4.1 s / old evidence deleted (59 to 27 MB), stayed LIVE |
+| Memory (resident), 10-minute medians | 2.8 GB at start, 3.40 GB at 20 min, 3.45 GB at 90 min; peak 4.2 GB |
+| Decision delay, first / last fifth (median) | 0.43 / 0.42 s |
+| Frames dropped before tracking | 5,044, mostly in one crowded video; no scoring window dropped |
+| Power | battery 70% to 50%, about 13% an hour |
+
+Limits: 1.5 h, not overnight; on battery; heat over many hours not seen; one camera; the storage limit was simulated
+by lowering the setting, not by filling the disk.
