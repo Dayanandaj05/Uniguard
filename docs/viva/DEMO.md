@@ -24,5 +24,6 @@ For review of a recording, start `scripts/live.sh` with no source (it is refused
 ## If something fails
 - Live view does not start: `git checkout demo-today && UNIGUARD_DEMO=configs/demo_new.yaml scripts/demo.sh` (the
   earlier Streamlit dashboard).
-- Nothing starts: play the recorded video in `demo/recording_live/`, and say it is a recording.
+- Nothing starts: play `demo/recording_live/1_fall.webm` and `2_violence.webm` (in a browser), and say they are
+  recordings of a real run made on 24 Dec. Remake them with `python scripts/record_demo.py`.
 - "Port in use": add `--port 8702`.

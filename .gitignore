@@ -23,3 +23,6 @@ outputs/
 .claude/settings.local.json
 demo/clips/
 demo/recording/
+
+# backup demo videos: made locally, never committed
+demo/recording_live/

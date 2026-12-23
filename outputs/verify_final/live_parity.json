@@ -1,0 +1,372 @@
+{
+ "data_source": "demo/clips replayed in real time",
+ "rows": [
+  {
+   "config": "demo_new",
+   "clip": "1_violence_in_a_cafe",
+   "file_alerts": [
+    [
+     "Violence",
+     "Critical"
+    ]
+   ],
+   "live_alerts": [
+    [
+     "Violence",
+     "Critical"
+    ]
+   ],
+   "same_category": true,
+   "windows_file": 1,
+   "windows_live": 1,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0
+   },
+   "frames": 150,
+   "tracked_frames": 150,
+   "max_delay_s": 0.51,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": [
+    [
+     "clip",
+     "heatmap",
+     "key_frame",
+     "person"
+    ]
+   ]
+  },
+  {
+   "config": "demo_new",
+   "clip": "2_fall_in_a_coffee_room",
+   "file_alerts": [
+    [
+     "Distress",
+     "Critical"
+    ]
+   ],
+   "live_alerts": [
+    [
+     "Distress",
+     "Critical"
+    ]
+   ],
+   "same_category": true,
+   "windows_file": 2,
+   "windows_live": 2,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0117,
+    "suspicious_score": 0.0
+   },
+   "frames": 181,
+   "tracked_frames": 180,
+   "max_delay_s": 0.59,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": [
+    [
+     "clip",
+     "key_frame",
+     "person"
+    ]
+   ]
+  },
+  {
+   "config": "demo_new",
+   "clip": "3_suspicious_activity_in_a_shop",
+   "file_alerts": [
+    [
+     "Suspicious activity",
+     "Potential"
+    ]
+   ],
+   "live_alerts": [
+    [
+     "Suspicious activity",
+     "Potential"
+    ]
+   ],
+   "same_category": true,
+   "windows_file": 7,
+   "windows_live": 7,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0004
+   },
+   "frames": 600,
+   "tracked_frames": 583,
+   "max_delay_s": 0.65,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": [
+    [
+     "clip",
+     "key_frame",
+     "person"
+    ]
+   ]
+  },
+  {
+   "config": "demo_new",
+   "clip": "4_normal_at_home",
+   "file_alerts": [],
+   "live_alerts": [],
+   "same_category": true,
+   "windows_file": 4,
+   "windows_live": 4,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0021
+   },
+   "frames": 340,
+   "tracked_frames": 338,
+   "max_delay_s": 0.62,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": []
+  },
+  {
+   "config": "demo_new",
+   "clip": "5_normal_street_at_night",
+   "file_alerts": [],
+   "live_alerts": [],
+   "same_category": true,
+   "windows_file": 1,
+   "windows_live": 1,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0
+   },
+   "frames": 150,
+   "tracked_frames": 150,
+   "max_delay_s": 0.45,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": []
+  },
+  {
+   "config": "demo_new",
+   "clip": "6_missed_fight_failure_case",
+   "file_alerts": [
+    [
+     "Violence",
+     "Critical"
+    ]
+   ],
+   "live_alerts": [
+    [
+     "Violence",
+     "Critical"
+    ]
+   ],
+   "same_category": true,
+   "windows_file": 1,
+   "windows_live": 1,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0
+   },
+   "frames": 150,
+   "tracked_frames": 150,
+   "max_delay_s": 0.5,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": [
+    [
+     "clip",
+     "heatmap",
+     "key_frame",
+     "person"
+    ]
+   ]
+  },
+  {
+   "config": "demo",
+   "clip": "1_violence_in_a_cafe",
+   "file_alerts": [
+    [
+     "Violence",
+     "Critical"
+    ]
+   ],
+   "live_alerts": [
+    [
+     "Violence",
+     "Critical"
+    ]
+   ],
+   "same_category": true,
+   "windows_file": 1,
+   "windows_live": 1,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0
+   },
+   "frames": 150,
+   "tracked_frames": 150,
+   "max_delay_s": 1.04,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": [
+    [
+     "clip",
+     "heatmap",
+     "key_frame",
+     "person"
+    ]
+   ]
+  },
+  {
+   "config": "demo",
+   "clip": "2_fall_in_a_coffee_room",
+   "file_alerts": [
+    [
+     "Distress",
+     "Critical"
+    ]
+   ],
+   "live_alerts": [
+    [
+     "Distress",
+     "Critical"
+    ]
+   ],
+   "same_category": true,
+   "windows_file": 2,
+   "windows_live": 2,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0
+   },
+   "frames": 181,
+   "tracked_frames": 181,
+   "max_delay_s": 1.16,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": [
+    [
+     "clip",
+     "key_frame",
+     "person"
+    ]
+   ]
+  },
+  {
+   "config": "demo",
+   "clip": "3_suspicious_activity_in_a_shop",
+   "file_alerts": [
+    [
+     "Suspicious activity",
+     "Potential"
+    ]
+   ],
+   "live_alerts": [
+    [
+     "Suspicious activity",
+     "Potential"
+    ]
+   ],
+   "same_category": true,
+   "windows_file": 7,
+   "windows_live": 7,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0002
+   },
+   "frames": 600,
+   "tracked_frames": 584,
+   "max_delay_s": 1.37,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": [
+    [
+     "clip",
+     "key_frame",
+     "person"
+    ]
+   ]
+  },
+  {
+   "config": "demo",
+   "clip": "4_normal_at_home",
+   "file_alerts": [],
+   "live_alerts": [],
+   "same_category": true,
+   "windows_file": 4,
+   "windows_live": 4,
+   "max_score_difference": {
+    "violence_score": 0.0002,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0
+   },
+   "frames": 340,
+   "tracked_frames": 338,
+   "max_delay_s": 1.16,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": []
+  },
+  {
+   "config": "demo",
+   "clip": "5_normal_street_at_night",
+   "file_alerts": [],
+   "live_alerts": [],
+   "same_category": true,
+   "windows_file": 1,
+   "windows_live": 1,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0
+   },
+   "frames": 150,
+   "tracked_frames": 150,
+   "max_delay_s": 0.94,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": []
+  },
+  {
+   "config": "demo",
+   "clip": "6_missed_fight_failure_case",
+   "file_alerts": [],
+   "live_alerts": [],
+   "same_category": true,
+   "windows_file": 1,
+   "windows_live": 1,
+   "max_score_difference": {
+    "violence_score": 0.0,
+    "fall_score": 0.0,
+    "suspicious_score": 0.0
+   },
+   "frames": 150,
+   "tracked_frames": 150,
+   "max_delay_s": 1.12,
+   "finished": true,
+   "clean_stop": true,
+   "worker_restarts": 0,
+   "evidence": []
+  }
+ ]
+}
