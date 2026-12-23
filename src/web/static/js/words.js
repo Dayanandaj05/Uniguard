@@ -1,0 +1,33 @@
+// What each alert means for the person watching, in plain words.
+const POSTURES = { "lying down": "Person lying down", "hands covering face": "Person covering their face",
+  "raising hands": "Person with both hands raised", crouching: "Person crouching" };
+
+export function headline(incident) {
+  if (incident.module === "Violence") return incident.level === "Critical" ? "Violence" : "Possible violence";
+  if (incident.module === "Suspicious activity") return "Behaviour to watch";
+  if (incident.category === "fall") return "Possible fall";
+  return POSTURES[incident.category] || "Person in distress";
+}
+
+export function action(incident) {
+  if (incident.level === "Watch") return "Keep an eye on this person. This is not an alarm.";
+  if (incident.module === "Violence") {
+    return incident.level === "Critical" ? "Look at the picture now and send help."
+      : "Watch the picture closely and be ready to send help.";
+  }
+  if (incident.category === "fall") return "Check on the person now. If they are hurt, call first aid.";
+  return "Check on the person.";
+}
+
+// What the band says when there is no fresh decision. None of these is ever green.
+export const NOT_WATCHING = {
+  CONNECTION: ["wait", "No connection to UniGuard", "Nothing on this screen is current. Check that the program is running."],
+  OFFLINE: ["off", "Camera offline", "Nothing is being watched. Check the camera and its cable or network."],
+  FROZEN: ["off", "Picture frozen", "The camera keeps sending the same picture. Check the camera."],
+  BLACK: ["off", "Picture is black", "Check that the lens is not covered and the light is on."],
+  STARTING: ["wait", "Starting", "Not watching yet. The first decision takes a few seconds."],
+  DELAYED: ["wait", "Decisions are late", "Look at the live picture yourself until this clears."],
+  ENDED: ["off", "Recording ended", "Nothing is being watched now."],
+  STOPPED: ["off", "Stopped", "Nothing is being watched now."],
+  "NO CAMERA": ["off", "No camera connected", "You can still review recordings. Start UniGuard with a source to watch live."],
+};

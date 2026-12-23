@@ -1,8 +1,10 @@
-"""Watch one camera (or a file replayed as a camera) and print a status line when something changes.
+"""Watch one camera (or a file replayed as a camera) and serve the operator screens.
 
     scripts/live.sh --source webcam:0 | rtsp://USER:PASSWORD@HOST/STREAM | file:PATH [--loop]
+    scripts/live.sh                      review recordings only, no camera
 
-Telegram is never contacted from here. Incidents and evidence are written under outputs/live/.
+Then open http://127.0.0.1:8700. --no-ui prints status lines instead. Telegram is a dry run unless
+configs/live.yaml says otherwise. Incidents and evidence are written under outputs/live/.
 """
 from __future__ import annotations
 
@@ -14,7 +16,8 @@ import sys
 import threading
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 from src.common.paths import redact_paths
 from src.live.config import load_live_config
 from src.live.engine import Engine
@@ -23,12 +26,16 @@ from src.live.sources import make_source
 from src.live.store import IncidentStore
 
 
-def build(a: argparse.Namespace) -> Engine:
+def settings(a: argparse.Namespace) -> dict:
     cfg = load_live_config(a.config)
     if a.models:
         cfg["models"] = a.models
     if a.out:
         cfg["storage"]["folder"] = a.out
+    return cfg
+
+
+def build(a: argparse.Namespace, cfg: dict) -> Engine:
     source = make_source(a.source, loop=a.loop or cfg["camera"]["loop_files"], speed=a.speed,
                          read_timeout_s=cfg["health"]["read_timeout_s"])
     print(f"loading the models of {cfg['models']} ...", flush=True)
@@ -36,6 +43,38 @@ def build(a: argparse.Namespace) -> Engine:
     tracker = models.new_tracker()
     models.warm_up(tracker)
     return Engine(source, cfg, models, IncidentStore(cfg["storage"]["folder"]), tracker)
+
+
+def serve(a: argparse.Namespace, cfg: dict) -> None:
+    """The operator screens, with a camera if a source was given."""
+    import uvicorn
+    import yaml
+
+    from src.web.jobs import ReviewJobs
+    from src.web.server import Operator, create_app
+
+    engine = build(a, cfg) if a.source else None
+    if engine is None:
+        pinned = yaml.safe_load((ROOT / cfg["models"]).read_text())
+        thresholds, name = dict(pinned["thresholds"]), str(pinned["name"])
+        violence = "VideoMAE-Base (fine-tuned)" if pinned.get("violence_model") == "videomae" else "CATA CNN-LSTM"
+        store = IncidentStore(cfg["storage"]["folder"])
+    else:
+        models, store = engine.models, engine.store
+        thresholds, name, violence = models.thresholds, models.version, models.violence_name
+    jobs = ReviewJobs(Path(cfg["storage"]["folder"]) / "recordings", cfg["models"], cfg["storage"]["max_age_days"])
+    jobs.clean()
+    app = create_app(Operator(engine, store, jobs, cfg, thresholds, name, violence))
+    if engine is not None:
+        engine.start()
+    print(f"UniGuard: open http://127.0.0.1:{a.port}  (Ctrl+C to stop)", flush=True)
+    try:
+        uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning", timeout_graceful_shutdown=3)
+    finally:
+        jobs.cancel_all()
+        if engine is not None:
+            clean = engine.stop()
+            print(f"stopped{'' if clean else ' (a worker did not end in time)'}")
 
 
 def line(s: dict) -> str:
@@ -51,7 +90,9 @@ def line(s: dict) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", required=True, help='"webcam:N", "rtsp://..." or "file:PATH"')
+    ap.add_argument("--source", help='"webcam:N", "rtsp://..." or "file:PATH"; leave out to review recordings only')
+    ap.add_argument("--port", type=int, default=8700)
+    ap.add_argument("--no-ui", action="store_true", help="print status lines instead of serving the screens")
     ap.add_argument("--loop", action="store_true", help="replay a file again and again")
     ap.add_argument("--speed", type=float, default=1.0, help="replay speed of a file (1 = real time)")
     ap.add_argument("--config", help="live settings (default configs/live.yaml)")
@@ -62,7 +103,13 @@ def main() -> None:
     a = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
     try:
-        engine = build(a)
+        cfg = settings(a)
+        if not (a.no_ui or a.summary or a.seconds):
+            serve(a, cfg)
+            return
+        if not a.source:
+            sys.exit("error: --no-ui needs a --source")
+        engine = build(a, cfg)
     except (FileNotFoundError, ValueError) as exc:
         sys.exit(redact_paths(f"error: {exc}"))
     stop = threading.Event()

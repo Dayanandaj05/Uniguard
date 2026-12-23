@@ -42,6 +42,16 @@ false alarms and more missed events). Both are in `configs/alert_presets.json` a
 Model weights are not in the repository. They go in `weights/`: the YOLOv8 files, `cata_rwf.pt`
 (`scripts/train_cata.py`) and `person_crime.pt` (`scripts/person_ucf.py` then `scripts/train_person_crime.py`).
 
+## Watch a camera (branch `live-v2`)
+
+    scripts/live.sh --source webcam:0                    # or "rtsp://USER:PASSWORD@HOST/STREAM"
+    scripts/live.sh --source file:VIDEO.mp4 --loop       # a file replayed in real time as a camera
+    scripts/live.sh                                      # no camera: review recordings only
+
+Then open http://127.0.0.1:8700 (this computer only). The screens are Monitor, Incidents, Review recording,
+Performance and System; keys A (acknowledge), F (full screen), M (sound on or off). Telegram is a dry run unless
+`configs/live.yaml` says otherwise. The Streamlit dashboard above still works. This is a single-camera prototype.
+
 ## Results so far
 
 This section describes the CATA system (tag `demo-safe`). The `demo-new` configuration (`configs/demo_new.yaml`) decides

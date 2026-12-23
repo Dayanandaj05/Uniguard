@@ -1,0 +1,255 @@
+"""The operator interface: status over a WebSocket, a video stream and a small JSON API.
+
+Listens on 127.0.0.1 only. Requests that name another host, or come from another web page, are refused,
+so a page open in the same browser cannot read the camera or press buttons.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from pathlib import Path
+from typing import Any, AsyncIterator
+from urllib.parse import urlsplit
+
+import cv2
+import numpy as np
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from src.common.paths import redact_paths
+from src.web import data, overlay
+from src.web.jobs import Refused, ReviewJobs
+
+STATIC = Path(__file__).resolve().parent / "static"
+LOCAL = ("127.0.0.1", "localhost")
+EVIDENCE = ("clip", "key_frame", "person", "heatmap")
+
+
+class Verdict(BaseModel):
+    verdict: str
+
+
+class Operator:
+    """What the pages read: one engine (or none, for review only), its incident log and the review jobs."""
+
+    def __init__(self, engine: Any, store: Any, jobs: ReviewJobs, cfg: dict[str, Any], thresholds: dict[str, float],
+                 model_name: str, violence_name: str) -> None:
+        self.engine, self.store, self.jobs, self.cfg = engine, store, jobs, cfg
+        self.thresholds, self.model_name, self.violence_name = thresholds, model_name, violence_name
+
+    def camera_busy(self) -> bool:
+        return self.engine is not None and self.engine.camera_state() not in ("ENDED", "STOPPED")
+
+    def status(self) -> dict[str, Any]:
+        if self.engine is None:
+            return {"state": "NO CAMERA", "level": None, "camera": self.cfg["camera"]["name"], "source": None,
+                    "decision": None, "delay_s": None, "decision_age_s": None, "current_incident": None}
+        status = self.engine.status()
+        status.pop("workers", None)
+        return status
+
+    def snapshot(self) -> dict[str, Any]:
+        """One message for the Monitor screen."""
+        status = self.status()
+        current = status.get("current_incident")
+        history = [] if self.engine is None else list(self.engine.history)
+        newest = history[-1]["wall"] if history else 0.0
+        return {"server_time": time.strftime("%H:%M:%S"), "status": status,
+                "current": None if current is None else self.store.get(current),
+                "recent": self.store.recent(8),
+                "open": [] if self.engine is None else status.get("open_incidents", []),
+                "history": [{"ago": round(newest - h["wall"], 1), "violence": h["violence"], "fall": h["fall"],
+                             "suspicious": h["suspicious"]} for h in history if newest - h["wall"] <= 300],
+                "thresholds": self.thresholds, "review_job": None if self.jobs.running() is None
+                else self.jobs.running().view()}
+
+    def frame(self, skeleton: bool, heat: bool, faces: bool) -> bytes | None:
+        """The current picture as JPEG, or None when there is no live picture to show."""
+        engine = self.engine
+        if engine is None or engine.latest is None or engine.camera_state() in ("OFFLINE", "STOPPED"):
+            return None
+        ts, picture = engine.latest
+        flagged = {t: i.level for i in list(engine.incidents.open.values()) for t in i.people}
+        heatmap = None
+        if heat and engine.live_heat is not None and ts - engine.live_heat[0] <= 10.0:
+            heatmap = engine.live_heat[1]
+        img = overlay.draw(picture, dict(engine.latest_people), flagged, skeleton, faces, heatmap)
+        if img.shape[1] > 1280:
+            img = cv2.resize(img, (1280, round(img.shape[0] * 1280 / img.shape[1])))
+        ok, jpg = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 80])
+        return jpg.tobytes() if ok else None
+
+    def system(self) -> dict[str, Any]:
+        engine = self.engine
+        status = None if engine is None else engine.status()
+        speed = {}
+        if engine is not None:
+            for key, label in (("track", "Finding and following people, per frame"), ("violence", "Violence, per window"),
+                               ("suspicious", "Suspicious activity, per window"), ("delay", "Window end to decision"),
+                               ("explain", "Heatmap, per alert")):
+                values = list(engine.timings[key])[-200:]
+                if values:
+                    speed[label] = {"typical_s": round(float(np.median(values)), 3),
+                                    "slow_s": round(float(np.percentile(values, 95)), 3)}
+        return {"camera": self.cfg["camera"]["name"], "source": None if status is None else status["source"],
+                "state": "NO CAMERA" if status is None else status["state"],
+                "models": {"Person detector": "YOLOv8n-pose with DeepSORT", "Violence": self.violence_name,
+                           "Falls": "Random forest on body keypoints, and posture rules",
+                           "Suspicious activity": "Per-person CNN-LSTM", "Model set": self.model_name},
+                "workers": {} if status is None else status["workers"],
+                "counts": {} if status is None else status["counts"],
+                "dropped": {} if status is None else status["dropped"], "speed": speed,
+                "uptime_s": None if status is None else status["uptime_s"],
+                "storage": {"used_mb": round(self.store.used_mb(), 1), "limit_mb": self.cfg["storage"]["max_total_mb"],
+                            "keep_days": self.cfg["storage"]["max_age_days"]},
+                "settings": {"thresholds": self.thresholds, "windows": self.cfg["windows"],
+                             "incidents": self.cfg["incidents"], "telegram": self.cfg["telegram"],
+                             "evidence": self.cfg["evidence"], "health": self.cfg["health"]},
+                "papers": data.PAPERS}
+
+
+def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
+    app = FastAPI(title="UniGuard", docs_url=None, redoc_url=None, openapi_url=None)
+
+    def local(headers: Any) -> bool:
+        host = (headers.get("host") or "").rsplit(":", 1)[0]
+        origin = headers.get("origin")
+        return host in allowed_hosts and (origin is None or urlsplit(origin).netloc == headers.get("host"))
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        if not local(request.headers):
+            return JSONResponse({"detail": "Only this computer may use UniGuard."}, status_code=403)
+        response = await call_next(request)
+        response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.exception_handler(Exception)
+    async def plain_error(request: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse({"detail": redact_paths(f"Something went wrong ({type(exc).__name__}).")}, status_code=500)
+
+    @app.get("/")
+    def index() -> FileResponse:
+        return FileResponse(STATIC / "index.html")
+
+    @app.websocket("/ws")
+    async def ws(socket: WebSocket) -> None:
+        if not local(socket.headers):
+            await socket.close(code=1008)
+            return
+        await socket.accept()
+        try:
+            while True:
+                message = await asyncio.to_thread(op.snapshot)
+                await socket.send_text(json.dumps(message, default=float))
+                await asyncio.sleep(0.5)
+        except (WebSocketDisconnect, RuntimeError):
+            return
+
+    @app.get("/video.mjpg")
+    async def video(request: Request, skeleton: bool = False, heat: bool = False, blur: bool = False) -> StreamingResponse:
+        async def stream() -> AsyncIterator[bytes]:
+            while not await request.is_disconnected():
+                jpg = await asyncio.to_thread(op.frame, skeleton, heat, blur)
+                if jpg is None:
+                    return  # no picture: the page shows that it is offline and asks again later
+                yield b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n%s\r\n" % (len(jpg), jpg)
+                await asyncio.sleep(1 / 12)
+
+        return StreamingResponse(stream(), media_type="multipart/x-mixed-replace; boundary=frame")
+
+    @app.get("/api/incidents")
+    def incidents(module: str = "", level: str = "", review: str = "") -> list[dict[str, Any]]:
+        rows = op.store.recent(500)
+        if module:
+            rows = [r for r in rows if r["module"] == module]
+        if level:
+            rows = [r for r in rows if r["level"] == level]
+        if review:
+            rows = [r for r in rows if (r["review"] or "unreviewed") == review]
+        return rows[:200]
+
+    def existing(incident: int) -> dict[str, Any]:
+        row = op.store.get(incident)
+        if row is None:
+            raise HTTPException(404, "There is no incident with that number.")
+        return row
+
+    @app.get("/api/incidents/{incident}")
+    def incident(incident: int) -> dict[str, Any]:
+        row = existing(incident)
+        folder = op.store.evidence_folder(incident)
+        row["files"] = {k: (folder / v).is_file() for k, v in row["evidence"].items()}
+        return row
+
+    @app.post("/api/incidents/{incident}/acknowledge")
+    def acknowledge(incident: int) -> dict[str, Any]:
+        existing(incident)
+        op.store.acknowledge(incident)
+        return op.store.get(incident)
+
+    @app.post("/api/incidents/{incident}/review")
+    def review(incident: int, body: Verdict) -> dict[str, Any]:
+        existing(incident)
+        try:
+            op.store.review(incident, body.verdict)
+        except ValueError:
+            raise HTTPException(422, 'The verdict must be "confirmed" or "false alarm".')
+        return op.store.get(incident)
+
+    @app.get("/api/incidents/{incident}/file/{name}")
+    def evidence(incident: int, name: str) -> FileResponse:
+        row = existing(incident)
+        if name not in EVIDENCE or name not in row["evidence"]:
+            raise HTTPException(404, "This incident has no such file.")
+        path = op.store.evidence_folder(incident) / Path(row["evidence"][name]).name
+        if not path.is_file():
+            raise HTTPException(404, "This file has been deleted to save space.")
+        return FileResponse(path)
+
+    @app.get("/api/performance")
+    def performance() -> dict[str, Any]:
+        return data.performance(op.model_name, op.thresholds)
+
+    @app.get("/api/system")
+    def system() -> dict[str, Any]:
+        return op.system()
+
+    @app.post("/api/recordings")
+    def upload(file: UploadFile = File(...)) -> dict[str, Any]:
+        try:
+            return op.jobs.start(file.filename or "video", file.file, op.camera_busy()).view()
+        except Refused as exc:
+            raise HTTPException(409, str(exc))
+
+    @app.get("/api/recordings")
+    def recordings() -> dict[str, Any]:
+        return {"camera_busy": op.camera_busy(), "jobs": [j.view() for j in reversed(list(op.jobs.jobs.values()))]}
+
+    @app.get("/api/recordings/{job_id}")
+    def recording(job_id: str) -> dict[str, Any]:
+        job = op.jobs.jobs.get(job_id)
+        if job is None:
+            raise HTTPException(404, "That review is no longer available.")
+        return job.view() | {"result": op.jobs.result(job_id)}
+
+    @app.post("/api/recordings/{job_id}/cancel")
+    def cancel(job_id: str) -> dict[str, Any]:
+        if not op.jobs.cancel(job_id):
+            raise HTTPException(409, "That review is not running.")
+        return op.jobs.jobs[job_id].view()
+
+    @app.get("/api/recordings/{job_id}/file/{name}")
+    def recording_file(job_id: str, name: str) -> FileResponse:
+        path = op.jobs.file(job_id, name)
+        if path is None:
+            raise HTTPException(404, "That file is not available.")
+        return FileResponse(path)
+
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+    return app

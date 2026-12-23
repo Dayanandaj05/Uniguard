@@ -6,10 +6,23 @@
        cd ~/unigaurd && git checkout live-v2 && scripts/live.sh --source webcam:0
    The first time, macOS asks to let Terminal use the camera: click OK. If it was refused earlier, turn it on in
    System Settings > Privacy & Security > Camera > Terminal, then quit Terminal and reopen it.
-   Expect "STARTING", then "LIVE Normal" within about 10 s. Cover the lens: "BLACK". Stop with Ctrl+C.
+   Then open http://127.0.0.1:8700 in a browser.
+   Expect "Starting", then "Nothing detected" within about 15 s. Cover the lens: "Picture is black". Stop with Ctrl+C.
    If `webcam:0` opens your iPhone (Continuity Camera), try `webcam:1`.
 
 3. Phone as an IP camera (stage 1; RTSP was only tested against a refused address).
    Install an app that serves RTSP on the phone, join the same Wi-Fi, then run
        scripts/live.sh --source "rtsp://USER:PASSWORD@PHONE_IP:PORT/PATH"
    with the address the app shows. Expect "LIVE". Turn the phone's Wi-Fi off: "OFFLINE"; on again: "LIVE" within 30 s.
+
+4. Filming for better fall detection (stage 6). About one hour of your time; the build does not wait for it.
+   - Camera: fixed, high (about 2.5 m), looking down at an angle so whole bodies stay in the picture. Do not move it
+     during a recording. 720p or better.
+   - Consent: everyone in the picture agrees to be filmed for this project. No minors.
+   - Places: two or more different rooms or corners.
+   - Normal movement, 20 to 30 minutes in total: walk, stand, sit down and get up, bend to pick things up, kneel,
+     tie a shoe, lie down slowly on purpose (mat or sofa), with one and with several people.
+   - About 20 staged falls onto a thick mattress: forwards, backwards, sideways, from standing and from a chair,
+     by more than one person if possible. Stay on the floor for 3 seconds. Stop if anyone is uncomfortable.
+   - Put the files in cache/own_falls/ named PLACE_PERSON_normal_01.mp4 or PLACE_PERSON_fall_01.mp4
+     (for example room1_p2_fall_03.mp4). They stay on this Mac and are never committed.

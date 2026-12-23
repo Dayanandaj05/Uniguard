@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UniGuard</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="/static/js/main.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/></symbol>
+    <symbol id="i-watch" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-potential" viewBox="0 0 24 24"><path d="M12 3.5 21.500 20h-19L12 3.500Z"/><path d="M12 10v4.500M12 17.200v.1"/></symbol>
+    <symbol id="i-critical" viewBox="0 0 24 24"><path d="M8.200 3h7.600L21 8.200v7.600L15.800 21H8.200L3 15.800V8.200L8.200 3Z"/><path d="M12 7.500v5.500M12 16.300v.1"/></symbol>
+    <symbol id="i-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.500 6H14a2 2 0 0 1 2 2v1.500l5-3v11l-2-1.200M15 17.700A2 2 0 0 1 14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.500-1.900"/></symbol>
+    <symbol id="i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.200l3.500 2"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <span class="brand">UniGuard</span>
+    <nav aria-label="Screens">
+      <a href="#monitor" data-screen="monitor">Monitor</a>
+      <a href="#incidents" data-screen="incidents">Incidents</a>
+      <a href="#review" data-screen="review">Review recording</a>
+      <a href="#performance" data-screen="performance">Performance</a>
+      <a href="#system" data-screen="system">System</a>
+    </nav>
+    <div class="meta">
+      <span id="camera-name"></span>
+      <span id="clock" class="num"></span>
+      <span id="delay" class="num"></span>
+      <span id="link" class="link"></span>
+      <button type="button" id="sound" aria-pressed="false" title="Alarm sound (M)">Sound off</button>
+      <button type="button" id="theme" title="Switch between dark and light">Light theme</button>
+      <button type="button" id="full" title="Full screen (F)">Full screen</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="screen-monitor" class="screen" aria-label="Monitor">
+      <div id="band" class="band off" role="status" aria-live="assertive">
+        <svg class="icon"><use href="#i-wait"></use></svg>
+        <div><h1 id="band-title">Connecting</h1><p id="band-do">Not watching yet.</p></div>
+      </div>
+      <div class="monitor">
+        <div class="col-video">
+          <div class="video">
+            <img id="live" alt="Live camera picture with detected people" hidden>
+            <p id="no-picture">No picture</p>
+          </div>
+          <fieldset class="toggles">
+            <legend class="visually-hidden">Picture layers</legend>
+            <label><input type="checkbox" id="t-skeleton"> Skeleton</label>
+            <label><input type="checkbox" id="t-heat"> Heatmap of the last violence alert</label>
+            <label><input type="checkbox" id="t-blur"> Blur faces</label>
+          </fieldset>
+          <figure class="timeline">
+            <figcaption>Scores over the last 5 minutes. A dashed line is the alert threshold of the same colour.</figcaption>
+            <svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Score timeline"></svg>
+            <div class="axis"><span>5 minutes ago</span><span class="key"><span><i class="violence"></i>Violence</span><span><i class="fall"></i>Fall</span><span><i class="suspicious"></i>Suspicious</span></span><span>now</span></div>
+          </figure>
+        </div>
+        <aside class="col-side">
+          <section id="current" aria-label="Current incident"></section>
+          <section aria-labelledby="recent-h">
+            <h2 id="recent-h">Recent incidents</h2>
+            <ul id="recent" class="list"></ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="screen-incidents" class="screen" aria-label="Incidents" hidden></section>
+    <section id="screen-review" class="screen" aria-label="Review recording" hidden></section>
+    <section id="screen-performance" class="screen" aria-label="Performance" hidden></section>
+    <section id="screen-system" class="screen" aria-label="System" hidden></section>
+  </main>
+  <p id="toast" role="alert" hidden></p>
+</body>
+</html>

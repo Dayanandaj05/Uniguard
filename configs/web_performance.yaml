@@ -1,0 +1,15 @@
+# Which measured rows belong to the model and threshold in use. Numbers are NOT written here: the screen reads
+# them from the results file, picking the row by these fields. `threshold` must equal the live threshold named
+# by `threshold_key`; if it does not (someone changed a threshold), the figure is not shown.
+demo-new:
+  results: configs/demo_results_new.json
+  in_use:
+    - {category: Violence, dataset: RWF-2000, n: 400, model: VideoMAE, threshold_key: violence_potential, threshold: 0.490}
+    - {category: Falls, dataset: CAUCAFall, n: 100, model: Random forest on pose features, threshold_key: fall, threshold: 0.650}
+    - {category: Suspicious activity, dataset: UCF-Crime subset, n: 111, model: Per-person, threshold_key: suspicious, threshold: 0.965}
+demo-safe:
+  results: configs/demo_results.json
+  in_use:
+    - {category: Violence, dataset: RWF-2000, n: 400, model: CATA CNN-LSTM, threshold_key: violence_potential, threshold: 0.691}
+    - {category: Falls, dataset: CAUCAFall, n: 100, model: Random forest on pose features, threshold_key: fall, threshold: 0.650}
+    - {category: Suspicious activity, dataset: UCF-Crime subset, n: 111, model: Per-person, threshold_key: suspicious, threshold: 0.965}

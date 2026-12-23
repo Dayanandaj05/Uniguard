@@ -1,0 +1,49 @@
+"""What the Performance and System screens show: read from result and config files, never typed in here."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Mapping
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+SELECTION = ROOT / "configs" / "web_performance.yaml"
+
+PAPERS = [
+    {"paper": "Paper 1: violence detection with context-aware temporal attention",
+     "use": "Violence over each 5-second window. The paper's MobileNetV2-LSTM is reproduced; the demo-new build "
+            "replaces it with a fine-tuned VideoMAE video transformer, a stated change."},
+    {"paper": "Paper 2: multi-modal distress detection",
+     "use": "Falls (a learned classifier on body keypoints) and held postures, with optional Telegram messages. "
+            "Face emotion is not used in alerts; gender is not built."},
+    {"paper": "Paper 3: explainable suspicious-activity recognition",
+     "use": "YOLOv8 and DeepSORT find and follow people; a CNN-LSTM scores each person, with a heatmap."},
+]
+
+
+def performance(model_name: str, thresholds: Mapping[str, float], selection: Path = SELECTION) -> dict[str, Any]:
+    """Rows for the models in use, and every other measured row separately."""
+    spec = yaml.safe_load(selection.read_text()).get(model_name)
+    if spec is None:
+        return {"in_use": [], "other": [], "papers": [], "source": None,
+                "problem": f"No results are listed for the model set '{model_name}'."}
+    path = ROOT / spec["results"]
+    results = json.loads(path.read_text())
+    rows, used, missing = results["rows"], [], []
+    for want in spec["in_use"]:
+        match = [i for i, r in enumerate(rows)
+                 if (r["category"], r["dataset"], r["n"]) == (want["category"], want["dataset"], want["n"])
+                 and want["model"] in r["model"]]
+        live = thresholds.get(want["threshold_key"])
+        if len(match) != 1 or live is None or abs(live - want["threshold"]) > 0.001:
+            missing.append(want["category"])
+            continue
+        used.append(match[0])
+    return {"source": spec["results"],
+            "in_use": [dict(rows[i], threshold=thresholds[w["threshold_key"]]) for i, w in zip(used, spec["in_use"])
+                       if w["category"] not in missing],
+            "other": [r for i, r in enumerate(rows) if i not in used],
+            "papers": results.get("papers", []),
+            "problem": None if not missing else
+            "No measured figure matches the live threshold for: " + ", ".join(missing) + "."}
