@@ -65,3 +65,14 @@ def demo_results(results: dict) -> tuple[list[dict], str]:
     rows = [r for r in results["rows"] if "NOT in the demo" not in r["model"]]
     note = results.get("note", "").replace("Rows marked NOT in the demo are research results. ", "")
     return rows, note
+
+
+def clip_order(path) -> str:
+    """Sort key of the prepared clips: by name, so 1 to 6 whatever the file type."""
+    return Path(path).name
+
+
+def clip_label(stem: str, videomae: bool) -> str:
+    """Dropdown text. Clip 6 is a miss only for the CATA model, so the VideoMAE build must not call it one."""
+    text = stem.replace("_", " ")
+    return text.replace("missed fight failure case", "fight the previous model missed") if videomae else text

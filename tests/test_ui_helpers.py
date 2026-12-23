@@ -70,3 +70,12 @@ def test_results_screen_shows_no_model_left_out_of_the_demo():
                                "note": "Rows marked NOT in the demo are research results. Lists had been scored before."})
     assert [r["model"] for r in rows] == ["A (in this demo)"]
     assert note == "Lists had been scored before."
+
+
+def test_prepared_clips_are_in_number_order_and_clip_6_matches_the_model():
+    from src.app.ui_helpers import clip_label, clip_order
+
+    names = ["2_fall.mp4", "1_cafe.avi", "6_x.avi", "3_shop.mp4"]
+    assert sorted(names, key=clip_order) == ["1_cafe.avi", "2_fall.mp4", "3_shop.mp4", "6_x.avi"]
+    assert clip_label("6_missed_fight_failure_case", False) == "6 missed fight failure case"
+    assert clip_label("6_missed_fight_failure_case", True) == "6 fight the previous model missed"

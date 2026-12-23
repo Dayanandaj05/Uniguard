@@ -17,7 +17,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from src.app.ui_helpers import demo_results, forget_stale_run, module_label, evidence_file, fmt_ids, top_level
+from src.app.ui_helpers import clip_label, clip_order, demo_results, forget_stale_run, module_label, evidence_file, fmt_ids, top_level
 from src.actions.telegram import format_alert_message, send_telegram_alert, send_telegram_evidence
 
 RUNS = ROOT / "outputs" / "app"
@@ -110,10 +110,10 @@ def other_models() -> list[str]:
 
 
 def analyse_tab() -> None:
-    clips = sorted(DEMO_CLIPS.glob("*.mp4")) + sorted(DEMO_CLIPS.glob("*.avi"))
+    clips = sorted([*DEMO_CLIPS.glob("*.mp4"), *DEMO_CLIPS.glob("*.avi")], key=clip_order)
     left, right = st.columns(2)
     pick = left.selectbox("Prepared clip", [None, *clips],
-                          format_func=lambda p: "Choose a clip" if p is None else p.stem.replace("_", " "))
+                          format_func=lambda p: "Choose a clip" if p is None else clip_label(p.stem, VIDEOMAE))
     upload = right.file_uploader("or upload a video", type=["mp4", "avi", "mov", "mkv"])
     with st.expander("Other models (not part of the demo)"):
         use_other = st.checkbox("Use these instead of the demo settings", value=False)
