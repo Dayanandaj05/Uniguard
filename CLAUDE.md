@@ -95,7 +95,7 @@ python scripts/eval_test.py --out cache/uniguard_out --res_out outputs/results -
 - Update `STATUS.md`, not this file, when work moves on.
 
 ## 9. Decisions and gotchas (do not revisit)
-- Official RWF `val` is the TEST set; our validation is carved from train by source group. Test read twice: the frozen system (18 Dec) and the CATA + CLIP ensemble (E13, 20 Dec, approved by Daya). No further reads; never tune on it.
+- Official RWF `val` is the TEST set; our validation is carved from train by source group. It has been read five times: 16 Dec (BiLSTM heads; VideoMAE), 18 Dec (frozen system), 20 Dec (E13 ensemble) and 23 Dec (overnight VideoMAE, pre-registered, `docs/PREREG_overnight.md`). No further reads; never tune on it.
 - Every experiment commits its adoption rule (docs/IMPROVE_PLAN.md) before its results; a missed rule means not adopted, even if the numbers look better. Optional modes (`--violence-model vit` = fine-tuned CLIP + CATA head, the accurate one since E15b; `--violence-model ensemble` superseded; `--accurate-falls`; `--high-accuracy`) stay off by default (decided 20 Dec: CATA stays the default as the paper-1 reproduction; the fine-tuned CLIP is shown as the improvement).
 - Frozen: no flips; `attn` is the variant for fusion (best mean val AUC; report all three as tied); thresholds from validation only (max-F1 and max balanced accuracy).
 - VideoMAE rules: reject if val AUC < 0.70; if val AUC exceeds test AUC by more than 0.05, treat it as leaky and use grouped CV for fusion.

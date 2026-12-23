@@ -1,6 +1,8 @@
 # UniGuard status
 Updated: 2026-12-18 (final test done). Keep this short: newest results first; move finished items to DONE.
 
+VERIFY (23 Dec, branch `verify-demo`, details in `outputs/verify/VERIFY.md`): demo-new (fine-tuned VideoMAE violence, 96.0% on the RWF-2000 test, one pre-registered read, test not fresh; 95.8% without 15 test clips sharing content with train) is the version to show; demo-safe is the CATA fallback. Demo display bugs fixed. Open: a fall during an already-Critical violence alert raises no Distress alert; suspicious alerts have no cooldown across tracker IDs; optional-modes and alert-settings tables are no longer in the UI. Older lines below describe the state before the overnight run.
+
 NEXT: report and slides (college template needed). Optional: more fall data.
 IMPROVE BRANCH (19 Dec, autonomy granted by Daya): plan and ranked list in `docs/IMPROVE_PLAN.md`. E5 (DINOv2 / CLIP features under the own head) is IN PROGRESS: scripts and rule committed, waiting for the Kaggle feature extraction (command in the plan notes below).
 

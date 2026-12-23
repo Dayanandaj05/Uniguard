@@ -1,5 +1,7 @@
 # UniGuard demo, 5 minutes
 
+Written for demo-safe. For the version with the 96% violence model, DEMO_SCRIPT_NEW.md overrides the lines it names.
+
 ## Before you start
     cd ~/unigaurd && git checkout demo-safe && scripts/demo.sh
 Run it once 10 minutes early. It verifies the weights, warms the models and opens the browser. Wi-Fi is not needed.
@@ -13,7 +15,7 @@ Plug in the charger and close other heavy apps. A 5 s clip takes about 5 s to an
 | 1:30 | Alert details | "Every alert has a time, a score, evidence and a heatmap. Who did it is a guess from movement, and the screen says so." |
 | 2:00 | Live analysis, clip 2, Analyse, then Alert details | "A fall. A classifier reads the body keypoints over time." |
 | 2:45 | Clip 3, Analyse | "Shoplifting footage. Each person is scored separately. It is only a hint: the model learnt from video-level labels." |
-| 3:30 | Clip 5 (normal), then clip 6 | "A normal street scene raises nothing. And this is a fight it misses. Alerts support a person; they do not replace one." |
+| 3:30 | Clip 5 (normal), then clip 6 | "A normal street scene raises nothing." Clip 6: demo-safe misses this fight; say so. demo-new catches it. "Alerts support a person; they do not replace one." |
 | 4:15 | Results | "These are measured numbers, each with its dataset, clip count and protocol, beside what the papers report." |
 
 ## If something fails
@@ -36,4 +38,4 @@ Integration, not a new algorithm: three behaviour categories in one explainable 
 Misses a third of fights at the live setting; 17% false alarms on RWF non-fights. Falls: 60% caught on the unseen CAUCAFall set, 6% false alarms there, about 21% on staged everyday actions. Suspicious activity: weak labels, about half of crime videos caught. Staged and public data, not this campus. Not real time on a laptop.
 
 **What is improving now?**
-Larger video models were set to train on Kaggle overnight, fine-tuned on the training split only, with the test read once under a written rule. Say their numbers only if outputs/overnight/REPORT.md has them.
+A fine-tuned video transformer, used by demo-new: 96.0% on the RWF-2000 test (400 clips, one pre-registered read; that test set had been scored before). demo-safe does not use it.

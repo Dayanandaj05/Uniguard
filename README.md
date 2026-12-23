@@ -40,6 +40,10 @@ Model weights are not in the repository. They go in `weights/`: the YOLOv8 files
 
 ## Results so far
 
+This section describes the CATA system (tag `demo-safe`). The `demo-new` configuration (`configs/demo_new.yaml`) decides
+violence alerts with a fine-tuned VideoMAE-Base: accuracy 0.960 (95% CI 0.942-0.977) on the RWF-2000 test, one
+pre-registered read on 23 Dec of a test set that had been read before.
+
 Each model on its own. Validation figures choose the training epoch, so they are optimistic.
 
 | Measure | Result | Data |
@@ -67,7 +71,7 @@ the model, not that they are causes in the scene.
 
 Speed with all modules on an Apple M4: about 4 to 5 frames per second on 720p video.
 
-Final RWF-2000 test (400 clips, run once, at the strict 5% settings; `outputs/results/final_rwf_test.json`):
+RWF-2000 test of the 18 Dec system (400 clips, at the strict 5% settings; this test set was also read on 16, 20 and 23 Dec; `outputs/results/final_rwf_test.json`):
 
 | Measure | Result |
 |---|---|
@@ -103,7 +107,7 @@ here. The base VideoMAE weights are CC BY-NC 4.0, so this project is for non-com
 `src/` packages, `scripts/` command-line tools, `configs/` thresholds, `tests/` (synthetic data only).
 
 ## High-accuracy violence mode (optional)
-The default violence alert is the paper-1 CATA model. `python scripts/run_pipeline.py VIDEO --out DIR --high-accuracy` scores each
+In `configs/default.yaml` setups and demo-safe the violence alert is the paper-1 CATA model. `python scripts/run_pipeline.py VIDEO --out DIR --high-accuracy` scores each
 window with the average of CATA and the fine-tuned VideoMAE instead (CATA still supplies the attention and heatmap). VideoMAE
 alone reached AUC 0.99 on the RWF-2000 test against 0.87 for CATA, but its thresholds do not carry over between camera
 domains, so run `python scripts/calibrate_site.py FOLDER_OF_NORMAL_CLIPS` (10 or more clips) first. On RLVS with a threshold
