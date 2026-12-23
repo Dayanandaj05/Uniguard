@@ -87,3 +87,11 @@ def test_violence_reason_when_nobody_is_singled_out():
     assert violence_reason(0.962, (None, None)) == (
         "The violence model scored this 5-second window 0.96. No one is singled out: nobody was tracked long enough.")
     assert "people named (ID 10)" in violence_reason(0.95, ("10", None))
+
+
+def test_score_chart_time_axis_has_short_labels(tmp_path):
+    """A one-window clip used to label its time axis 5.000000."""
+    from src.app.dashboard import score_chart
+
+    result = {"fps": 30.0, "windows": [{"end_frame": 150, "violence_score": 0.9}]}
+    assert score_chart(result, tmp_path).to_dict()["encoding"]["x"]["axis"]["format"] == ".1f"

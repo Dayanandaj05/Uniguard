@@ -208,7 +208,7 @@ def score_chart(result: dict, folder: Path):
     rows = [{"time (s)": round(w["end_frame"] / result["fps"], 1), "score": float(w.get(k) or 0.0), "module": label}
             for w in result["windows"] for k, label in names.items() if k in w]
     lines = alt.Chart(pd.DataFrame(rows)).mark_line(point=True).encode(
-        x=alt.X("time (s):Q"), y=alt.Y("score:Q", title="score", scale=alt.Scale(domain=[0, 1])),
+        x=alt.X("time (s):Q", axis=alt.Axis(format=".1f")), y=alt.Y("score:Q", title="score", scale=alt.Scale(domain=[0, 1])),
         color=alt.Color("module:N", scale=alt.Scale(domain=list(names.values()), range=["#d62728", "#1f77b4", "#ff7f0e"])))
     log = folder / "run_log.json"
     t1 = json.loads(log.read_text()).get("thresholds", {}).get("violence_potential") if log.is_file() else None
