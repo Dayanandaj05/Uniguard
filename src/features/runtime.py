@@ -39,11 +39,16 @@ def read_frames(path: str | Path, indices: Sequence[int], seek_gap: int = 48) ->
     return out
 
 
+def to_rgb224(frame: np.ndarray) -> np.ndarray:
+    """One BGR frame as the CATA model's input (before normalisation)."""
+    return cv2.cvtColor(cv2.resize(frame, (SIZE, SIZE)), cv2.COLOR_BGR2RGB)
+
+
 def read_windows(path: str | Path, bounds: Sequence[tuple[int, int]]) -> list[np.ndarray]:
     """RGB [16, 224, 224, 3] array per window."""
     wanted = [s + sample_indices(e - s) for s, e in bounds]
     got = read_frames(path, [int(i) for w in wanted for i in w])
-    frames = {i: cv2.cvtColor(cv2.resize(f, (SIZE, SIZE)), cv2.COLOR_BGR2RGB) for i, f in got.items()}
+    frames = {i: to_rgb224(f) for i, f in got.items()}
     return [np.stack([frames[int(j)] for j in w]) for w in wanted]
 
 
