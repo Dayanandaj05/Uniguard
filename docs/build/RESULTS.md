@@ -43,3 +43,20 @@ flagged and unflagged people have the same visible joints (median 14.6 vs 14.5 o
 tall, only 4 of 103 are under 160 px) and similar tracker jumps; flagged people have their legs MORE often visible.
 So a quality gate ("unknown" for unclear people) cannot fix it: the model and its 85% recall threshold do not fit
 this footage. Real normal footage as training negatives (step 4) is the thing to try.
+
+## Stage 3: false alarms per hour of the live engine on normal footage (24 Dec)
+`python scripts/live_false_alarms.py --videos cache/normal/meva --work cache/build/meva_demo_new --models configs/demo_new.yaml --out docs/build/false_alarms_demo_new.json`
+(and the same with `demo`). MEVA, 8 videos, **0.67 hours**, replayed in real time. Not used to set any threshold, but
+used as an adoption gate in earlier experiments, and not hand-checked (every incident counts as false).
+
+| Category (level) | demo-new | demo | Per hour |
+|---|---|---|---|
+| Violence (Potential or Critical) | 0 | 0 | 0 |
+| Falls (Critical) | 0 | 0 | 0 |
+| Posture: hands over face 1, lying down 1 (Potential) | 2 | 2 | 3.0 |
+| Suspicious activity (Watch, never an alarm) | 2 | 2 | 3.0 |
+
+The footage is short: a count of 0 is still compatible with about 4.5 false alarms an hour, and 2 with anything from
+about 0.4 to 11 an hour (95%, Poisson). No level was changed: the only noisy category, suspicious activity, is already
+at Watch. One crowded video (G421) made tracking drop about 2,000 of 9,000 frames (22%) in both runs; no scoring
+window was skipped, but speed depends on how many people are in view.

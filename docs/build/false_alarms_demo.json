@@ -1,0 +1,167 @@
+{
+ "data_source": "cache/normal/meva (normal footage, not hand-checked), replayed in real time",
+ "models": "configs/demo.yaml",
+ "total": {
+  "hours": 0.667,
+  "videos": 8,
+  "incidents": [
+   {
+    "module": "Distress",
+    "level": "Potential",
+    "count": 2,
+    "per_hour": 3.0
+   },
+   {
+    "module": "Suspicious activity",
+    "level": "Watch",
+    "count": 2,
+    "per_hour": 3.0
+   }
+  ]
+ },
+ "runs": [
+  {
+   "video": "2018-03-05.09-55-00.10-00-00.school.G419.avi",
+   "seconds": 300.0,
+   "windows": 120,
+   "skipped_windows": 0,
+   "dropped": {
+    "tracking": 127,
+    "windows": 0,
+    "explain": 0,
+    "evidence": 0
+   },
+   "incidents": []
+  },
+  {
+   "video": "2018-03-05.09-55-01.10-00-01.school.G421.avi",
+   "seconds": 300.0,
+   "windows": 119,
+   "skipped_windows": 0,
+   "dropped": {
+    "tracking": 2058,
+    "windows": 0,
+    "explain": 0,
+    "evidence": 0
+   },
+   "incidents": [
+    {
+     "module": "Distress",
+     "level": "Potential",
+     "category": "hands covering face",
+     "peak_score": null,
+     "stream_start": 126.91489361702128,
+     "stream_end": 132.5,
+     "person": "35"
+    }
+   ]
+  },
+  {
+   "video": "2018-03-05.10-05-00.10-10-01.school.G420.avi",
+   "seconds": 302.0,
+   "windows": 120,
+   "skipped_windows": 0,
+   "dropped": {
+    "tracking": 4,
+    "windows": 0,
+    "explain": 0,
+    "evidence": 0
+   },
+   "incidents": []
+  },
+  {
+   "video": "2018-03-05.10-45-01.10-50-01.school.G423.avi",
+   "seconds": 300.0,
+   "windows": 119,
+   "skipped_windows": 0,
+   "dropped": {
+    "tracking": 0,
+    "windows": 0,
+    "explain": 0,
+    "evidence": 0
+   },
+   "incidents": []
+  },
+  {
+   "video": "2018-03-05.11-05-00.11-10-00.school.G419.avi",
+   "seconds": 300.0,
+   "windows": 119,
+   "skipped_windows": 0,
+   "dropped": {
+    "tracking": 5,
+    "windows": 0,
+    "explain": 0,
+    "evidence": 0
+   },
+   "incidents": [
+    {
+     "module": "Suspicious activity",
+     "level": "Watch",
+     "category": "Burglary",
+     "peak_score": 0.9708353877067566,
+     "stream_start": 197.5,
+     "stream_end": 202.5,
+     "person": "7"
+    },
+    {
+     "module": "Suspicious activity",
+     "level": "Watch",
+     "category": "Burglary",
+     "peak_score": 0.9912014603614807,
+     "stream_start": 165.0,
+     "stream_end": 170.0,
+     "person": "5"
+    }
+   ]
+  },
+  {
+   "video": "2018-03-05.11-10-01.11-15-01.school.G423.avi",
+   "seconds": 300.0,
+   "windows": 119,
+   "skipped_windows": 0,
+   "dropped": {
+    "tracking": 4,
+    "windows": 0,
+    "explain": 0,
+    "evidence": 0
+   },
+   "incidents": [
+    {
+     "module": "Distress",
+     "level": "Potential",
+     "category": "lying down",
+     "peak_score": null,
+     "stream_start": 6.033333333333333,
+     "stream_end": 12.5,
+     "person": "1"
+    }
+   ]
+  },
+  {
+   "video": "2018-03-05.11-20-01.11-25-01.school.G420.avi",
+   "seconds": 300.0,
+   "windows": 119,
+   "skipped_windows": 0,
+   "dropped": {
+    "tracking": 158,
+    "windows": 0,
+    "explain": 0,
+    "evidence": 0
+   },
+   "incidents": []
+  },
+  {
+   "video": "G330.avi",
+   "seconds": 300.3,
+   "windows": 120,
+   "skipped_windows": 0,
+   "dropped": {
+    "tracking": 346,
+    "windows": 0,
+    "explain": 0,
+    "evidence": 0
+   },
+   "incidents": []
+  }
+ ]
+}
