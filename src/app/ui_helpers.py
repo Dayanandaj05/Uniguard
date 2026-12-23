@@ -63,7 +63,10 @@ def demo_results(results: dict) -> tuple[list[dict], str]:
 
     Figures of research models left out of the demo are easy to quote as the demo's own, so they are not shown."""
     rows = [r for r in results["rows"] if "NOT in the demo" not in r["model"]]
-    note = results.get("note", "").replace("Rows marked NOT in the demo are research results. ", "")
+    note = results.get("note", "")
+    for stale in ("Rows marked NOT in the demo are research results. ",
+                  "Work in progress: larger models are training overnight; their results are not included here."):
+        note = note.replace(stale, "")
     return rows, note
 
 

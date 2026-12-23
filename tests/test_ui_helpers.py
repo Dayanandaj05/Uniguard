@@ -95,3 +95,10 @@ def test_score_chart_time_axis_has_short_labels(tmp_path):
 
     result = {"fps": 30.0, "windows": [{"end_frame": 150, "violence_score": 0.9}]}
     assert score_chart(result, tmp_path).to_dict()["encoding"]["x"]["axis"]["format"] == ".1f"
+
+
+def test_results_note_drops_the_finished_overnight_message():
+    from src.app.ui_helpers import demo_results
+
+    assert demo_results({"rows": [], "note": "Work in progress: larger models are training overnight; "
+                                             "their results are not included here."}) == ([], "")
