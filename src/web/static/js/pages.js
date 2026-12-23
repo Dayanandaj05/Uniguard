@@ -24,7 +24,8 @@ export const performance = () => load("screen-performance", "Performance", "/api
     h("div", { class: "figures" },
       [["recall", "of events caught"], ["false_alarm_rate", "false alarms on normal clips"], ["accuracy", "accuracy"]]
         .map(([key, label]) => h("div", {}, h("strong", {}, percent(row, key)), label))),
-    h("p", { class: "note" }, `${row.model}. ${row.dataset}, ${row.n} clips: ${row.protocol}. Live threshold ${row.threshold.toFixed(3)}.`))),
+    h("p", { class: "note" }, `${row.model}. ${row.dataset}, ${row.n} clips: ${row.protocol}. Live threshold ${row.threshold.toFixed(3)}.`),
+    row.as_live ? h("p", { class: "as-live" }, `The figures above judge each clip as a whole. Judged in 5-second windows, as the camera view does, the same model on the same clips catches ${percent(row.as_live, "recall")} and raises false alarms on ${percent(row.as_live, "false_alarm_rate")} of normal clips. Expect this, not the figures above.`) : null)),
   h("details", { class: "block" },
     h("summary", {}, "Other measured models (not in use here)"),
     table(["Category", "Model", "Dataset", "Clips", "Protocol", "Accuracy", "Recall", "False alarms"],

@@ -33,3 +33,8 @@
    cache/demo_candidates/ and run:
        source .venv/bin/activate && python scripts/scene_parity.py cache/demo_candidates/*_x264.mp4 --out docs/build/scene_parity.json
    The script refuses any video that is not in the training split.
+
+6. Before quoting fall figures (report, slides, viva): use the windowed ones, 66% of falls caught with 28% false alarms
+   on CAUCAFall normal clips. The older 60% / 6% judges whole clips and is not how the system runs. The Streamlit
+   dashboard still shows only the whole-clip figure (it reads configs/demo_results*.json, which the build does not
+   overwrite); say if you want it changed.

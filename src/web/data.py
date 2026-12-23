@@ -22,6 +22,14 @@ PAPERS = [
 ]
 
 
+def _as_live(want: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Figures for the same model judged in 5-second windows, where they were measured."""
+    if "as_live" not in want:
+        return None
+    got = json.loads((ROOT / want["as_live"]).read_text())["live"]["cauca"]
+    return {"recall": got["recall"], "false_alarm_rate": got["false_alarm_rate"], "source": want["as_live"]}
+
+
 def performance(model_name: str, thresholds: Mapping[str, float], selection: Path = SELECTION) -> dict[str, Any]:
     """Rows for the models in use, and every other measured row separately."""
     spec = yaml.safe_load(selection.read_text()).get(model_name)
@@ -40,9 +48,10 @@ def performance(model_name: str, thresholds: Mapping[str, float], selection: Pat
             missing.append(want["category"])
             continue
         used.append(match[0])
+    shown = [w for w in spec["in_use"] if w["category"] not in missing]
     return {"source": spec["results"],
-            "in_use": [dict(rows[i], threshold=thresholds[w["threshold_key"]]) for i, w in zip(used, spec["in_use"])
-                       if w["category"] not in missing],
+            "in_use": [dict(rows[i], threshold=thresholds[w["threshold_key"]], as_live=_as_live(w))
+                       for i, w in zip(used, shown)],
             "other": [r for i, r in enumerate(rows) if i not in used],
             "papers": results.get("papers", []),
             "problem": None if not missing else

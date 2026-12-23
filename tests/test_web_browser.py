@@ -168,6 +168,9 @@ def test_every_figure_on_the_performance_screen_comes_from_the_results_file(serv
     shown = page.locator("#screen-performance .figures strong")
     expect(shown.first).to_be_visible()
     assert len(shown.all_inner_texts()) == 9 and set(shown.all_inner_texts()) <= measured
+    live = json.loads((Path(__file__).resolve().parents[1] / "docs" / "build" / "fall_stage6.json").read_text())["live"]
+    expect(page.locator(".as-live")).to_contain_text(f"catches {100 * live['cauca']['recall']:.1f}%")
+    expect(page.locator(".as-live")).to_contain_text(f"on {100 * live['cauca']['false_alarm_rate']:.1f}% of normal")
 
 
 def test_review_upload_progress_cancel_and_bad_files(tmp_path: Path, page) -> None:

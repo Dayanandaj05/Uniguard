@@ -102,6 +102,7 @@ th, td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var
 th { color: var(--muted); font-weight: 600; }
 .block { margin-top: 28px; }
 .block h3 { margin-top: 14px; }
+.as-live { max-width: 75ch; margin-top: 8px; font-weight: 600; }
 .note { color: var(--muted); max-width: 75ch; margin-top: 6px; }
 .detail { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; }
 .detail video, .detail img, .review video { width: 100%; border-radius: 8px; background: #000; display: block; }

@@ -6,10 +6,9 @@
 - Stage 1 (tag `build-stage-1`): live engine `src/live/`, `scripts/live.sh`, parity 12/12, `tests/test_live.py`.
 
 ## Current
-- Stages 3, 4, 5 finished (tags `build-stage-3..5`). Stage 5 parity on 2 videos only (3 more: HUMAN_TODO 5).
-- NEXT: stage 6 (falls). Filming instructions are in HUMAN_TODO; false-alarm study done on cameras G419, G421, G420.
-  Camera split: train G419 G421, tune G420, held-out G423 G330 (very short; all seen by earlier experiments).
-  Write the adoption rule in a commit before any result.
+- Stages 3 to 6 finished (tags `build-stage-3..6`). Stage 6: live fall model KEPT (`docs/build/RESULTS.md`). Own
+  filmed clips (HUMAN_TODO 4) do not exist yet.
+- NEXT: stage 7, soak test of at least 6 h (`scripts/soak.sh`).
 
 ## Resume
     cd ~/unigaurd && git checkout live-v2 && source .venv/bin/activate && pytest -q

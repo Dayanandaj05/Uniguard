@@ -1,0 +1,153 @@
+{
+ "data_source": "UR Fall, GMDCSA24, Le2i (development); CAUCAFall (check); MEVA by camera (normal footage)",
+ "cameras": {
+  "train": [
+   "G419",
+   "G421"
+  ],
+  "tune": [
+   "G420"
+  ],
+  "heldout": [
+   "G423",
+   "G330"
+  ]
+ },
+ "hours": {
+  "train": 0.25000925925925926,
+  "tune": 0.16722222222222222,
+  "heldout": 0.25007407407407406
+ },
+ "candidates": [
+  {
+   "features": "base",
+   "model": "rf",
+   "confirm": false,
+   "threshold": 0.9268717948717946,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.24253731343283583
+  },
+  {
+   "features": "base",
+   "model": "rf",
+   "confirm": true,
+   "threshold": 0.7995810485810487,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.23507462686567165
+  },
+  {
+   "features": "base",
+   "model": "extra",
+   "confirm": false,
+   "threshold": 0.8953680634232476,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.2574626865671642
+  },
+  {
+   "features": "base",
+   "model": "extra",
+   "confirm": true,
+   "threshold": 0.702367463402808,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.2537313432835821
+  },
+  {
+   "features": "base",
+   "model": "gb",
+   "confirm": false,
+   "threshold": 0.9688806297316694,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.26119402985074625
+  },
+  {
+   "features": "base",
+   "model": "gb",
+   "confirm": true,
+   "threshold": 0.9089981067020197,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.25
+  },
+  {
+   "features": "rich",
+   "model": "rf",
+   "confirm": false,
+   "threshold": 0.9090939153439154,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.27611940298507465
+  },
+  {
+   "features": "rich",
+   "model": "rf",
+   "confirm": true,
+   "threshold": 0.7895064935064935,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.2462686567164179
+  },
+  {
+   "features": "rich",
+   "model": "extra",
+   "confirm": false,
+   "threshold": 0.8413658295467649,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.34701492537313433
+  },
+  {
+   "features": "rich",
+   "model": "extra",
+   "confirm": true,
+   "threshold": 0.6799338616105087,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.26492537313432835
+  },
+  {
+   "features": "rich",
+   "model": "gb",
+   "confirm": false,
+   "threshold": 0.9798842453400579,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.2798507462686567
+  },
+  {
+   "features": "rich",
+   "model": "gb",
+   "confirm": true,
+   "threshold": 0.8966200301966866,
+   "threshold_from": "normal clips",
+   "oof_recall": 0.26119402985074625
+  }
+ ],
+ "chosen": {
+  "features": "rich",
+  "model": "extra",
+  "confirm": false,
+  "threshold": 0.8413658295467649,
+  "threshold_from": "normal clips",
+  "oof_recall": 0.34701492537313433
+ },
+ "live": {
+  "cauca": {
+   "recall": 0.66,
+   "false_alarm_rate": 0.28,
+   "falls": 50,
+   "normals": 50
+  },
+  "heldout_incidents": 0,
+  "heldout_per_hour": 0.0
+ },
+ "new": {
+  "cauca": {
+   "recall": 0.32,
+   "false_alarm_rate": 0.04,
+   "falls": 50,
+   "normals": 50
+  },
+  "heldout_incidents": 0,
+  "heldout_per_hour": 0.0
+ },
+ "checks": {
+  "catches_more_cauca_falls": false,
+  "cauca_false_alarms_at_most_10pct": true,
+  "no_heldout_incident": true
+ },
+ "decision": "keep the live model"
+}

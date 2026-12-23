@@ -80,3 +80,24 @@ Real uploads (`python scripts/review_check.py`, `docs/build/review_check.json`):
 
 The annotated video is written by the file pipeline and calls suspicious activity "Potential"; the screens call it
 "Watch".
+
+## Stage 6: fall detection with real footage in training (24 Dec). Decision: KEEP the live model
+`python scripts/fall_live_candidates.py --out outputs/experiments/2026-12-24_fall_live_candidates/summary.json`
+(copy: `docs/build/fall_stage6.json`). Rule committed before results (90677d4). 12 candidates (two feature sets,
+three classifiers, with and without confirmation over time), quality gate on, 441 normal MEVA windows (cameras G419,
+G421) as extra negatives, tuned on G420. Judged in 5-second windows, as live mode does.
+
+| | Live model (0.650) | Best new candidate (rich features, extra trees, 0.841) |
+|---|---|---|
+| CAUCAFall falls caught (50) | 66% | 32% |
+| CAUCAFall false alarms (50 normal clips) | 28% | 4% |
+| Incidents on held-out cameras G423, G330 (0.25 h) | 0 | 0 |
+
+The new candidate raises far fewer false alarms but misses two falls in three, so it fails the first condition. The
+held-out footage is too short to separate the two (0 in 0.25 h is compatible with about 12 an hour). Confirmation
+over time lowered recall in every pair at these thresholds. Out-of-fold recall on the other fall clips was at most
+35% for every candidate at the 10% false-alarm budget.
+
+**Correction found here:** the CAUCAFall figures quoted for the live fall model (60% caught, 6% false alarms) judge
+each 10-second clip as a whole. Judged in 5-second windows, as the pipeline and live mode actually do, the same model
+and threshold give **66% and 28%**. The Performance screen now shows both.
