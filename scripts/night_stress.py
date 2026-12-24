@@ -160,9 +160,19 @@ def falls(model_path: Path) -> dict:
         return best
 
     rows = {c: [] for c in CONDITIONS}
+    kept = ROOT / "cache/night/stress_tracks"  # tracking is the slow part; another model reuses it
+    kept.mkdir(parents=True, exist_ok=True)
     for n, r in enumerate(chosen):
-        frames, fps = read(ROOT / "cache/distress/clips" / r["clip"])
+        frames = None
         for condition in CONDITIONS:
+            store = kept / f"{Path(r['clip']).stem}_{condition}.npz"
+            if store.is_file():
+                d = np.load(store)
+                rows[condition].append((int(r["label"]), score({"tracks": list(d["tracks"]), "fps": float(d["fps"]),
+                                                                "num_frames": int(d["num_frames"])})))
+                continue
+            if frames is None:
+                frames, fps = read(ROOT / "cache/distress/clips" / r["clip"])
             changed, new_fps = damaged(frames, fps, condition, n)
             with tempfile.TemporaryDirectory() as tmp:
                 path = Path(tmp) / "clip.avi"
@@ -171,7 +181,11 @@ def falls(model_path: Path) -> dict:
                 for f in changed:
                     writer.write(f)
                 writer.release()
-                rows[condition].append((int(r["label"]), score(track_video(path, detector, deepsort_tracker()))))
+                tracked = track_video(path, detector, deepsort_tracker())
+            shape = (0, tracked["num_frames"], 17, 3)
+            np.savez_compressed(store, tracks=np.stack(tracked["tracks"]) if tracked["tracks"] else np.zeros(shape),
+                                fps=tracked["fps"], num_frames=tracked["num_frames"])
+            rows[condition].append((int(r["label"]), score(tracked)))
         if n % 10 == 0:
             print(n, "of", len(chosen), flush=True)
     return {"data_source": "GMDCSA24 subjects 2-3 and UR Fall (staged; the model learned from these sets); damaged "
