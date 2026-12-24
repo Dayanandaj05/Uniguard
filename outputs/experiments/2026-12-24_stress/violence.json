@@ -1,0 +1,55 @@
+{
+ "data_source": "RWF-2000 training-folder clips (our validation list), fold model that did not train on each; damaged copies are synthetic",
+ "clips": 60,
+ "threshold": 0.489997923374176,
+ "conditions": {
+  "clean": {
+   "recall": 0.9666666666666667,
+   "false_alarm_rate": 0.06666666666666667,
+   "mean_score_positive": 0.915209656705459,
+   "mean_score_negative": 0.10060906112194061
+  },
+  "dark": {
+   "recall": 0.9666666666666667,
+   "false_alarm_rate": 0.06666666666666667,
+   "mean_score_positive": 0.91046398828427,
+   "mean_score_negative": 0.09869715770085653
+  },
+  "noisy": {
+   "recall": 0.9666666666666667,
+   "false_alarm_rate": 0.06666666666666667,
+   "mean_score_positive": 0.9119662570456664,
+   "mean_score_negative": 0.0973714530467987
+  },
+  "blurred": {
+   "recall": 0.9666666666666667,
+   "false_alarm_rate": 0.06666666666666667,
+   "mean_score_positive": 0.9162905871868133,
+   "mean_score_negative": 0.0980784830947717
+  },
+  "compressed": {
+   "recall": 0.9666666666666667,
+   "false_alarm_rate": 0.1,
+   "mean_score_positive": 0.909820240115126,
+   "mean_score_negative": 0.14092475231736898
+  },
+  "small_people": {
+   "recall": 0.9333333333333333,
+   "false_alarm_rate": 0.06666666666666667,
+   "mean_score_positive": 0.8710836419835687,
+   "mean_score_negative": 0.1056745421141386
+  },
+  "shaky": {
+   "recall": 0.9333333333333333,
+   "false_alarm_rate": 0.1,
+   "mean_score_positive": 0.8885921202600002,
+   "mean_score_negative": 0.1577161021530628
+  },
+  "5_fps": {
+   "recall": 0.9666666666666667,
+   "false_alarm_rate": 0.0,
+   "mean_score_positive": 0.9155821513384581,
+   "mean_score_negative": 0.07528156079351903
+  }
+ }
+}
