@@ -1,0 +1,55 @@
+{
+ "data_source": "UCF-Crime subset, training videos only (heads out-of-fold), real 5 s windows; MEVA normal footage",
+ "videos": {
+  "normal": 40,
+  "suspicious": 71
+ },
+ "scene": {
+  "0.025": {
+   "threshold": 0.33690497279167175,
+   "recall": 0.9154929577464789,
+   "false_alarm_rate": 0.025
+  },
+  "0.05": {
+   "threshold": 0.3157787621021271,
+   "recall": 0.9154929577464789,
+   "false_alarm_rate": 0.05
+  },
+  "0.1": {
+   "threshold": 0.17415185272693634,
+   "recall": 0.971830985915493,
+   "false_alarm_rate": 0.1
+  }
+ },
+ "person": {
+  "0.025": {
+   "threshold": 0.927912473678589,
+   "recall": 0.5492957746478874,
+   "false_alarm_rate": 0.025
+  },
+  "0.05": {
+   "threshold": 0.834999442100525,
+   "recall": 0.676056338028169,
+   "false_alarm_rate": 0.05
+  },
+  "0.1": {
+   "threshold": 0.712339758872986,
+   "recall": 0.7464788732394366,
+   "false_alarm_rate": 0.1
+  }
+ },
+ "threshold": 0.33690497279167175,
+ "normal_window_false_alarm_rate": 0.002183406113537118,
+ "meva": {
+  "hours": 0.6673055555555555,
+  "windows": 952,
+  "incidents": 3,
+  "highest_window_score": 0.9497902989387512
+ },
+ "seconds_per_window_p95": 0.524764197319746,
+ "checks": {
+  "recall_10_points_above_person": true,
+  "meva_incidents_at_most_2": false,
+  "cost_at_most_1s": true
+ }
+}

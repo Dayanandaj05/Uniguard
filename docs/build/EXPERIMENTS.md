@@ -25,3 +25,9 @@ counts. CAUCAFall is looked at twice by this experiment; it is development data,
 Intermediate, with MCFD added (`summary_mcfd.json`): temporal model CAUCAFall 84% / 2% false alarms (live 66% / 28%),
 mean recall over places 0.65, but 1 incident on the held-out MEVA cameras (live 0), so this run FAILS the rule. (A
 first MCFD attempt used the header's 120 fps and had no fall windows; fixed to 30.)
+
+**S2 result: NOT adopted as the default** (`outputs/experiments/2026-12-24_scene_live/s2.json`). Threshold 0.337.
+Recall on 71 suspicious videos 91.5% against 54.9% for the per-person model (check 1 pass); 0.52 s per window (check 3
+pass); MEVA 0.67 h: **3 incidents against a limit of 2** (check 2 FAIL). Offered as an optional mode, off by default.
+The threshold was not raised to make it pass. Caveats: 111 videos; a video is flagged by its highest window, so the
+normal videos' length matters; 0.2% of normal windows are over the threshold.
