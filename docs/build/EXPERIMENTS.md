@@ -31,3 +31,7 @@ Recall on 71 suspicious videos 91.5% against 54.9% for the per-person model (che
 pass); MEVA 0.67 h: **3 incidents against a limit of 2** (check 2 FAIL). Offered as an optional mode, off by default.
 The threshold was not raised to make it pass. Caveats: 111 videos; a video is flagged by its highest window, so the
 normal videos' length matters; 0.2% of normal windows are over the threshold.
+
+After S2: the switch exists (`configs/demo_scene.yaml`, off by default). On the demo clips it also raises a suspicious
+alert on the normal clip 5 (score 0.70), so check 4 fails too. It names no person and draws no heatmap. The 0.52 s cost
+above was an average inside batches of 32; a single window on its own takes 0.27 s (p95, M4 GPU).

@@ -76,7 +76,12 @@ class LiveModels:
             self._violence = load_cata(ROOT / weights["violence"], "cpu")
             self.violence_name = "CATA CNN-LSTM"
         self.detect = yolo_pose_detector(ROOT / weights["pose"], self.device)
-        self.suspicious = LiveSuspicious(ROOT / weights["suspicious"], self.device)
+        if pinned.get("suspicious_model") == "scene":  # optional: the whole-view scene model
+            from src.experts.scene_live import LiveScene
+
+            self.suspicious = LiveScene(ROOT / weights["suspicious"], self.device)
+        else:
+            self.suspicious = LiveSuspicious(ROOT / weights["suspicious"], self.device)
         self.suspicious.threshold = th["suspicious"]
         fall = load_fall_model(ROOT / weights["fall"])
         self.fall_model = None if fall is None else dict(fall, threshold=th["fall"])

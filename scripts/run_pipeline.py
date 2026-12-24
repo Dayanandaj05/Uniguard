@@ -280,8 +280,14 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     else:
         violence = confirmed(violence, device, t1)
     try:
-        suspicious = SuspiciousExpert(video, tracked, device=device) if a.demo is None else \
-            SuspiciousExpert(video, tracked, a.demo["weights"]["suspicious"], device=device)
+        if a.demo and a.demo.get("suspicious_model") == "scene":
+            from src.experts.scene_live import FileScene
+
+            suspicious = FileScene(video, a.demo["weights"]["suspicious"], device)
+            suspicious.threshold = a.demo["thresholds"]["suspicious"]
+        else:
+            suspicious = SuspiciousExpert(video, tracked, device=device) if a.demo is None else \
+                SuspiciousExpert(video, tracked, a.demo["weights"]["suspicious"], device=device)
         log["modules"]["suspicious"] = "on"
     except FileNotFoundError as exc:
         print(redact_paths(f"suspicious-activity module off: {exc}"), file=sys.stderr)

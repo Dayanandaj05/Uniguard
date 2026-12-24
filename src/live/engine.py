@@ -361,7 +361,7 @@ class Engine:
                  "event_s": change.info.get("event_s") if incident.module == "distress" else None,
                  "expert_scores": {}, "timestamp": now, "attribution": {"attribution_label": incident.attribution}}
         self.to_notify.put((incident.row, dict(alert)))
-        if incident.module == "suspicious":
+        if incident.module == "suspicious" and self.decider.heat is not None:
             alert["heat"] = self.decider.heat
         if incident.module != "violence":  # only the violence heatmap needs the window's frames again
             job = replace(job, frames=job.frames[:1])

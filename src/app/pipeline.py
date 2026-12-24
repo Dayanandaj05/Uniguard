@@ -156,26 +156,32 @@ class WindowDecider:
             if hot:  # one incident however many tracker IDs it passes through
                 best = max(hot, key=lambda k: hot[k]["p"])
                 self.heat = hot[best]
+                whole = hot[best].get("whole_view", False)  # the optional scene model sees no one in particular
+                if whole:
+                    self.heat = None
                 window["modules"]["suspicious"] = {
                     "level": "Potential", "category": hot[best]["class"], "score": float(hot[best]["p"]),
-                    "person": best, "event_s": t - (e - s) / fps if fps else t, "attribution": "scored individually",
-                    "reason": f"suspicious behaviour by ID {best} (score {hot[best]['p']:.2f}, "
+                    "person": None if whole else best, "event_s": t - (e - s) / fps if fps else t,
+                    "attribution": "whole view, no person named" if whole else "scored individually",
+                    "reason": f"suspicious activity in view (scene score {hot[best]['p']:.2f})" if whole else
+                              f"suspicious behaviour by ID {best} (score {hot[best]['p']:.2f}, "
                               f"closest class {hot[best]['class'].lower()})"}
                 new = self.suspicious_active is None or t - self.suspicious_active >= scene.cfg.cooldown_seconds
                 self.suspicious_active = t
                 if new:
-                    tid = max(hot, key=lambda k: hot[k]["p"])
-                    r = hot[tid]
+                    r = hot[best]
+                    tid = None if whole else best
+                    who = "in view" if whole else f"by ID {tid}"
                     if window["level"] == "Normal":
                         window.update(level="Potential", module="Suspicious activity", category=r["class"],
-                                      track_id=tid, why=f"suspicious behaviour by ID {tid}")
+                                      track_id=tid, why=window["modules"]["suspicious"]["reason"] if whole else
+                                      f"suspicious behaviour {who}")
                     record = build_alert_record(
                         category=r["class"], level="Potential", track_id=tid, expert_scores={"suspicious": r["p"]},
-                        rule_fired=f"suspicious behaviour by ID {tid} (score {r['p']:.2f}, "
-                                   f"closest class {r['class'].lower()})",
-                        timestamp=f"video+{t:.2f}s",
-                        attribution={"attribution_label": "scored individually", "track_ids": [tid]})
-                    alerts.append(record | {"module": "Suspicious activity", "cue": "", "heat": r})
+                        rule_fired=window["modules"]["suspicious"]["reason"], timestamp=f"video+{t:.2f}s",
+                        attribution={"attribution_label": window["modules"]["suspicious"]["attribution"],
+                                     "track_ids": [] if whole else [tid]})
+                    alerts.append(record | {"module": "Suspicious activity", "cue": "", "heat": None if whole else r})
 
         scores = {} if v_score is None else {"violence": v_score}
         if d_step.emit_alert and fall_who is not None:
