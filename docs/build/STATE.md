@@ -1,23 +1,19 @@
-# Build state (branch live-v2)
+# Build state (night mission, docs/build/OVERNIGHT.md), branch `night`
 
-## Finished
-- Stage 0 (tag `build-stage-0`): baseline, five open VERIFY bugs fixed, docs updated.
-- Stage 2 (tag `build-stage-2`): targets met, `docs/build/RESULTS.md`; no optimisation needed.
-- Stage 1 (tag `build-stage-1`): live engine `src/live/`, `scripts/live.sh`, parity 12/12, `tests/test_live.py`.
+## Phase A (24 Dec 22:25-23:00): confirmed
+- 232 tests pass. Mac on mains. Kaggle GPU 19.2 h left (keep 3). No background jobs or running kernels at start.
+- Build stages 0-8 done except HUMAN_TODO items; previous synthetic-fall run had been cut off and was restarted.
 
-## Current
-- All stages done except what needs Daya (HUMAN_TODO): 6 h soak (stage 7), real camera, own fall clips, 3 parity
-  videos. Tag `final-candidate` (bug fixes only after it). See MORNING.md.
+## Ranked plan (benefit to a real user per hour)
+1. FALLS (weakest: 66% caught / 28% false alarms in live 5 s windows). Cause 1: trained on whole clips, judged on
+   5 s windows. Cause 2: few rooms and cameras. Try: OmniFall segment labels -> window-level training; MCFD (new
+   room, 8 cameras), synthetic OmniFall videos and more MEVA normals; a small temporal keypoint model.
+2. SUSPICIOUS (about half caught): CLIP + VideoMAE scene model on 5 s windows, threshold from normal footage.
+3. VIOLENCE: calibration and Critical threshold from out-of-fold scores; stress test.
+4. Reliability (locked sets, false alarms per hour on new cameras, stress, calibration, live = offline, stability).
+
+## Jobs
+(update when started)
 
 ## Resume
-    cd ~/unigaurd && git checkout live-v2 && source .venv/bin/activate && pytest -q
-    # offline: export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 YOLO_OFFLINE=true
-
-## Background jobs
-None.
-
-## Open problems
-- On the crowded cafe clip YOLOv8n-pose finds only 0 to 2 people in many frames, so the live view shows few boxes and
-  attribution rests on few people. Same detector as file analysis; not changed.
-- The banner turns red about 1 s after a person lands on clip 2: the tracker confirms their new ID only then.
-- Violence has no onset time inside a window, so its banner still covers the whole window.
+    cd ~/unigaurd && git checkout night && source .venv/bin/activate && pytest -q
