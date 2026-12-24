@@ -113,7 +113,10 @@ def main() -> None:
         if data in ("real+synth", "real+both"):
             pairs += synth_rows[kind]
         pairs += [(w[kind], 0) for w in negatives]
-        return MODELS[name]().fit(np.stack([p[0] for p in pairs]), np.array([p[1] for p in pairs]))
+        model = MODELS[name]().fit(np.stack([p[0] for p in pairs]), np.array([p[1] for p in pairs]))
+        if hasattr(model, "n_jobs"):
+            model.n_jobs = 1  # many tiny predictions: one core is far faster and gives the same numbers
+        return model
 
     table = []
     for data in DATA:
