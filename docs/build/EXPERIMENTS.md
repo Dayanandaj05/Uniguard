@@ -14,3 +14,10 @@ Adopt as the live suspicious model (level Watch) only if ALL hold:
 3. it costs at most 1.0 s per window (p95) on this Mac and drops no window in a replay;
 4. the normal demo clips stay silent.
 The per-person model stays available as a switch (it also gives the person box; the scene model cannot).
+
+## F1. Falls: train and judge on 5 s windows; a temporal keypoint model (rule written before any result)
+Cause being tested: the live forest learned from whole clips but the app judges 5 s windows (66% caught, 28% false
+alarms on CAUCAFall). Hypothesis: window labels from OmniFall segments, and/or a small temporal network, do better.
+Wrong if no candidate passes. The rule is the docstring of `scripts/night_falls.py`. First run: local data only.
+Second run (same rule): adds MCFD, synthetic videos and more MEVA negatives. The second run's choice is the one that
+counts. CAUCAFall is looked at twice by this experiment; it is development data, not a test.
