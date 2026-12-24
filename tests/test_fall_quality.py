@@ -43,3 +43,11 @@ def test_small_hidden_or_brief_people_are_unknown() -> None:
     hidden = good.copy()
     hidden[:, :10, 2] = 0
     assert not usable(hidden, 0.3)
+
+
+def test_a_person_lying_down_is_not_too_small() -> None:
+    track = np.zeros((20, 17, 3))
+    track[..., 0] = np.linspace(100, 300, 17)  # 200 px long
+    track[..., 1] = np.linspace(400, 430, 17)  # 30 px high
+    track[..., 2] = 0.9
+    assert usable(track, 0.3)

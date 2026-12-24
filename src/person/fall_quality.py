@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-MIN_PRESENT, MIN_JOINTS, MIN_HEIGHT_PX = 0.5, 9, 64.0
+MIN_PRESENT, MIN_JOINTS, MIN_SIZE_PX = 0.5, 9, 64.0
 UPRIGHT_DEG, DROP_TORSOS, DROP_SECONDS, LOW_TORSOS, LOW_SECONDS = 40.0, 0.5, 1.5, 0.4, 0.3
 
 
@@ -13,8 +13,9 @@ def usable(window: np.ndarray, conf: float) -> bool:
     present = seen.any(1)
     if not len(window) or present.mean() < MIN_PRESENT:
         return False
-    heights = [np.ptp(f[v, 1]) for f, v in zip(window, seen) if v.sum() >= 2]
-    return bool(heights and np.median(seen.sum(1)[present]) >= MIN_JOINTS and np.median(heights) >= MIN_HEIGHT_PX)
+    # the longer side of the box, not its height: a person lying down is wide and low, not small
+    sizes = [np.ptp(f[v, :2], axis=0).max() for f, v in zip(window, seen) if v.sum() >= 2]
+    return bool(sizes and np.median(seen.sum(1)[present]) >= MIN_JOINTS and np.median(sizes) >= MIN_SIZE_PX)
 
 
 def confirmed_over_time(window: np.ndarray, fps: float, conf: float) -> bool:

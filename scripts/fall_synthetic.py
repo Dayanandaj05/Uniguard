@@ -16,6 +16,11 @@ RULE, committed before any result of this script:
   and saved under a new name; no config or weight file is changed by this script.
 
 CAUCAFall and the held-out cameras were both used before (the cameras once, in stage 6), so neither is untouched.
+FOLLOW-UP, written after the first run of this rule (results in 2026-12-24_fall_synthetic): that run showed that the
+quality gate measured a person's size by vertical height, so it threw out people lying down (nothing judged in 77 of
+159 Le2i fall clips). The gate now uses the longer side of the box. The rule above is otherwise unchanged and the
+second run is written to a new folder. It was decided after seeing CAUCAFall results, so read it with that in mind.
+
 The "synthetic_check" block scores fresh stick figures. It is a what-if probe and NOT an accuracy figure.
 
     python scripts/fall_synthetic.py --out outputs/experiments/2026-12-24_fall_synthetic/summary.json
@@ -76,7 +81,7 @@ def best_score(model, judged: list[dict], kind: str) -> float:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--save", default="cache/fall/fall_classifier_synth.joblib")
+    ap.add_argument("--save", default="cache/fall/fall_classifier_synth_gatefix.joblib")
     a = ap.parse_args()
     cfg = load_pose_rules_config()
     clips = load("v8n")
