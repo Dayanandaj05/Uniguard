@@ -16,4 +16,18 @@ both come from YouTube, so duplicates are checked against RWF train (dHash + fea
 The shop set is staged and clip-labelled. MEVA footage holds scripted everyday activity and is not hand-checked.
 
 ## Frozen system and scoring protocol
-(to be written and committed before any locked set is scored)
+Written 25 Dec 03:10, before any locked set was opened for scoring. Scorer: `scripts/night_locked.py`.
+
+| Module | Model (sha256, first 16) | Threshold |
+|---|---|---|
+| Violence | VideoMAE, `weights/overnight/violence/final.pt` (279a332d072fb2cf) | Potential 0.4900, Critical 0.9464 |
+| Violence fallback | CATA, `weights/cata_rwf.pt` (c8c0bc42868f8d43) | 0.6910 / 0.9936 |
+| Suspicious (default) | per-person, `weights/person_crime.pt` (7816dfcbae6f9766) | 0.9653 |
+| Suspicious (optional) | scene, `both_topk.pt` (9066f92c0162c833) | 0.3369 |
+| Falls (live) | forest, `cache/demo_models/fall_classifier.joblib` (c7992a8c699bfc33) | 0.6500 |
+| Falls (new) | temporal net, `cache/night/fall_tcn.joblib` (65a65aa723a28325) | 0.7905 |
+
+Protocol: each clip or video is flagged when any of its 5 s windows reaches the threshold. Recall, false-alarm rate
+and accuracy with bootstrap 95% intervals over clips. Both fall models are scored on OOPS and on the MEVA lock
+footage whatever F2 decides; F2 is decided before those two are scored, so they cannot influence it. Whatever comes
+out, no model or threshold is changed afterwards. Violence and suspicious have no choice pending.
