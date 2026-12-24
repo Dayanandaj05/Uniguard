@@ -21,3 +21,7 @@ alarms on CAUCAFall). Hypothesis: window labels from OmniFall segments, and/or a
 Wrong if no candidate passes. The rule is the docstring of `scripts/night_falls.py`. First run: local data only.
 Second run (same rule): adds MCFD, synthetic videos and more MEVA negatives. The second run's choice is the one that
 counts. CAUCAFall is looked at twice by this experiment; it is development data, not a test.
+
+Intermediate, with MCFD added (`summary_mcfd.json`): temporal model CAUCAFall 84% / 2% false alarms (live 66% / 28%),
+mean recall over places 0.65, but 1 incident on the held-out MEVA cameras (live 0), so this run FAILS the rule. (A
+first MCFD attempt used the header's 120 fps and had no fall windows; fixed to 30.)
