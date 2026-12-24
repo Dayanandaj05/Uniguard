@@ -87,6 +87,7 @@ export async function showOne(id) {
           h("dl", {},
             h("dt", {}, "Reason"), h("dd", {}, row.reason),
             h("dt", {}, "Highest score"), h("dd", { class: "num" }, score),
+            ...(row.reliability ? [h("dt", {}, "How reliable"), h("dd", {}, row.reliability)] : []),
             h("dt", {}, "Who"), h("dd", {}, `${person(row.person)} (${row.attribution})`),
             h("dt", {}, "Where"), h("dd", {}, row.camera),
             h("dt", {}, "Started"), h("dd", { class: "num" }, dayTime(row.started)),

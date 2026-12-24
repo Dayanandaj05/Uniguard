@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from src.common.reliability import violence_reliability
 from src.common.paths import redact_paths
 from src.web import data, overlay
 from src.web.jobs import Refused, ReviewJobs
@@ -185,6 +186,8 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
         row = existing(incident)
         folder = op.store.evidence_folder(incident)
         row["files"] = {k: (folder / v).is_file() for k, v in row["evidence"].items()}
+        row["reliability"] = (violence_reliability(row["peak_score"], row["model_version"])
+                              if row["module"] == "violence" else None)
         return row
 
     @app.post("/api/incidents/{incident}/acknowledge")
