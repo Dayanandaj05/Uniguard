@@ -1,0 +1,16 @@
+# Experiments, night of 24-25 Dec. Rules are committed before their results.
+
+## S1. Scene model on segments, against the live per-person model (ran first; no rule, exploratory)
+`scripts/night_scene_live.py` -> `outputs/experiments/2026-12-24_scene_live/oof.json`. 40 normal and 71 suspicious UCF
+training videos that neither model trained on. At 2.5% of normal videos flagged: scene 88.7% recall, per-person 54.9%.
+But these are 32-per-video segments, not live windows. Hence S2.
+
+## S2. Scene model on real 5 s windows (rule written before the window features exist)
+Change: a live window's 16 frames go through CLIP + VideoMAE and the out-of-fold segment head (15 models).
+Threshold: the one that flags at most 2.5% of the 40 normal videos, each video counting by its highest window.
+Adopt as the live suspicious model (level Watch) only if ALL hold:
+1. recall on the 71 suspicious videos is at least 10 points above the per-person model at the same budget;
+2. on MEVA normal footage (8 videos, 0.67 h) it raises no more incidents than the per-person model (2);
+3. it costs at most 1.0 s per window (p95) on this Mac and drops no window in a replay;
+4. the normal demo clips stay silent.
+The per-person model stays available as a switch (it also gives the person box; the scene model cannot).
