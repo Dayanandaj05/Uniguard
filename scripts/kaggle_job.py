@@ -48,7 +48,10 @@ def main() -> None:
         "kernel_type": "script", "is_private": True, "enable_gpu": not a.cpu, "enable_internet": True,
         "dataset_sources": a.datasets, "competition_sources": [], "kernel_sources": a.kernels}, indent=2))
     while True:  # Kaggle allows two GPU batch sessions; wait for a free one
-        reply = kaggle("kernels", "push", "-p", str(job), *(() if a.cpu else ("--accelerator", "NvidiaTeslaT4")))
+        try:
+            reply = kaggle("kernels", "push", "-p", str(job), *(() if a.cpu else ("--accelerator", "NvidiaTeslaT4")))
+        except subprocess.CalledProcessError as err:  # the CLI exits 1 for "both GPU sessions busy"
+            reply = f"{err.stdout or ''}{err.stderr or ''}"
         print(reply.strip(), flush=True)
         if "push error" not in reply.lower():
             break
