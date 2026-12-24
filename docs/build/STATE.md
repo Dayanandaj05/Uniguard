@@ -12,21 +12,17 @@
 3. VIOLENCE: calibration and Critical threshold from out-of-fold scores; stress test.
 4. Reliability (locked sets, false alarms per hour on new cameras, stress, calibration, live = offline, stability).
 
-## Jobs (25 Dec 00:57)
-Outputs in cache/kaggle_runs/NAME/out.zip (unzip to .../out). Done: night-kp-mcfd, night-kp-ofsyn (unzipped).
-Running: night-scenewin, night-kp-oops2 (first oops run died; resumable download added). Waiting: night-kp-meva-train.
-Not launched: night-kp-meva-lock (after the training jobs). Do NOT open OOPS or meva-lock outputs before the freeze.
-
-## Done this night
-- Demo regression: 0 differences; tag night-base. F1 local run: passes (86%/6%); with MCFD: 84%/2% CAUCAFall but
-  1 MEVA incident, fails. S1: scene segments 89% vs person 55%. S2 MEVA half: 2 incidents/0.67 h, 0.52 s per window.
-- Stress tests (live models): violence robust; live fall model collapses under compression/noise/low fps.
-- Incident page shows violence reliability sentence.
+## State (25 Dec 05:02)
+Done: F1 (keep live fall model: 1 held-out incident), F2 declared, S2 (scene not default, optional switch), locked
+violence and shop sets scored once, stress tests, reliability sentence.
+Running: Kaggle night-kp-meva-dev2 (F2 footage); local soak 1.5 h on the current default app with the locked cameras
+(cache/night_soak.log, started 05:00, report outputs/experiments/2026-12-25_soak/soak.json).
 
 ## Exact next step
-1. night-scenewin done: `python scripts/night_scene_s2.py --features cache/kaggle_runs/night-scenewin/out --out outputs/experiments/2026-12-24_scene_live/s2.json`
-2. night-kp-meva-train done: F1 second run `python scripts/night_falls.py --extra cache/kaggle_runs/{night-kp-mcfd,night-kp-ofsyn,night-kp-meva-train}/out --out outputs/experiments/2026-12-24_fall_windows/summary.json --save cache/night/fall_tcn.joblib`
-3. Then: freeze, PREREG_NIGHT frozen section, app switch, fall stress test with new model, locked scoring, soak, Finish.
+When dev2 is back: decide F2 (incidents of cache/night/fall_tcn.joblib on it; pass = 0). Then score OOPS and MEVA-lock
+fall sets ONCE (scripts/night_locked.py falls / fall-alarms; data: unzip night-kp-oops2 and night-kp-meva-lock).
+If F2 passes: configs/demo_night.yaml + results + live.yaml. Then finish: pytest, demo clips, browser check, live
+replay, diff review, tag night-best, MORNING.md, DONE. If dev2 is not back by 05:45: keep the live fall model.
 
 ## Resume
     cd ~/unigaurd && git checkout night && source .venv/bin/activate && pytest -q
