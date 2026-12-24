@@ -1,0 +1,56 @@
+{
+ "data_source": "GMDCSA24 subjects 2-3 and UR Fall (staged; the model learned from these sets); damaged copies are synthetic",
+ "clips": 60,
+ "model": "fall_tcn.joblib",
+ "threshold": 0.79052472114563,
+ "conditions": {
+  "clean": {
+   "recall": 0.9333333333333333,
+   "false_alarm_rate": 0.13333333333333333,
+   "mean_score_positive": 0.8846761524677277,
+   "mean_score_negative": 0.4314177813629309
+  },
+  "dark": {
+   "recall": 0.9,
+   "false_alarm_rate": 0.0,
+   "mean_score_positive": 0.8786855200926463,
+   "mean_score_negative": 0.3068203744788965
+  },
+  "noisy": {
+   "recall": 0.9333333333333333,
+   "false_alarm_rate": 0.13333333333333333,
+   "mean_score_positive": 0.8896503190199534,
+   "mean_score_negative": 0.43890662404398123
+  },
+  "blurred": {
+   "recall": 0.8666666666666667,
+   "false_alarm_rate": 0.1,
+   "mean_score_positive": 0.8772605955600739,
+   "mean_score_negative": 0.44520790576934816
+  },
+  "compressed": {
+   "recall": 0.36666666666666664,
+   "false_alarm_rate": 0.06666666666666667,
+   "mean_score_positive": 0.5537029484907786,
+   "mean_score_negative": 0.23741161823272705
+  },
+  "small_people": {
+   "recall": 0.9,
+   "false_alarm_rate": 0.16666666666666666,
+   "mean_score_positive": 0.8863497575124105,
+   "mean_score_negative": 0.42261620505402486
+  },
+  "shaky": {
+   "recall": 0.8666666666666667,
+   "false_alarm_rate": 0.06666666666666667,
+   "mean_score_positive": 0.8848839561144511,
+   "mean_score_negative": 0.45172938058773676
+  },
+  "5_fps": {
+   "recall": 0.8666666666666667,
+   "false_alarm_rate": 0.13333333333333333,
+   "mean_score_positive": 0.8653290053208669,
+   "mean_score_negative": 0.4462916240096092
+  }
+ }
+}
