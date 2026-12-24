@@ -12,21 +12,21 @@
 3. VIOLENCE: calibration and Critical threshold from out-of-fold scores; stress test.
 4. Reliability (locked sets, false alarms per hour on new cameras, stress, calibration, live = offline, stability).
 
-## Jobs (24 Dec 22:45)
-Local waiters `scripts/kaggle_job.py` (nohup; logs cache/night_*.log; output to cache/kaggle_runs/NAME/out.zip):
-night-kp-oops, night-kp-mcfd (running); night-scenewin, night-kp-ofsyn, night-kp-meva-train (waiting for a GPU slot);
-night-kp-meva-lock (not launched yet: after the training ones). Do NOT open OOPS or meva-lock outputs before the freeze.
+## Jobs (25 Dec 00:57)
+Outputs in cache/kaggle_runs/NAME/out.zip (unzip to .../out). Done: night-kp-mcfd, night-kp-ofsyn (unzipped).
+Running: night-scenewin, night-kp-oops2 (first oops run died; resumable download added). Waiting: night-kp-meva-train.
+Not launched: night-kp-meva-lock (after the training jobs). Do NOT open OOPS or meva-lock outputs before the freeze.
 
 ## Done this night
-- Regression on demo clips: 0 differences; tag night-base (pushed).
-- F1 first run (local data): temporal model CAUCAFall 86% / 6% against live 66% / 28%. Second run waits for new data.
-- S1: scene model on segments far better than per-person (89% vs 55% at 2.5% FA); S2 (real 5 s windows) waits.
-- Violence: Critical recall is low because scores saturate (fights 0.89-0.96, threshold 0.946); no monotone fix.
+- Demo regression: 0 differences; tag night-base. F1 local run: passes (86%/6%); with MCFD: 84%/2% CAUCAFall but
+  1 MEVA incident, fails. S1: scene segments 89% vs person 55%. S2 MEVA half: 2 incidents/0.67 h, 0.52 s per window.
+- Stress tests (live models): violence robust; live fall model collapses under compression/noise/low fps.
+- Incident page shows violence reliability sentence.
 
 ## Exact next step
-When a job finishes: unzip into cache/kaggle_runs/NAME/out; F1 second run
-(`python scripts/night_falls.py --out outputs/experiments/2026-12-24_fall_windows/summary.json --extra DIRS`); S2 analysis.
-Then: freeze, PREREG_NIGHT frozen section, app switch, stress test, calibration, locked scoring, soak, Finish.
+1. night-scenewin done: `python scripts/night_scene_s2.py --features cache/kaggle_runs/night-scenewin/out --out outputs/experiments/2026-12-24_scene_live/s2.json`
+2. night-kp-meva-train done: F1 second run `python scripts/night_falls.py --extra cache/kaggle_runs/{night-kp-mcfd,night-kp-ofsyn,night-kp-meva-train}/out --out outputs/experiments/2026-12-24_fall_windows/summary.json --save cache/night/fall_tcn.joblib`
+3. Then: freeze, PREREG_NIGHT frozen section, app switch, fall stress test with new model, locked scoring, soak, Finish.
 
 ## Resume
     cd ~/unigaurd && git checkout night && source .venv/bin/activate && pytest -q
