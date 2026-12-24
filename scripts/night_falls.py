@@ -146,6 +146,8 @@ def extra_clips(folder: Path, cfg: dict) -> tuple[list[dict], list[dict], list[t
         d = np.load(f)
         name, tracks, fps = str(d["name"]), d["tracks"].astype(np.float32), float(d["fps"])
         if source == "mcfd":
+            fps = 30.0  # the copies' headers say 120; the cameras ran at 30, and the label times only fit 30
+        if source == "mcfd":
             if name not in marks:
                 continue
             chute = int(re.search(r"\d+", name).group())
