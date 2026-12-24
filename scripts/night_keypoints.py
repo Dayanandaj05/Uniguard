@@ -16,10 +16,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import http.client
+import io
 import json
 import subprocess
 import sys
 import tarfile
+import time
 import urllib.request
 from pathlib import Path
 from typing import Iterator
@@ -51,10 +54,46 @@ def labels(name: str, work: Path) -> list[dict]:
         return list(csv.DictReader(fh))
 
 
+class Resuming(io.RawIOBase):
+    """A forward-only read of a large file that asks again from where it was when the connection drops."""
+
+    def __init__(self, url: str, tries: int = 30) -> None:
+        self.url, self.tries, self.pos = url, tries, 0
+        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=120) as reply:
+            self.size = int(reply.headers["Content-Length"])
+        self.remote = None
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer) -> int:
+        want = min(len(buffer), self.size - self.pos)
+        if want <= 0:
+            return 0
+        for attempt in range(self.tries):
+            try:
+                if self.remote is None:
+                    request = urllib.request.Request(self.url, headers={"Range": f"bytes={self.pos}-"})
+                    self.remote = urllib.request.urlopen(request, timeout=120)
+                    if self.pos and self.remote.status != 206:
+                        raise OSError(f"the server ignored the range request: {self.remote.status}")
+                data = self.remote.read(want)
+                if data:
+                    buffer[:len(data)] = data
+                    self.pos += len(data)
+                    return len(data)
+                raise OSError("connection closed early")
+            except (OSError, http.client.HTTPException) as err:
+                print(f"download interrupted at {self.pos / 1e9:.1f} GB ({err}); try {attempt + 1}", flush=True)
+                self.remote = None
+                time.sleep(min(60, 5 * (attempt + 1)))
+        raise OSError(f"download failed at byte {self.pos}")
+
+
 def oops_videos(work: Path) -> Iterator[tuple[str, Path]]:
     """Stream the 48 GB archive (a tar holding video.tar.gz) and keep only the 818 videos OmniFall lists."""
     wanted = {r["oops_path"]: r["itw_path"] for r in labels("data_files/oops_video_mapping.csv", work)}
-    with urllib.request.urlopen(OOPS_TAR) as remote, tarfile.open(fileobj=remote, mode="r|gz") as outer:
+    with tarfile.open(fileobj=io.BufferedReader(Resuming(OOPS_TAR), 1 << 22), mode="r|gz") as outer:
         for member in outer:
             if not member.name.endswith("video.tar.gz"):
                 continue
