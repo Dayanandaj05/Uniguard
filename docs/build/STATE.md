@@ -12,8 +12,21 @@
 3. VIOLENCE: calibration and Critical threshold from out-of-fold scores; stress test.
 4. Reliability (locked sets, false alarms per hour on new cameras, stress, calibration, live = offline, stability).
 
-## Jobs
-(update when started)
+## Jobs (24 Dec 22:45)
+Local waiters `scripts/kaggle_job.py` (nohup; logs cache/night_*.log; output to cache/kaggle_runs/NAME/out.zip):
+night-kp-oops, night-kp-mcfd (running); night-scenewin, night-kp-ofsyn, night-kp-meva-train (waiting for a GPU slot);
+night-kp-meva-lock (not launched yet: after the training ones). Do NOT open OOPS or meva-lock outputs before the freeze.
+
+## Done this night
+- Regression on demo clips: 0 differences; tag night-base (pushed).
+- F1 first run (local data): temporal model CAUCAFall 86% / 6% against live 66% / 28%. Second run waits for new data.
+- S1: scene model on segments far better than per-person (89% vs 55% at 2.5% FA); S2 (real 5 s windows) waits.
+- Violence: Critical recall is low because scores saturate (fights 0.89-0.96, threshold 0.946); no monotone fix.
+
+## Exact next step
+When a job finishes: unzip into cache/kaggle_runs/NAME/out; F1 second run
+(`python scripts/night_falls.py --out outputs/experiments/2026-12-24_fall_windows/summary.json --extra DIRS`); S2 analysis.
+Then: freeze, PREREG_NIGHT frozen section, app switch, stress test, calibration, locked scoring, soak, Finish.
 
 ## Resume
     cd ~/unigaurd && git checkout night && source .venv/bin/activate && pytest -q
