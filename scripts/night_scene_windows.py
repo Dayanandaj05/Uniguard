@@ -32,14 +32,14 @@ SECONDS, MOST = 5.0, 240
 NAMES = Path(__file__).resolve().parents[1] / "docs/build/scene_val_videos.json"
 
 
-def windows(path: Path) -> "tuple[np.ndarray, np.ndarray, float] | None":
+def windows(path: Path, stride: float = SECONDS) -> "tuple[np.ndarray, np.ndarray, float] | None":
     """([N, 16, 224, 224, 3] RGB, start second of each window, hours of video)."""
     cap = cv2.VideoCapture(str(path))
     n, fps = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0
     size = int(round(SECONDS * fps))
     if n < size // 2:
         return None
-    starts = np.arange(0, max(n - size, 0) + 1, size)
+    starts = np.arange(0, max(n - size, 0) + 1, max(1, int(round(stride * fps))))
     if len(starts) > MOST:
         starts = starts[np.linspace(0, len(starts) - 1, MOST).round().astype(int)]
     index = np.stack([np.linspace(a, min(a + size, n) - 1, FRAMES).round() for a in starts]).astype(int)
