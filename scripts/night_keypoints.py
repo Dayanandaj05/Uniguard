@@ -7,6 +7,7 @@ SOURCE
   mcfd        Multiple Cameras Fall Dataset (Auvinet et al., Universite de Montreal): a room with 8 cameras. Training.
   ofsyn       OmniFall synthetic videos (CC BY-NC 4.0). SYNTHETIC, training only, never a test.
   meva-train  MEVA normal footage (CC BY 4.0) from cameras used as fall negatives.
+  meva-dev2   MEVA held-out footage for the false-alarm follow-up (experiment F2).
   meva-lock   MEVA cameras never used for anything. LOCKED: false alarms per hour, after every choice.
 
 Extraction only: no model or rule is run here. One compressed .npz per video: tracks [N, T, 17, 3], fps, name.
@@ -38,8 +39,9 @@ OOPS_TAR = "https://huggingface.co/datasets/pengxiang/oops/resolve/main/video_an
 MEVA = "https://mevadata-public-01.s3.amazonaws.com/"
 MEVA_DAY = "drops-123-r13/2018-03-07/"
 CAMERAS = {"meva-train": ("G328", "G336", "G339", "G424", "G300", "G341", "G301", "G331"),
-           "meva-lock": ("G505", "G506", "G509", "G326", "G299", "G340")}
-MEVA_PER_CAMERA = {"meva-train": 2, "meva-lock": 4}
+           "meva-lock": ("G505", "G506", "G509", "G326", "G299", "G340"),
+           "meva-dev2": ("G423", "G330", "G436", "G508")}
+MEVA_PER_CAMERA = {"meva-train": 2, "meva-lock": 4, "meva-dev2": 4}
 SYN_VIDEOS, SEED = 3000, 42
 
 
@@ -179,7 +181,7 @@ def main_person(path: Path, model, device: str) -> tuple[np.ndarray, float]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("source", choices=["oops", "mcfd", "ofsyn", "meva-train", "meva-lock"])
+    ap.add_argument("source", choices=["oops", "mcfd", "ofsyn", "meva-train", "meva-lock", "meva-dev2"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()

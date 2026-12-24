@@ -35,3 +35,15 @@ normal videos' length matters; 0.2% of normal windows are over the threshold.
 After S2: the switch exists (`configs/demo_scene.yaml`, off by default). On the demo clips it also raises a suspicious
 alert on the normal clip 5 (score 0.70), so check 4 fails too. It names no person and draws no heatmap. The 0.52 s cost
 above was an average inside batches of 32; a single window on its own takes 0.27 s (p95, M4 GPU).
+
+**F1 result (full run, `summary.json`): keep the live model.** Chosen: temporal model trained on real data + MCFD +
+MEVA negatives (synthetic clips made it worse: mean recall over places 0.62 against 0.74). CAUCAFall 86% / 0% false
+alarms (live 66% / 28%), but 1 incident on 0.25 h of held-out MEVA cameras (live 0), so check failed.
+
+## F2. Is one incident in 0.25 h a real false-alarm problem? (written before the new footage is extracted)
+This is a second chance for the same frozen model and threshold, declared as such. F1's footage gate was too small to
+measure a rate. Criterion: Daya's own for stage 6 (docs/build/PROMPTS.md): replace the live model only if it catches
+more falls AND gives no more than 1 false alarm per hour on held-out normal footage.
+Footage: MEVA 2018-03-07, cameras G423, G330, G436, G508, four 5-minute clips each (not used for training or
+thresholds, not in the locked set), pooled with F1's 0.25 h. With about 1.6 h, this allows 1 incident in total, so the
+new footage must raise none. Model and threshold are not changed, whatever comes out.

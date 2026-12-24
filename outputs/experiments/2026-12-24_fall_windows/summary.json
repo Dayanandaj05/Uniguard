@@ -1,0 +1,257 @@
+{
+ "data_source": "UR Fall, GMDCSA24 s2-3, Le2i, MCFD if given (choosing); CAUCAFall (development check); MEVA by camera (normal footage); synthetic for training only",
+ "data": {
+  "places": {
+   "gmdcsa_s2": {
+    "clips": 48,
+    "fall_clips": 25,
+    "windows": 147,
+    "falls": 51
+   },
+   "gmdcsa_s3": {
+    "clips": 43,
+    "fall_clips": 21,
+    "windows": 108,
+    "falls": 37
+   },
+   "le2i_Coffee": {
+    "clips": 70,
+    "fall_clips": 62,
+    "windows": 140,
+    "falls": 43
+   },
+   "le2i_Home": {
+    "clips": 60,
+    "fall_clips": 37,
+    "windows": 126,
+    "falls": 9
+   },
+   "le2i_Lecture": {
+    "clips": 27,
+    "fall_clips": 27,
+    "windows": 54,
+    "falls": 0
+   },
+   "le2i_Office": {
+    "clips": 33,
+    "fall_clips": 33,
+    "windows": 58,
+    "falls": 4
+   },
+   "mcfd_0": {
+    "clips": 48,
+    "fall_clips": 40,
+    "windows": 729,
+    "falls": 112
+   },
+   "mcfd_1": {
+    "clips": 48,
+    "fall_clips": 48,
+    "windows": 490,
+    "falls": 140
+   },
+   "mcfd_2": {
+    "clips": 48,
+    "fall_clips": 48,
+    "windows": 433,
+    "falls": 106
+   },
+   "mcfd_3": {
+    "clips": 48,
+    "fall_clips": 48,
+    "windows": 805,
+    "falls": 143
+   },
+   "urfd": {
+    "clips": 70,
+    "fall_clips": 30,
+    "windows": 123,
+    "falls": 25
+   }
+  },
+  "meva_negative_windows": 4785,
+  "synthetic": {
+   "windows": 5752,
+   "falls": 2772
+  }
+ },
+ "extra": [
+  "cache/kaggle_runs/night-kp-mcfd/out",
+  "cache/kaggle_runs/night-kp-ofsyn/out",
+  "cache/kaggle_runs/night-kp-meva-train/out"
+ ],
+ "candidates": [
+  {
+   "candidate": "forest_base",
+   "kind": "base",
+   "threshold": 0.7216101855073419,
+   "threshold_from": "normal clips",
+   "mean_recall_over_places": 0.3798770391292386,
+   "recall_by_place": {
+    "gmdcsa_s2": 0.72,
+    "gmdcsa_s3": 0.6666666666666666,
+    "le2i_Coffee": 0.5967741935483871,
+    "le2i_Home": 0.35135135135135137,
+    "le2i_Lecture": 0.037037037037037035,
+    "le2i_Office": 0.18181818181818182,
+    "mcfd_0": 0.325,
+    "mcfd_1": 0.3541666666666667,
+    "mcfd_2": 0.2916666666666667,
+    "mcfd_3": 0.3541666666666667,
+    "urfd": 0.3
+   },
+   "false_alarm_rate_oof": 0.0967741935483871
+  },
+  {
+   "candidate": "forest_rich",
+   "kind": "rich",
+   "threshold": 0.5930390316592696,
+   "threshold_from": "normal clips",
+   "mean_recall_over_places": 0.5410709739522056,
+   "recall_by_place": {
+    "gmdcsa_s2": 0.8,
+    "gmdcsa_s3": 0.8571428571428571,
+    "le2i_Coffee": 0.7741935483870968,
+    "le2i_Home": 0.4594594594594595,
+    "le2i_Lecture": 0.0,
+    "le2i_Office": 0.18181818181818182,
+    "mcfd_0": 0.575,
+    "mcfd_1": 0.5833333333333334,
+    "mcfd_2": 0.3541666666666667,
+    "mcfd_3": 0.6666666666666666,
+    "urfd": 0.7
+   },
+   "false_alarm_rate_oof": 0.0967741935483871
+  },
+  {
+   "candidate": "tcn",
+   "kind": "tcn",
+   "threshold": 0.79052472114563,
+   "threshold_from": "normal clips",
+   "mean_recall_over_places": 0.7406648718452239,
+   "recall_by_place": {
+    "gmdcsa_s2": 0.88,
+    "gmdcsa_s3": 0.9523809523809523,
+    "le2i_Coffee": 0.9354838709677419,
+    "le2i_Home": 0.7837837837837838,
+    "le2i_Lecture": 0.07407407407407407,
+    "le2i_Office": 0.24242424242424243,
+    "mcfd_0": 0.9,
+    "mcfd_1": 0.8333333333333334,
+    "mcfd_2": 0.7291666666666666,
+    "mcfd_3": 0.9166666666666666,
+    "urfd": 0.9
+   },
+   "false_alarm_rate_oof": 0.0967741935483871
+  },
+  {
+   "candidate": "forest_rich+synth",
+   "kind": "rich",
+   "threshold": 0.695368138785003,
+   "threshold_from": "normal clips",
+   "mean_recall_over_places": 0.413420856016164,
+   "recall_by_place": {
+    "gmdcsa_s2": 0.8,
+    "gmdcsa_s3": 0.7619047619047619,
+    "le2i_Coffee": 0.6935483870967742,
+    "le2i_Home": 0.35135135135135137,
+    "le2i_Lecture": 0.037037037037037035,
+    "le2i_Office": 0.21212121212121213,
+    "mcfd_0": 0.3,
+    "mcfd_1": 0.375,
+    "mcfd_2": 0.2708333333333333,
+    "mcfd_3": 0.3125,
+    "urfd": 0.43333333333333335
+   },
+   "false_alarm_rate_oof": 0.0967741935483871
+  },
+  {
+   "candidate": "tcn+synth",
+   "kind": "tcn",
+   "threshold": 0.670496165752411,
+   "threshold_from": "normal clips",
+   "mean_recall_over_places": 0.6159479143423424,
+   "recall_by_place": {
+    "gmdcsa_s2": 0.76,
+    "gmdcsa_s3": 0.8571428571428571,
+    "le2i_Coffee": 0.8548387096774194,
+    "le2i_Home": 0.8108108108108109,
+    "le2i_Lecture": 0.07407407407407407,
+    "le2i_Office": 0.2727272727272727,
+    "mcfd_0": 0.725,
+    "mcfd_1": 0.6041666666666666,
+    "mcfd_2": 0.5,
+    "mcfd_3": 0.75,
+    "urfd": 0.5666666666666667
+   },
+   "false_alarm_rate_oof": 0.0967741935483871
+  }
+ ],
+ "chosen": "tcn",
+ "live": {
+  "threshold": 0.649966,
+  "cauca_recall": 0.66,
+  "cauca_false_alarm_rate": 0.28,
+  "cauca_falls": 50,
+  "cauca_normals": 50,
+  "heldout_incidents": 0,
+  "heldout_hours": 0.25
+ },
+ "new": {
+  "threshold": 0.79052472114563,
+  "cauca_recall": 0.86,
+  "cauca_false_alarm_rate": 0.0,
+  "cauca_falls": 50,
+  "cauca_normals": 50,
+  "heldout_incidents": 1,
+  "heldout_hours": 0.25
+ },
+ "exploratory_all_on_cauca": {
+  "forest_base": {
+   "threshold": 0.7216101855073419,
+   "cauca_recall": 0.56,
+   "cauca_false_alarm_rate": 0.02,
+   "cauca_falls": 50,
+   "cauca_normals": 50,
+   "heldout_incidents": 0,
+   "heldout_hours": 0.25
+  },
+  "forest_rich": {
+   "threshold": 0.5930390316592696,
+   "cauca_recall": 0.46,
+   "cauca_false_alarm_rate": 0.0,
+   "cauca_falls": 50,
+   "cauca_normals": 50,
+   "heldout_incidents": 0,
+   "heldout_hours": 0.25
+  },
+  "tcn": {
+   "threshold": 0.79052472114563,
+   "cauca_recall": 0.86,
+   "cauca_false_alarm_rate": 0.0,
+   "cauca_falls": 50,
+   "cauca_normals": 50,
+   "heldout_incidents": 1,
+   "heldout_hours": 0.25
+  },
+  "forest_rich+synth": {
+   "threshold": 0.695368138785003,
+   "cauca_recall": 0.52,
+   "cauca_false_alarm_rate": 0.04,
+   "cauca_falls": 50,
+   "cauca_normals": 50,
+   "heldout_incidents": 0,
+   "heldout_hours": 0.25
+  },
+  "tcn+synth": {
+   "threshold": 0.670496165752411,
+   "cauca_recall": 0.84,
+   "cauca_false_alarm_rate": 0.04,
+   "cauca_falls": 50,
+   "cauca_normals": 50,
+   "heldout_incidents": 1,
+   "heldout_hours": 0.25
+  }
+ },
+ "decision": "keep the live model"
+}
