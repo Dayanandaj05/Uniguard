@@ -1,0 +1,1144 @@
+{
+ "data_source": "MNNIT Shoplifting Dataset 2022 (staged; CC BY 4.0)",
+ "failed": [],
+ "models": {
+  "per-person (live)": {
+   "clips": 182,
+   "positive": 92,
+   "negative": 90,
+   "recall": 0.0,
+   "false_alarm_rate": 0.0,
+   "accuracy": 0.4945054945054945,
+   "recall_ci95": [
+    0.0,
+    0.0
+   ],
+   "false_alarm_rate_ci95": [
+    0.0,
+    0.0
+   ],
+   "accuracy_ci95": [
+    0.4230769230769231,
+    0.5714285714285714
+   ],
+   "auc": 0.6258454106280195,
+   "threshold": 0.965309500694275
+  },
+  "scene (optional)": {
+   "clips": 182,
+   "positive": 92,
+   "negative": 90,
+   "recall": 0.0,
+   "false_alarm_rate": 0.0,
+   "accuracy": 0.4945054945054945,
+   "recall_ci95": [
+    0.0,
+    0.0
+   ],
+   "false_alarm_rate_ci95": [
+    0.0,
+    0.0
+   ],
+   "accuracy_ci95": [
+    0.4230769230769231,
+    0.5714285714285714
+   ],
+   "auc": 0.591304347826087,
+   "threshold": 0.33690497279167175
+  }
+ },
+ "scores": [
+  {
+   "clip": "normal-1.mp4",
+   "label": 0,
+   "person": 0.0,
+   "scene": 0.0046
+  },
+  {
+   "clip": "normal-10.mp4",
+   "label": 0,
+   "person": 0.0395,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-11.mp4",
+   "label": 0,
+   "person": 0.0638,
+   "scene": 0.0011
+  },
+  {
+   "clip": "normal-12.mp4",
+   "label": 0,
+   "person": 0.0062,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-13.mp4",
+   "label": 0,
+   "person": 0.0,
+   "scene": 0.0002
+  },
+  {
+   "clip": "normal-14.mp4",
+   "label": 0,
+   "person": 0.0092,
+   "scene": 0.0052
+  },
+  {
+   "clip": "normal-15.mp4",
+   "label": 0,
+   "person": 0.0261,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-16.mp4",
+   "label": 0,
+   "person": 0.0818,
+   "scene": 0.0003
+  },
+  {
+   "clip": "normal-17.mp4",
+   "label": 0,
+   "person": 0.002,
+   "scene": 0.0002
+  },
+  {
+   "clip": "normal-18.mp4",
+   "label": 0,
+   "person": 0.0042,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-19.mp4",
+   "label": 0,
+   "person": 0.0066,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-2.mp4",
+   "label": 0,
+   "person": 0.0054,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-20.mp4",
+   "label": 0,
+   "person": 0.0058,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-21.mp4",
+   "label": 0,
+   "person": 0.0127,
+   "scene": 0.0014
+  },
+  {
+   "clip": "normal-22.mp4",
+   "label": 0,
+   "person": 0.0314,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-23.mp4",
+   "label": 0,
+   "person": 0.0336,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-24.mp4",
+   "label": 0,
+   "person": 0.0086,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-25.mp4",
+   "label": 0,
+   "person": 0.0,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-26.mp4",
+   "label": 0,
+   "person": 0.5489,
+   "scene": 0.0024
+  },
+  {
+   "clip": "normal-27.mp4",
+   "label": 0,
+   "person": 0.0434,
+   "scene": 0.0202
+  },
+  {
+   "clip": "normal-28.mp4",
+   "label": 0,
+   "person": 0.0801,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-29.mp4",
+   "label": 0,
+   "person": 0.0,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-3.mp4",
+   "label": 0,
+   "person": 0.0137,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-30.mp4",
+   "label": 0,
+   "person": 0.4477,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-31.mp4",
+   "label": 0,
+   "person": 0.008,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-32.mp4",
+   "label": 0,
+   "person": 0.0097,
+   "scene": 0.0005
+  },
+  {
+   "clip": "normal-33.mp4",
+   "label": 0,
+   "person": 0.0118,
+   "scene": 0.0004
+  },
+  {
+   "clip": "normal-34.mp4",
+   "label": 0,
+   "person": 0.0071,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-35.mp4",
+   "label": 0,
+   "person": 0.0353,
+   "scene": 0.0017
+  },
+  {
+   "clip": "normal-36.mp4",
+   "label": 0,
+   "person": 0.0721,
+   "scene": 0.0003
+  },
+  {
+   "clip": "normal-37.mp4",
+   "label": 0,
+   "person": 0.0075,
+   "scene": 0.0015
+  },
+  {
+   "clip": "normal-38.mp4",
+   "label": 0,
+   "person": 0.0193,
+   "scene": 0.0011
+  },
+  {
+   "clip": "normal-39.mp4",
+   "label": 0,
+   "person": 0.0,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-4.mp4",
+   "label": 0,
+   "person": 0.0087,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-40.mp4",
+   "label": 0,
+   "person": 0.0172,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-41.mp4",
+   "label": 0,
+   "person": 0.0331,
+   "scene": 0.0004
+  },
+  {
+   "clip": "normal-42.mp4",
+   "label": 0,
+   "person": 0.0173,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-43.mp4",
+   "label": 0,
+   "person": 0.0507,
+   "scene": 0.0025
+  },
+  {
+   "clip": "normal-44.mp4",
+   "label": 0,
+   "person": 0.0044,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-45.mp4",
+   "label": 0,
+   "person": 0.0043,
+   "scene": 0.0003
+  },
+  {
+   "clip": "normal-46.mp4",
+   "label": 0,
+   "person": 0.0074,
+   "scene": 0.0004
+  },
+  {
+   "clip": "normal-47.mp4",
+   "label": 0,
+   "person": 0.0055,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-48.mp4",
+   "label": 0,
+   "person": 0.005,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-49.mp4",
+   "label": 0,
+   "person": 0.005,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-5.mp4",
+   "label": 0,
+   "person": 0.0098,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-50.mp4",
+   "label": 0,
+   "person": 0.0091,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-51.mp4",
+   "label": 0,
+   "person": 0.0091,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-52.mp4",
+   "label": 0,
+   "person": 0.0044,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-53.mp4",
+   "label": 0,
+   "person": 0.0069,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-54.mp4",
+   "label": 0,
+   "person": 0.0097,
+   "scene": 0.0005
+  },
+  {
+   "clip": "normal-55.mp4",
+   "label": 0,
+   "person": 0.0092,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-56.mp4",
+   "label": 0,
+   "person": 0.0092,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-57.mp4",
+   "label": 0,
+   "person": 0.006,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-58.mp4",
+   "label": 0,
+   "person": 0.0246,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-59.mp4",
+   "label": 0,
+   "person": 0.0101,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-6.mp4",
+   "label": 0,
+   "person": 0.0594,
+   "scene": 0.0004
+  },
+  {
+   "clip": "normal-60.mp4",
+   "label": 0,
+   "person": 0.0206,
+   "scene": 0.0004
+  },
+  {
+   "clip": "normal-61.mp4",
+   "label": 0,
+   "person": 0.0112,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-62.mp4",
+   "label": 0,
+   "person": 0.0095,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-63.mp4",
+   "label": 0,
+   "person": 0.0384,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-64.mp4",
+   "label": 0,
+   "person": 0.0184,
+   "scene": 0.0003
+  },
+  {
+   "clip": "normal-65.mp4",
+   "label": 0,
+   "person": 0.0375,
+   "scene": 0.0002
+  },
+  {
+   "clip": "normal-66.mp4",
+   "label": 0,
+   "person": 0.0679,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-67.mp4",
+   "label": 0,
+   "person": 0.0589,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-68.mp4",
+   "label": 0,
+   "person": 0.0493,
+   "scene": 0.0005
+  },
+  {
+   "clip": "normal-69.mp4",
+   "label": 0,
+   "person": 0.0171,
+   "scene": 0.0011
+  },
+  {
+   "clip": "normal-7.mp4",
+   "label": 0,
+   "person": 0.0264,
+   "scene": 0.0007
+  },
+  {
+   "clip": "normal-70.mp4",
+   "label": 0,
+   "person": 0.0501,
+   "scene": 0.0031
+  },
+  {
+   "clip": "normal-71.mp4",
+   "label": 0,
+   "person": 0.0319,
+   "scene": 0.0004
+  },
+  {
+   "clip": "normal-72.mp4",
+   "label": 0,
+   "person": 0.0422,
+   "scene": 0.0005
+  },
+  {
+   "clip": "normal-73.mp4",
+   "label": 0,
+   "person": 0.0144,
+   "scene": 0.0002
+  },
+  {
+   "clip": "normal-74.mp4",
+   "label": 0,
+   "person": 0.0128,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-75.mp4",
+   "label": 0,
+   "person": 0.0147,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-76.mp4",
+   "label": 0,
+   "person": 0.0174,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-77.mp4",
+   "label": 0,
+   "person": 0.0155,
+   "scene": 0.0002
+  },
+  {
+   "clip": "normal-78.mp4",
+   "label": 0,
+   "person": 0.0291,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-79.mp4",
+   "label": 0,
+   "person": 0.0145,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-8.mp4",
+   "label": 0,
+   "person": 0.0212,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-80.mp4",
+   "label": 0,
+   "person": 0.018,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-81.mp4",
+   "label": 0,
+   "person": 0.0413,
+   "scene": 0.0
+  },
+  {
+   "clip": "normal-82.mp4",
+   "label": 0,
+   "person": 0.0249,
+   "scene": 0.0005
+  },
+  {
+   "clip": "normal-83.mp4",
+   "label": 0,
+   "person": 0.0153,
+   "scene": 0.0006
+  },
+  {
+   "clip": "normal-84.mp4",
+   "label": 0,
+   "person": 0.0172,
+   "scene": 0.0004
+  },
+  {
+   "clip": "normal-85.mp4",
+   "label": 0,
+   "person": 0.0722,
+   "scene": 0.0025
+  },
+  {
+   "clip": "normal-86.mp4",
+   "label": 0,
+   "person": 0.0136,
+   "scene": 0.002
+  },
+  {
+   "clip": "normal-87.mp4",
+   "label": 0,
+   "person": 0.0227,
+   "scene": 0.0001
+  },
+  {
+   "clip": "normal-88.mp4",
+   "label": 0,
+   "person": 0.021,
+   "scene": 0.0109
+  },
+  {
+   "clip": "normal-89.mp4",
+   "label": 0,
+   "person": 0.2233,
+   "scene": 0.0003
+  },
+  {
+   "clip": "normal-9.mp4",
+   "label": 0,
+   "person": 0.0372,
+   "scene": 0.0004
+  },
+  {
+   "clip": "normal-90.mp4",
+   "label": 0,
+   "person": 0.068,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-1.mp4",
+   "label": 1,
+   "person": 0.0301,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-10.mp4",
+   "label": 1,
+   "person": 0.0262,
+   "scene": 0.0973
+  },
+  {
+   "clip": "shoplifting-11.mp4",
+   "label": 1,
+   "person": 0.0149,
+   "scene": 0.0006
+  },
+  {
+   "clip": "shoplifting-12.mp4",
+   "label": 1,
+   "person": 0.0106,
+   "scene": 0.0019
+  },
+  {
+   "clip": "shoplifting-13.mp4",
+   "label": 1,
+   "person": 0.0119,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-14.mp4",
+   "label": 1,
+   "person": 0.0792,
+   "scene": 0.0004
+  },
+  {
+   "clip": "shoplifting-15.mp4",
+   "label": 1,
+   "person": 0.0732,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-16.mp4",
+   "label": 1,
+   "person": 0.0542,
+   "scene": 0.0013
+  },
+  {
+   "clip": "shoplifting-17.mp4",
+   "label": 1,
+   "person": 0.0457,
+   "scene": 0.0004
+  },
+  {
+   "clip": "shoplifting-18.mp4",
+   "label": 1,
+   "person": 0.0331,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-19.mp4",
+   "label": 1,
+   "person": 0.0241,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-2.mp4",
+   "label": 1,
+   "person": 0.1609,
+   "scene": 0.0004
+  },
+  {
+   "clip": "shoplifting-20.mp4",
+   "label": 1,
+   "person": 0.0126,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-21.mp4",
+   "label": 1,
+   "person": 0.0094,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-22.mp4",
+   "label": 1,
+   "person": 0.0218,
+   "scene": 0.002
+  },
+  {
+   "clip": "shoplifting-23.mp4",
+   "label": 1,
+   "person": 0.0178,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-24.mp4",
+   "label": 1,
+   "person": 0.0546,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-25.mp4",
+   "label": 1,
+   "person": 0.0255,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-26.mp4",
+   "label": 1,
+   "person": 0.6753,
+   "scene": 0.0005
+  },
+  {
+   "clip": "shoplifting-27.mp4",
+   "label": 1,
+   "person": 0.7685,
+   "scene": 0.0014
+  },
+  {
+   "clip": "shoplifting-28.mp4",
+   "label": 1,
+   "person": 0.802,
+   "scene": 0.0046
+  },
+  {
+   "clip": "shoplifting-29.mp4",
+   "label": 1,
+   "person": 0.0055,
+   "scene": 0.0004
+  },
+  {
+   "clip": "shoplifting-3.mp4",
+   "label": 1,
+   "person": 0.0422,
+   "scene": 0.001
+  },
+  {
+   "clip": "shoplifting-30.mp4",
+   "label": 1,
+   "person": 0.1509,
+   "scene": 0.0003
+  },
+  {
+   "clip": "shoplifting-31.mp4",
+   "label": 1,
+   "person": 0.0456,
+   "scene": 0.0003
+  },
+  {
+   "clip": "shoplifting-32.mp4",
+   "label": 1,
+   "person": 0.0212,
+   "scene": 0.0003
+  },
+  {
+   "clip": "shoplifting-33.mp4",
+   "label": 1,
+   "person": 0.0234,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-34.mp4",
+   "label": 1,
+   "person": 0.0076,
+   "scene": 0.0016
+  },
+  {
+   "clip": "shoplifting-35.mp4",
+   "label": 1,
+   "person": 0.007,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-36.mp4",
+   "label": 1,
+   "person": 0.0096,
+   "scene": 0.0026
+  },
+  {
+   "clip": "shoplifting-37.mp4",
+   "label": 1,
+   "person": 0.0447,
+   "scene": 0.0038
+  },
+  {
+   "clip": "shoplifting-38.mp4",
+   "label": 1,
+   "person": 0.0471,
+   "scene": 0.006
+  },
+  {
+   "clip": "shoplifting-39.mp4",
+   "label": 1,
+   "person": 0.0474,
+   "scene": 0.0002
+  },
+  {
+   "clip": "shoplifting-4.mp4",
+   "label": 1,
+   "person": 0.0499,
+   "scene": 0.0178
+  },
+  {
+   "clip": "shoplifting-40.mp4",
+   "label": 1,
+   "person": 0.0163,
+   "scene": 0.0004
+  },
+  {
+   "clip": "shoplifting-41.mp4",
+   "label": 1,
+   "person": 0.0189,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-42.mp4",
+   "label": 1,
+   "person": 0.0748,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-43.mp4",
+   "label": 1,
+   "person": 0.0136,
+   "scene": 0.0245
+  },
+  {
+   "clip": "shoplifting-44.mp4",
+   "label": 1,
+   "person": 0.0082,
+   "scene": 0.0074
+  },
+  {
+   "clip": "shoplifting-45.mp4",
+   "label": 1,
+   "person": 0.0409,
+   "scene": 0.0002
+  },
+  {
+   "clip": "shoplifting-46.mp4",
+   "label": 1,
+   "person": 0.0405,
+   "scene": 0.0004
+  },
+  {
+   "clip": "shoplifting-47.mp4",
+   "label": 1,
+   "person": 0.0234,
+   "scene": 0.0008
+  },
+  {
+   "clip": "shoplifting-48.mp4",
+   "label": 1,
+   "person": 0.0193,
+   "scene": 0.001
+  },
+  {
+   "clip": "shoplifting-5.mp4",
+   "label": 1,
+   "person": 0.0211,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-50.mp4",
+   "label": 1,
+   "person": 0.1055,
+   "scene": 0.0035
+  },
+  {
+   "clip": "shoplifting-51.mp4",
+   "label": 1,
+   "person": 0.6733,
+   "scene": 0.0021
+  },
+  {
+   "clip": "shoplifting-52.mp4",
+   "label": 1,
+   "person": 0.0052,
+   "scene": 0.0005
+  },
+  {
+   "clip": "shoplifting-53.mp4",
+   "label": 1,
+   "person": 0.0055,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-54.mp4",
+   "label": 1,
+   "person": 0.0045,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-55.mp4",
+   "label": 1,
+   "person": 0.0033,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-56.mp4",
+   "label": 1,
+   "person": 0.0059,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-57.mp4",
+   "label": 1,
+   "person": 0.0066,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-58.mp4",
+   "label": 1,
+   "person": 0.0055,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-59.mp4",
+   "label": 1,
+   "person": 0.006,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-6.mp4",
+   "label": 1,
+   "person": 0.0974,
+   "scene": 0.0002
+  },
+  {
+   "clip": "shoplifting-60.mp4",
+   "label": 1,
+   "person": 0.0184,
+   "scene": 0.0556
+  },
+  {
+   "clip": "shoplifting-61.mp4",
+   "label": 1,
+   "person": 0.017,
+   "scene": 0.0019
+  },
+  {
+   "clip": "shoplifting-62.mp4",
+   "label": 1,
+   "person": 0.0138,
+   "scene": 0.001
+  },
+  {
+   "clip": "shoplifting-63.mp4",
+   "label": 1,
+   "person": 0.0176,
+   "scene": 0.0004
+  },
+  {
+   "clip": "shoplifting-64.mp4",
+   "label": 1,
+   "person": 0.0106,
+   "scene": 0.0018
+  },
+  {
+   "clip": "shoplifting-65.mp4",
+   "label": 1,
+   "person": 0.0068,
+   "scene": 0.0006
+  },
+  {
+   "clip": "shoplifting-66.mp4",
+   "label": 1,
+   "person": 0.0098,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-67.mp4",
+   "label": 1,
+   "person": 0.008,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-68.mp4",
+   "label": 1,
+   "person": 0.0078,
+   "scene": 0.0002
+  },
+  {
+   "clip": "shoplifting-69.mp4",
+   "label": 1,
+   "person": 0.008,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-7.mp4",
+   "label": 1,
+   "person": 0.6753,
+   "scene": 0.0005
+  },
+  {
+   "clip": "shoplifting-70.mp4",
+   "label": 1,
+   "person": 0.0099,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-71.mp4",
+   "label": 1,
+   "person": 0.0216,
+   "scene": 0.019
+  },
+  {
+   "clip": "shoplifting-72.mp4",
+   "label": 1,
+   "person": 0.0766,
+   "scene": 0.0026
+  },
+  {
+   "clip": "shoplifting-73.mp4",
+   "label": 1,
+   "person": 0.0091,
+   "scene": 0.0028
+  },
+  {
+   "clip": "shoplifting-74.mp4",
+   "label": 1,
+   "person": 0.0266,
+   "scene": 0.0075
+  },
+  {
+   "clip": "shoplifting-75.mp4",
+   "label": 1,
+   "person": 0.1517,
+   "scene": 0.0007
+  },
+  {
+   "clip": "shoplifting-76.mp4",
+   "label": 1,
+   "person": 0.022,
+   "scene": 0.0008
+  },
+  {
+   "clip": "shoplifting-77.mp4",
+   "label": 1,
+   "person": 0.0697,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-78.mp4",
+   "label": 1,
+   "person": 0.0899,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-79.mp4",
+   "label": 1,
+   "person": 0.0297,
+   "scene": 0.0047
+  },
+  {
+   "clip": "shoplifting-8.mp4",
+   "label": 1,
+   "person": 0.0036,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-80.mp4",
+   "label": 1,
+   "person": 0.0544,
+   "scene": 0.0002
+  },
+  {
+   "clip": "shoplifting-81.mp4",
+   "label": 1,
+   "person": 0.056,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-82.mp4",
+   "label": 1,
+   "person": 0.0453,
+   "scene": 0.0002
+  },
+  {
+   "clip": "shoplifting-83.mp4",
+   "label": 1,
+   "person": 0.0464,
+   "scene": 0.0002
+  },
+  {
+   "clip": "shoplifting-84.mp4",
+   "label": 1,
+   "person": 0.0386,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-85.mp4",
+   "label": 1,
+   "person": 0.0497,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-86.mp4",
+   "label": 1,
+   "person": 0.0755,
+   "scene": 0.0
+  },
+  {
+   "clip": "shoplifting-87.mp4",
+   "label": 1,
+   "person": 0.0287,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-88.mp4",
+   "label": 1,
+   "person": 0.2137,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-89.mp4",
+   "label": 1,
+   "person": 0.41,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-9.mp4",
+   "label": 1,
+   "person": 0.0039,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-90.mp4",
+   "label": 1,
+   "person": 0.0672,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-91.mp4",
+   "label": 1,
+   "person": 0.1039,
+   "scene": 0.0001
+  },
+  {
+   "clip": "shoplifting-92.mp4",
+   "label": 1,
+   "person": 0.0448,
+   "scene": 0.0004
+  },
+  {
+   "clip": "shoplifting-93.mp4",
+   "label": 1,
+   "person": 0.0242,
+   "scene": 0.0004
+  }
+ ]
+}
