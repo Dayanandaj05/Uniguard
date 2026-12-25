@@ -163,3 +163,12 @@ proof.
 (`cache/mission/speed_*.json`). Decision delay after a window closes, 95th percentile: 0.51 s (11 windows) and 0.65 s
 (47 windows); target under 2.0 s. No window was dropped; the tracker skipped 144 frames on the shop clip. From files on
 this Mac, a few minutes each: not a camera and not a long hot run.
+
+## S4-V. Video fall model (rule written before any score was seen)
+`scripts/mission_fall_eval.py`: each of Le2i, MCFD, UR+GMDCSA scored by a model trained without it; threshold from the
+other two datasets' normal videos (10%). Variants: full frame, person crop, mean of both. Pick the variant with the
+highest mean recall (then AUC). OF-Syn helps if the mean recall with it is higher than without by more than 2 points,
+over the same datasets. The picked variant's final model replaces the live keypoint forest only if, judged in 5 s windows
+on CAUCAFall and GMDCSA24 subjects 1 and 4 (development) at the threshold from all three datasets' normals, it catches
+10 points more with no more false alarms (or 10 points fewer false alarms and no fewer caught), and flags no more MEVA
+check-camera videos than the live model. A run the time limit cuts off is left out and said so.
