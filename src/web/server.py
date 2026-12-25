@@ -187,7 +187,7 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
         folder = op.store.evidence_folder(incident)
         row["files"] = {k: (folder / v).is_file() for k, v in row["evidence"].items()}
         row["reliability"] = (violence_reliability(row["peak_score"], row["model_version"])
-                              if row["module"] == "violence" else None)
+                              if row["module"] == "Violence" else None)
         return row
 
     @app.post("/api/incidents/{incident}/acknowledge")

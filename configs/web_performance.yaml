@@ -4,6 +4,7 @@
 # `as_live` names a measurement of the same model and clips judged in 5-second windows, as live mode does.
 demo-new:
   results: configs/demo_results_new.json
+  unseen: configs/unseen_results_night.json   # sets never used before 25 Dec, scored once (scripts/night_results.py)
   in_use:
     - {category: Violence, dataset: RWF-2000, n: 400, model: VideoMAE, threshold_key: violence_potential, threshold: 0.490}
     - {category: Falls, dataset: CAUCAFall, n: 100, model: Random forest on pose features, threshold_key: fall, threshold: 0.650, as_live: docs/build/fall_stage6.json}

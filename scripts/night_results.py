@@ -23,7 +23,26 @@ def row(category: str, model: str, dataset: str, positive: int, negative: int, r
             "false_alarm_rate": fa, "majority_baseline": max(positive, negative) / (positive + negative)}
 
 
+LOCKED = ROOT / "outputs/experiments/2026-12-25_locked"
+
+
+def unseen() -> list[dict]:
+    """The locked sets, scored once, for the default models. `threshold_key` lets the screen hide a row if it changes."""
+    v = json.loads((LOCKED / "violence.json").read_text())["models"]["VideoMAE (demo-new)"]["potential"]
+    f = json.loads((LOCKED / "falls_oops.json").read_text())["models"]["live"]
+    s = json.loads((LOCKED / "shop.json").read_text())["models"]["per-person (live)"]
+    return [{"category": c, "set": name, "clips": r["clips"], "recall": r["recall"],
+             "false_alarm_rate": r["false_alarm_rate"], "threshold_key": key, "threshold": r["threshold"]}
+            for c, name, key, r in (
+                ("Violence", "CCTV fight clips from another source", "violence_potential", v),
+                ("Falls", "real accidents filmed by hand (OOPS-Fall)", "fall", f),
+                ("Suspicious activity", "staged shoplifting in another shop", "suspicious", s))]
+
+
 def main() -> None:
+    (ROOT / "configs/unseen_results_night.json").write_text(json.dumps(
+        {"data_source": "outputs/experiments/2026-12-25_locked/{violence,falls_oops,shop}.json", "rows": unseen()},
+        indent=1))
     base = json.loads((ROOT / "configs/demo_results_new.json").read_text())
     falls = json.loads(FALLS.read_text())["new"]
     scene = json.loads(SCENE.read_text())

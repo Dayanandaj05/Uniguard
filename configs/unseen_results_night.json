@@ -1,0 +1,32 @@
+{
+ "data_source": "outputs/experiments/2026-12-25_locked/{violence,falls_oops,shop}.json",
+ "rows": [
+  {
+   "category": "Violence",
+   "set": "CCTV fight clips from another source",
+   "clips": 300,
+   "recall": 0.88,
+   "false_alarm_rate": 0.02,
+   "threshold_key": "violence_potential",
+   "threshold": 0.489997923374176
+  },
+  {
+   "category": "Falls",
+   "set": "real accidents filmed by hand (OOPS-Fall)",
+   "clips": 818,
+   "recall": 0.6396761133603239,
+   "false_alarm_rate": 0.24675324675324675,
+   "threshold_key": "fall",
+   "threshold": 0.649966
+  },
+  {
+   "category": "Suspicious activity",
+   "set": "staged shoplifting in another shop",
+   "clips": 182,
+   "recall": 0.0,
+   "false_alarm_rate": 0.0,
+   "threshold_key": "suspicious",
+   "threshold": 0.965309500694275
+  }
+ ]
+}
