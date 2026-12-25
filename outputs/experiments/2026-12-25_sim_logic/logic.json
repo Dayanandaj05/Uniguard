@@ -1,0 +1,1662 @@
+{
+ "data_source": "SIMULATED (Blender, MPFB, CMU mocap): a logic test, not real accuracy",
+ "clips": 80,
+ "results": {
+  "entry": {
+   "true": 80,
+   "caught": 80,
+   "extra": 1,
+   "recall": 1.0
+  },
+  "loitering": {
+   "true": 11,
+   "caught": 11,
+   "extra": 0,
+   "recall": 1.0
+  },
+  "left": {
+   "true": 12,
+   "caught": 11,
+   "extra": 5,
+   "recall": 0.9166666666666666
+  },
+  "removed": {
+   "true": 10,
+   "caught": 10,
+   "extra": 2,
+   "recall": 1.0
+  },
+  "crouching": {
+   "true": 10,
+   "caught": 6,
+   "extra": 0,
+   "recall": 0.6
+  },
+  "hands covering face": {
+   "true": 10,
+   "caught": 4,
+   "extra": 3,
+   "recall": 0.4
+  }
+ },
+ "per_clip": [
+  {
+   "clip": "crouch_0007",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 9.875
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.125
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "crouch_0027",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.5
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.625
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "crouch_0047",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.5
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.625
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "crouch_0067",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 13.625
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 13.75
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "crouch_0087",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 12.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 12.25
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "crouch_0107",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.25
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "crouch_0127",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 9.875
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.0
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "crouch_0147",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.25
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "crouch_0167",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 9.375
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 9.5
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "crouch_0187",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.75
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.875
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "face_0006",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 8.75
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 8.875
+    }
+   ],
+   "cues": [
+    "hands covering face"
+   ]
+  },
+  {
+   "clip": "face_0026",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.25
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.375
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "face_0046",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 8.25
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 8.375
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "face_0066",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.25
+    }
+   ],
+   "cues": [
+    "hands covering face"
+   ]
+  },
+  {
+   "clip": "face_0086",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.375
+    },
+    {
+     "kind": "loitering",
+     "t": 20.375
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.5
+    },
+    {
+     "kind": "loitering",
+     "t": 20.25
+    }
+   ],
+   "cues": [
+    "hands covering face"
+   ]
+  },
+  {
+   "clip": "face_0106",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.125
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "face_0126",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 12.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 13.0
+    },
+    {
+     "kind": "entry",
+     "t": 16.375
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "face_0146",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.5
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.625
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "face_0166",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.25
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "face_0186",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 8.625
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 8.75
+    }
+   ],
+   "cues": [
+    "hands covering face"
+   ]
+  },
+  {
+   "clip": "left_0000",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.875
+    },
+    {
+     "kind": "left",
+     "t": 32.25
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 12.0
+    },
+    {
+     "kind": "left",
+     "t": 31.25
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "left_0020",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 8.625
+    },
+    {
+     "kind": "left",
+     "t": 28.875
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 8.875
+    },
+    {
+     "kind": "left",
+     "t": 27.75
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "left_0040",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.25
+    },
+    {
+     "kind": "left",
+     "t": 29.875
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.375
+    },
+    {
+     "kind": "left",
+     "t": 27.5
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "left_0060",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 9.5
+    },
+    {
+     "kind": "left",
+     "t": 29.5
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 9.625
+    },
+    {
+     "kind": "left",
+     "t": 27.0
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "left_0080",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 9.375
+    },
+    {
+     "kind": "left",
+     "t": 29.75
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 9.5
+    },
+    {
+     "kind": "left",
+     "t": 26.75
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "left_0100",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.625
+    },
+    {
+     "kind": "left",
+     "t": 31.5
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.75
+    },
+    {
+     "kind": "left",
+     "t": 29.75
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "left_0120",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 9.5
+    },
+    {
+     "kind": "left",
+     "t": 30.75
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 9.625
+    },
+    {
+     "kind": "left",
+     "t": 26.5
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "left_0140",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 12.625
+    },
+    {
+     "kind": "left",
+     "t": 34.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 12.75
+    },
+    {
+     "kind": "left",
+     "t": 31.0
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "left_0160",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.625
+    },
+    {
+     "kind": "left",
+     "t": 32.875
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.875
+    },
+    {
+     "kind": "left",
+     "t": 29.25
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "left_0180",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 8.375
+    },
+    {
+     "kind": "left",
+     "t": 28.5
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 8.5
+    },
+    {
+     "kind": "left",
+     "t": 25.25
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "loiter_0004",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 12.125
+    },
+    {
+     "kind": "loitering",
+     "t": 22.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 12.25
+    },
+    {
+     "kind": "loitering",
+     "t": 22.0
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "loiter_0024",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 9.25
+    },
+    {
+     "kind": "loitering",
+     "t": 19.25
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 9.375
+    },
+    {
+     "kind": "loitering",
+     "t": 19.125
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "loiter_0044",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 9.75
+    },
+    {
+     "kind": "loitering",
+     "t": 19.75
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.0
+    },
+    {
+     "kind": "loitering",
+     "t": 19.75
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "loiter_0064",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.25
+    },
+    {
+     "kind": "loitering",
+     "t": 20.25
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.375
+    },
+    {
+     "kind": "loitering",
+     "t": 20.125
+    }
+   ],
+   "cues": [
+    "hands covering face"
+   ]
+  },
+  {
+   "clip": "loiter_0084",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.75
+    },
+    {
+     "kind": "loitering",
+     "t": 21.75
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.75
+    },
+    {
+     "kind": "loitering",
+     "t": 21.5
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "loiter_0104",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.625
+    },
+    {
+     "kind": "loitering",
+     "t": 21.625
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.875
+    },
+    {
+     "kind": "loitering",
+     "t": 21.625
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "loiter_0124",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 8.125
+    },
+    {
+     "kind": "loitering",
+     "t": 18.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 8.25
+    },
+    {
+     "kind": "loitering",
+     "t": 18.0
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "loiter_0144",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.0
+    },
+    {
+     "kind": "loitering",
+     "t": 20.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.125
+    },
+    {
+     "kind": "loitering",
+     "t": 19.875
+    }
+   ],
+   "cues": [
+    "hands covering face"
+   ]
+  },
+  {
+   "clip": "loiter_0164",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.375
+    },
+    {
+     "kind": "loitering",
+     "t": 21.375
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.5
+    },
+    {
+     "kind": "loitering",
+     "t": 21.25
+    }
+   ],
+   "cues": [
+    "hands covering face"
+   ]
+  },
+  {
+   "clip": "loiter_0184",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 13.125
+    },
+    {
+     "kind": "loitering",
+     "t": 23.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 13.25
+    },
+    {
+     "kind": "loitering",
+     "t": 23.0
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "pass_0005",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pass_0025",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pass_0045",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pass_0065",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pass_0085",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pass_0105",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pass_0125",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pass_0145",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pass_0165",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pass_0185",
+   "truth": [],
+   "events": [],
+   "cues": []
+  },
+  {
+   "clip": "pickup_0001",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.25
+    },
+    {
+     "kind": "entry",
+     "t": 28.25
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.375
+    },
+    {
+     "kind": "entry",
+     "t": 28.375
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "pickup_0021",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.875
+    },
+    {
+     "kind": "entry",
+     "t": 32.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.125
+    },
+    {
+     "kind": "left",
+     "t": 29.0
+    },
+    {
+     "kind": "entry",
+     "t": 32.25
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "pickup_0041",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.625
+    },
+    {
+     "kind": "entry",
+     "t": 31.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.75
+    },
+    {
+     "kind": "left",
+     "t": 29.5
+    },
+    {
+     "kind": "entry",
+     "t": 31.25
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "pickup_0061",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.75
+    },
+    {
+     "kind": "entry",
+     "t": 30.25
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.875
+    },
+    {
+     "kind": "left",
+     "t": 28.0
+    },
+    {
+     "kind": "entry",
+     "t": 30.375
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "pickup_0081",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 12.0
+    },
+    {
+     "kind": "entry",
+     "t": 30.75
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 12.125
+    },
+    {
+     "kind": "left",
+     "t": 29.25
+    },
+    {
+     "kind": "entry",
+     "t": 30.875
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "pickup_0101",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.0
+    },
+    {
+     "kind": "entry",
+     "t": 28.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.125
+    },
+    {
+     "kind": "entry",
+     "t": 28.125
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "pickup_0121",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.25
+    },
+    {
+     "kind": "entry",
+     "t": 29.875
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.375
+    },
+    {
+     "kind": "entry",
+     "t": 30.0
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "pickup_0141",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 13.5
+    },
+    {
+     "kind": "entry",
+     "t": 34.75
+    },
+    {
+     "kind": "left",
+     "t": 33.75
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 13.75
+    },
+    {
+     "kind": "left",
+     "t": 30.75
+    },
+    {
+     "kind": "entry",
+     "t": 35.0
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "pickup_0161",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 8.625
+    },
+    {
+     "kind": "entry",
+     "t": 31.625
+    },
+    {
+     "kind": "left",
+     "t": 29.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 9.25
+    },
+    {
+     "kind": "left",
+     "t": 26.0
+    },
+    {
+     "kind": "entry",
+     "t": 31.75
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "pickup_0181",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.375
+    },
+    {
+     "kind": "entry",
+     "t": 28.375
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.625
+    },
+    {
+     "kind": "entry",
+     "t": 28.625
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "removed_0002",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 13.125
+    },
+    {
+     "kind": "removed",
+     "t": 32.25
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 13.25
+    },
+    {
+     "kind": "removed",
+     "t": 31.25
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "removed_0022",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.75
+    },
+    {
+     "kind": "removed",
+     "t": 30.880000000000003
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.875
+    },
+    {
+     "kind": "removed",
+     "t": 30.5
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "removed_0042",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.25
+    },
+    {
+     "kind": "removed",
+     "t": 29.5
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.375
+    },
+    {
+     "kind": "removed",
+     "t": 27.75
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "removed_0062",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 12.375
+    },
+    {
+     "kind": "removed",
+     "t": 31.12
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 12.5
+    },
+    {
+     "kind": "removed",
+     "t": 31.0
+    },
+    {
+     "kind": "removed",
+     "t": 31.5
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "removed_0082",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.375
+    },
+    {
+     "kind": "removed",
+     "t": 30.380000000000003
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.375
+    },
+    {
+     "kind": "removed",
+     "t": 28.75
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "removed_0102",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 12.25
+    },
+    {
+     "kind": "removed",
+     "t": 31.12
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 12.375
+    },
+    {
+     "kind": "removed",
+     "t": 29.25
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "removed_0122",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 12.875
+    },
+    {
+     "kind": "removed",
+     "t": 32.120000000000005
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 13.125
+    },
+    {
+     "kind": "removed",
+     "t": 31.5
+    },
+    {
+     "kind": "removed",
+     "t": 32.5
+    }
+   ],
+   "cues": [
+    "crouching"
+   ]
+  },
+  {
+   "clip": "removed_0142",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.75
+    },
+    {
+     "kind": "removed",
+     "t": 29.880000000000003
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.875
+    },
+    {
+     "kind": "removed",
+     "t": 28.75
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "removed_0162",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.625
+    },
+    {
+     "kind": "removed",
+     "t": 29.619999999999997
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.75
+    },
+    {
+     "kind": "removed",
+     "t": 28.0
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "removed_0182",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.0
+    },
+    {
+     "kind": "removed",
+     "t": 30.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.0
+    },
+    {
+     "kind": "removed",
+     "t": 29.75
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0003",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.5
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.625
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0023",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 12.75
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 13.0
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0043",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 9.875
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.0
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0063",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.375
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.5
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0083",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.25
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.375
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0103",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 10.125
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 10.375
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0123",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.125
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0143",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 14.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 14.625
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0163",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.875
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 12.0
+    }
+   ],
+   "cues": []
+  },
+  {
+   "clip": "visit_0183",
+   "truth": [
+    {
+     "kind": "entry",
+     "t": 11.0
+    }
+   ],
+   "events": [
+    {
+     "kind": "entry",
+     "t": 11.25
+    }
+   ],
+   "cues": []
+  }
+ ]
+}

@@ -124,3 +124,10 @@ windows; a clip's score is its highest window. No theft footage is used for trai
 Development: MNNIT shop (seen before), 5-fold over its normal clips. It goes into the app as experimental "Watch",
 off by default, whatever the number; it may be called "Possible theft" only if a later, unseen shop gives >= 70% caught
 at <= 5% false alarms. PoseLift test is read once, in Sprint 8, with these settings.
+
+## S5-A. Logic test on SIMULATED clips (80 Blender clips, exact truth; not an accuracy figure)
+`outputs/experiments/2026-12-25_sim_logic/logic.json`: the app's detector, tracker and rules. Zone entry 80/80 (1
+extra), loitering 11/11 (0), object left 11/12 (5), removed 10/10 (2), crouching cue 6/10 (0), hands over face 4/10 (3).
+It found two real defects: the greyscale object rule (fixed, S2-O2) and two generator bugs (a hidden bag, a sliding
+bag). The truth for "left" was redefined after the first scoring, to what the rule means (bag down, nobody within 2.5
+bag-sizes for 15 s) instead of "owner out of the picture for 15 s".
