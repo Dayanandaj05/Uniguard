@@ -34,6 +34,9 @@ def _boxes_array(boxes: list, start: int, end: int) -> np.ndarray:
     return np.array([b if b is not None else [np.nan] * 4 for b in boxes[start:end]], dtype=float)
 
 
+UNCERTAIN_FALL = 0.5  # a fall score from here up to the alert threshold is reported as uncertain
+
+
 def _longest(tracked: Mapping[str, Any], s: int, e: int) -> str:
     """The track seen in most frames of the window; "?" when nobody was tracked."""
     seen = {t: sum(b is not None for b in boxes[s:e]) for t, boxes in zip(tracked["track_ids"], tracked["boxes"])}
@@ -65,6 +68,7 @@ class WindowDecider:
         fps, pose_cfg, fall_model, fusion = float(tracked["fps"]), self.pose_cfg, self.fall_model, self.fusion
         scene, distress, alerts = self.scene, self.distress, []
         falls, other, postures = {}, {}, {}
+        unclear: dict[str, float] = {}  # not sure enough to alert (rule S4-U)
         for tid, kpts, boxes in zip(tracked["track_ids"], tracked["tracks"], tracked["boxes"]):
             if all(b is None for b in boxes[s:e]):
                 continue
@@ -80,6 +84,8 @@ class WindowDecider:
                     prob = None if feats is None else float(fall_model["model"].predict_proba(feats[None])[0, 1])
                 if prob is not None and prob >= fall_model["threshold"]:
                     falls[tid] = prob
+                elif prob is not None and prob >= UNCERTAIN_FALL:
+                    unclear[tid] = prob
             cues = distress_cues(np.asarray(kpts)[s:e], fps, pose_cfg)
             if cues:
                 postures[tid] = cues
@@ -90,6 +96,7 @@ class WindowDecider:
             prob, threshold = fall_video
             who = max(falls, key=falls.get) if falls else _longest(tracked, s, e)
             falls = {who: prob} if prob >= threshold else {}
+            unclear = {who: prob} if UNCERTAIN_FALL <= prob < threshold else {}
         fall_score = max(falls.values(), default=0.0)
         p, used = max(fall_score, v_score or 0.0), "max_rule"
         if fusion is not None and extras is not None and v_score is not None:
@@ -163,6 +170,12 @@ class WindowDecider:
                 "level": "Potential", "category": first_cue, "score": None, "person": posture_who,
                 "reason": f"{first_cue} held by ID {posture_who}", "attribution": "person whose posture fired",
                 "event_s": t - (e - onset(posture_who, first_cue)) / fps}
+        elif unclear:  # a silent Watch entry: it never sounds and is never sent
+            who = max(unclear, key=unclear.get)
+            window["modules"]["distress"] = {
+                "level": "Watch", "category": "fall", "score": float(unclear[who]), "person": who,
+                "reason": f"possible fall, uncertain (score {unclear[who]:.2f}) for ID {who}",
+                "attribution": "heuristic attribution", "event_s": t}
         if people is not None:  # paper 3: scored person by person, so no guessing who
             window["suspicious_score"] = max((r["p"] for r in people.values()), default=0.0)  # for the chart only
             hot = {tid: r for tid, r in people.items() if r["p"] >= suspicious_threshold}

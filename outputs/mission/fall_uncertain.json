@@ -1,0 +1,9 @@
+{
+ "data_source": "CAUCAFall (development), 5 s windows, live forest",
+ "floor": 0.5,
+ "threshold": 0.649966,
+ "missed_falls": 17,
+ "missed_in_band": 12,
+ "normal_clips": 50,
+ "normal_in_band": 7
+}

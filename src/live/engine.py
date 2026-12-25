@@ -368,6 +368,8 @@ class Engine:
             return th["violence_critical" if info["level"] == "Critical" else "violence_potential"]
         if module == "suspicious":
             return th["suspicious"]
+        if info.get("level") == "Watch":
+            return None
         return th["fall"] if info.get("category") == "fall" else None
 
     def _apply(self, change: Change, job: Job, times: list[float]) -> None:
