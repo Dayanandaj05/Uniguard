@@ -1,5 +1,9 @@
 # Things only Daya can do
 
+New on 25 Dec (details in MORNING.md): (a) decide whether to switch on the new fall model; (b) back up
+`weights/night/fall_tcn.joblib`; (c) filming your own falls (item 4) is now the most useful thing left, because the
+sets on this Mac have all been looked at.
+
 1. Before the overnight test (stage 7) or any long run: plug the charger in. The Mac was on battery on 23 Dec 23:34.
 
 2. Webcam check (stage 1; the build never opens your camera). In Terminal:

@@ -1,0 +1,123 @@
+{
+ "data_source": "soak test: MEVA normal footage looped, staged demo clips, injected faults",
+ "folder": "cache/soak/20261225-065726",
+ "hours": 0.5,
+ "ended_cleanly": true,
+ "power": [
+  "AC"
+ ],
+ "unique_normal_hours": 0.436,
+ "false_incidents_on_unique_normal_footage": {
+  "Distress (Potential)": {
+   "count": 2,
+   "per_hour": 4.58
+  }
+ },
+ "false_incidents_all_passes": 2,
+ "events": {
+  "Distress": {
+   "inserted": 2,
+   "caught": 2
+  },
+  "Violence": {
+   "inserted": 2,
+   "caught": 2
+  },
+  "Suspicious activity": {
+   "inserted": 1,
+   "caught": 1
+  }
+ },
+ "faults": [
+  {
+   "kind": "fault",
+   "fault": "camera_lost",
+   "stream_s": 210.33333333332396,
+   "seconds": 60,
+   "restarts_before": 0,
+   "states": [
+    "LIVE",
+    "OFFLINE",
+    "DELAYED"
+   ],
+   "recovered": true,
+   "recovery_s": 6.5,
+   "restarts": 0
+  },
+  {
+   "kind": "fault",
+   "fault": "frozen",
+   "stream_s": 630.8485083747413,
+   "seconds": 30,
+   "restarts_before": 0,
+   "states": [
+    "LIVE",
+    "FROZEN",
+    "DELAYED"
+   ],
+   "recovered": true,
+   "recovery_s": 1.1,
+   "restarts": 0
+  },
+  {
+   "kind": "fault",
+   "fault": "worker_crash",
+   "stream_s": 1050.9485083743593,
+   "seconds": 0,
+   "restarts_before": 0,
+   "states": [
+    "LIVE"
+   ],
+   "recovered": true,
+   "recovery_s": 3.6,
+   "restarts": 1
+  },
+  {
+   "kind": "fault",
+   "fault": "storage_full",
+   "stream_s": 1470.995175040644,
+   "seconds": 300,
+   "restarts_before": 1,
+   "used_mb_before": 19.8,
+   "states": [
+    "LIVE"
+   ],
+   "used_mb_lowest": 7.5,
+   "recovered": true,
+   "recovery_s": 0.4,
+   "restarts": 0,
+   "used_mb_after": 7.5
+  }
+ ],
+ "memory_mb": {
+  "first_fifth": 2559,
+  "last_fifth": 3471,
+  "max": 3688,
+  "slope_per_hour": 61.7,
+  "mps_first_fifth": 1216,
+  "mps_last_fifth": 1239
+ },
+ "speed": {
+  "delay_median_s": {
+   "first_fifth": 0.425,
+   "last_fifth": 0.429
+  },
+  "track_median_s": {
+   "first_fifth": 0.0179,
+   "last_fifth": 0.0198
+  },
+  "tracked": {
+   "first_fifth": 1706,
+   "last_fifth": 1801
+  }
+ },
+ "worker_restarts": 1,
+ "workers_alive_at_end": 6,
+ "disk_mb_max": 19.8,
+ "client": {
+  "status": 3460,
+  "status_errors": 0,
+  "video_bytes": 1765604833,
+  "video_errors": 0
+ }
+}

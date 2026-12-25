@@ -51,3 +51,9 @@ new footage must raise none. Model and threshold are not changed, whatever comes
 **F2 NOT COMPLETED by 06:38** (its Kaggle footage job ran over 3 h without finishing). No result, so no change: the
 live fall model stays the default and the new one is a switch (`configs/demo_falls.yaml`). Recorded before the locked
 fall sets were opened.
+
+Later (07:00-07:30): the F2 job did finish on Kaggle, but its 7 MB output would not download (stalled at 0%, three
+tries). So F2 still has no result. To get it: `kaggle kernels output dayanandaj/uniguard-night-kp-meva-dev2 -p
+cache/kaggle_runs/night-kp-meva-dev2`, unzip to `.../out`, then `python scripts/night_locked.py fall-alarms --data
+.../out --fall-model weights/night/fall_tcn.joblib --out outputs/experiments/2026-12-24_fall_windows/f2_late.json`.
+Pass = the new model raises no incident there. Note that the locked sets were open by then.

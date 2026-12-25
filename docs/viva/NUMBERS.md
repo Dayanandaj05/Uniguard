@@ -12,9 +12,20 @@
 | Stability | "1.5 hours on battery with injected faults: no crash, every staged event caught, every fault recovered. Not yet tested overnight." | docs/build/soak_rehearsal.json |
 | What it is | "A single-camera live prototype." | |
 
+## Added 25 Dec: footage never used before (each set scored once, models and thresholds fixed)
+| Topic | Say exactly this | Source |
+|---|---|---|
+| Violence | "On 300 CCTV clips from a source we had never used: 88% of fights caught, 2% false alarms, 93% accuracy." | outputs/experiments/2026-12-25_locked/violence.json |
+| Falls (live model) | "On 818 videos of real accidents: 64% of falls flagged and 25% false alarms. They are handheld home videos, not a fixed camera." | .../falls_oops.json |
+| Suspicious | "On 182 staged shoplifting clips from another shop it caught none. It does not carry over to a new place." | .../shop.json |
+| Fall false alarms | "On 2 hours of footage from six cameras never used before: 1.5 false fall alarms an hour (footage not hand-checked)." | .../fall_alarms_meva.json |
+| Stability | "1.5 hours on mains with injected faults: no crash, every staged event caught, every fault recovered. Not tested overnight." | outputs/experiments/2026-12-25_soak/soak.json |
+
+The older rows above about false alarms on 0.67 h and stability on battery are replaced by these.
+
 ## Do not quote
 - 60% / 6% for falls without saying "whole clips"; 96% for falls (a model not in use).
 - 93.4% as the live suspicious figure.
-- "Unseen" or "used once" for any test set. "State of the art". "Better than the published 94%".
+- "Unseen" or "used once" for any TEST set of the older rows (the three sets of 25 Dec above are the exception). "State of the art". "Better than the published 94%".
 - 99.2% (RLVS) as a comparison with paper 1's 97%. 0.991 (a validation figure) as a test figure.
 - Staged events caught in the stability test as accuracy (several clips were training or validation data).
