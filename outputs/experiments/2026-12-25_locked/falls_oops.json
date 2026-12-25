@@ -1,0 +1,49 @@
+{
+ "data_source": "OOPS-Fall (OmniFall of-itw), genuine accidents, handheld video; CC BY-NC-SA 4.0",
+ "videos": 818,
+ "unmatched_names": 0,
+ "models": {
+  "live": {
+   "clips": 818,
+   "positive": 741,
+   "negative": 77,
+   "recall": 0.6396761133603239,
+   "false_alarm_rate": 0.24675324675324675,
+   "accuracy": 0.6503667481662592,
+   "recall_ci95": [
+    0.603718275847177,
+    0.6763935442398641
+   ],
+   "false_alarm_rate_ci95": [
+    0.15714285714285714,
+    0.3444753086419751
+   ],
+   "accuracy_ci95": [
+    0.6161369193154034,
+    0.6821821515892419
+   ],
+   "threshold": 0.649966
+  },
+  "new": {
+   "clips": 818,
+   "positive": 741,
+   "negative": 77,
+   "recall": 0.6653171390013495,
+   "false_alarm_rate": 0.22077922077922077,
+   "accuracy": 0.676039119804401,
+   "recall_ci95": [
+    0.6317240452354468,
+    0.6997316896102755
+   ],
+   "false_alarm_rate_ci95": [
+    0.1282051282051282,
+    0.31819828722002624
+   ],
+   "accuracy_ci95": [
+    0.6442542787286064,
+    0.7078239608801956
+   ],
+   "threshold": 0.79052472114563
+  }
+ }
+}
