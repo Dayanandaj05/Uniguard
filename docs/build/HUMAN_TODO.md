@@ -53,3 +53,9 @@ sets on this Mac have all been looked at.
    Leave it overnight and use the Mac for nothing else. It writes docs/build/soak_6h.json. Good result: "ended_cleanly"
    true, every fault "recovered" true, all events caught, memory "slope_per_hour" near 0, "power" only "AC".
    If it is cut off: python scripts/soak.py --report cache/soak/<folder>
+
+8. Real webcam, two minutes: `scripts/webcam_check.sh` (it says what to do; the build never opened your camera).
+
+9. Telegram, one real message: put TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env, then `scripts/telegram_test.sh`.
+   To let the live system send: set `telegram.send: true` in configs/live.yaml and start it from a shell that has the
+   two variables (`set -a; . ./.env; set +a; scripts/live.sh --source webcam:0`).
