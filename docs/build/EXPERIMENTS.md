@@ -135,3 +135,8 @@ bag-sizes for 15 s) instead of "owner out of the picture for 15 s".
 **S6-P result (attempt 1 of the theft sprint): weak.** MNNIT, 90 normal and 92 theft clips: AUC 0.61, 3% of thefts
 caught at 5% false alarms (`outputs/mission/pose_anomaly_mnnit.json`). The same level as the supervised per-person
 model. Body pose alone does not show hiding an item in these clips.
+
+## S5-B. Do Blender falls help on real footage? (rule written before any score)
+Keypoint random forest: real training clips (A) against the same plus simulated falls, slow lie-downs, pick-ups and
+loitering (B); 3 seeds; threshold at 5% false alarms on real held-out clips; judged on CAUCAFall (development).
+Adopt B only if mean recall rises by 10 points or more and false alarms do not rise. The result is reported either way.
