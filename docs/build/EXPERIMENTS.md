@@ -177,3 +177,8 @@ check-camera videos than the live model. A run the time limit cuts off is left o
 No training. Frozen CLIP ViT-B/16, 8 frames a clip; a clip's score is the highest frame probability of the theft
 sentences against the ordinary-shopping sentences (both fixed in `scripts/mission_clip_theft.py` before the run).
 MNNIT, development. Worth building only if AUC >= 0.75; otherwise recorded and dropped.
+
+**S6-C result: below the bar, not adopted.** MNNIT (90 normal, 92 theft): AUC 0.73, 46% of thefts caught at 5% false
+alarms (`outputs/mission/clip_theft_mnnit.json`). Better than the pose anomaly (0.61) and the supervised person model,
+and it used no training and one fixed set of sentences. The sentences were not tuned afterwards. One staged lab shop, so
+even this figure says little about another shop.

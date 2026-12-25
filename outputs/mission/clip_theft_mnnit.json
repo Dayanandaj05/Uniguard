@@ -1,0 +1,19 @@
+{
+ "data_source": "MNNIT Shoplifting 2022 (staged, one lab shop; development only, seen before)",
+ "model": "openai/clip-vit-base-patch16",
+ "normal_clips": 90,
+ "theft_clips": 92,
+ "auc": 0.7314009661835749,
+ "caught_at_5pct_false": 0.45652173913043476,
+ "frames": 8,
+ "theft_sentences": [
+  "a security camera view of a person stealing from a shop",
+  "a person hiding an item inside their clothes in a shop",
+  "a person secretly putting an item into their bag in a shop"
+ ],
+ "ordinary_sentences": [
+  "a security camera view of a person shopping normally",
+  "a person looking at items on a shelf in a shop",
+  "a person holding an item in their hand in a shop"
+ ]
+}
