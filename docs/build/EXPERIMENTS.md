@@ -85,3 +85,10 @@ only 7% of the annotated people here (overhead, 34 px). COCO detectors up to YOL
   entries caught (88% -> 78%); the best F1 setting does not use it, so it is off.
 Settings were chosen by F1 on these clips, so the figures are optimistic. Neither target (>= 90% caught, <= 1 false
 alert per hour) is met even here: the rules are PARTIAL. The locked Lisbon clips are untouched.
+
+## S2-O. Object left / removed (tuning: MEVA normal footage, 8 videos, objects composited: SEMI-SYNTHETIC)
+`outputs/experiments/2026-12-25_object_rules/tune.json` (person-check runs; earlier runs without it in the same series
+gave 33 to 78 false alerts an hour). Changes tried: difference and size thresholds, shape filter, "nobody within N object
+sizes", a closer person look. Chosen: diff 32, min area 0.0004, clear 2.5: 50% of composited objects found (left 10/24,
+removed 14/24) at 30 false alerts an hour. The target (>= 90%, <= 1 an hour) is far off in busy halls: doors, moved
+chairs and people standing still all look like objects. Both rules stay OFF unless the operator sets a time.

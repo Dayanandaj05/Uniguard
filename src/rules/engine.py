@@ -9,6 +9,7 @@ import numpy as np
 from src.rules.motion import Movers
 from src.rules.objects import StaticObjects
 from src.rules.people import Event, PeopleRules
+from src.rules.verify import PersonCheck
 from src.rules.zones import CameraRules
 
 OBJECT_EVERY_S = 0.2
@@ -18,7 +19,7 @@ class BehaviourRules:
     def __init__(self, rules: CameraRules) -> None:
         self.rules = rules
         self.people = PeopleRules(rules)
-        self.objects = StaticObjects(rules.left_object_s, rules.removed_object_s) \
+        self.objects = StaticObjects(rules.left_object_s, rules.removed_object_s, is_person=PersonCheck()) \
             if rules.left_object_s is not None or rules.removed_object_s is not None else None
         self._next_objects = 0.0
         self.movers = Movers() if rules.movers and rules.zones else None

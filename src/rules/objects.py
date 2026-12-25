@@ -18,10 +18,15 @@ WIDTH = 384  # work size: small enough to be cheap, large enough for a bag seen 
 
 class StaticObjects:
     def __init__(self, left_s: float | None, removed_s: float | None, warmup_s: float = 4.0,
-                 min_area: float = 0.0006, max_area: float = 0.08, diff: int = 28, adapt_s: float = 120.0) -> None:
+                 min_area: float = 0.0004, max_area: float = 0.08, diff: int = 32, adapt_s: float = 120.0,
+                 clear: float = 2.5, compact: float = 0.0, is_person=None) -> None:
         self.left_s, self.removed_s, self.warmup_s = left_s, removed_s, warmup_s
         self.min_area, self.max_area = min_area, max_area  # fractions of the picture
         self.diff, self.adapt_s = diff, adapt_s
+        self.clear = clear  # "unattended": nobody within this many object sizes of it, in the last seconds
+        self.compact = compact  # the region must fill this much of its box and not be a thin strip (doors are)
+        self.is_person = is_person  # (frame, box in frame pixels) -> bool: a closer look before alerting
+        self.not_objects: list[tuple[tuple, float]] = []  # (box, time) found to be a person
         self.ref: np.ndarray | None = None  # float32 grey reference
         self.age: np.ndarray | None = None  # seconds each pixel has been different
         self.near: np.ndarray | None = None  # seconds since a person was on the pixel
@@ -32,6 +37,7 @@ class StaticObjects:
     def reset(self) -> None:
         self.ref = self.age = self.near = self.start = None
         self.reported = []
+        self.not_objects = []
 
     def step(self, t: float, frame: np.ndarray, boxes: Iterable[tuple]) -> list[Event]:
         """`frame` BGR; `boxes` of the people on it, in its pixels."""
@@ -63,9 +69,9 @@ class StaticObjects:
         self.near[person] = 0.0
         quiet = ~changed & ~person  # follow slow light changes, never absorbing a candidate
         self.ref[quiet] += min(dt / self.adapt_s, 1.0) * (grey - self.ref)[quiet]
-        return self._regions(t, grey, scale)
+        return self._regions(t, grey, scale, frame)
 
-    def _regions(self, t: float, grey: np.ndarray, scale: float) -> list[Event]:
+    def _regions(self, t: float, grey: np.ndarray, scale: float, frame: np.ndarray) -> list[Event]:
         limits = [s for s in (self.left_s, self.removed_s) if s is not None]
         if not limits:
             return []
@@ -84,12 +90,25 @@ class StaticObjects:
                 continue  # somebody is still standing by it
             box = (x, y, x + w, y + h)
             live.append(box)
+            if self.compact and (size < self.compact * w * h or max(w, h) > 3 * min(w, h)):
+                continue
+            if self.clear:
+                pad = int(self.clear * max(w, h))
+                around = self.near[max(0, y - pad):y + h + pad, max(0, x - pad):x + w + pad]
+                if float(around.min()) < 3.0:
+                    continue  # its owner, or somebody, is still beside it
             if any(_overlap(box, r) > 0.3 for r in self.reported):
                 continue
             kind = "left" if self._appeared(region, grey) else "removed"
             limit = self.left_s if kind == "left" else self.removed_s
             if limit is None or float(np.median(self.age[region & (mask > 0)])) < limit:
                 continue
+            if self.is_person is not None:
+                if any(_overlap(box, b) > 0.3 and t - when < 5.0 for b, when in self.not_objects):
+                    continue
+                if self.is_person(frame, tuple(v / scale for v in box)):
+                    self.not_objects = [(b, w) for b, w in self.not_objects if t - w < 5.0] + [(box, t)]
+                    continue
             self.reported.append(box)
             what = "An unattended object has appeared" if kind == "left" else "Something that was there has gone"
             events.append(Event(kind, "", "", t, f"{what} and stayed so for {limit:.0f} s",

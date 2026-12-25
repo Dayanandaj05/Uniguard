@@ -1,0 +1,191 @@
+{
+ "data_source": "MEVA normal footage (CC BY 4.0) with SEMI-SYNTHETIC composited objects; used to choose settings only",
+ "videos": 8,
+ "hold_s": 15.0,
+ "results": [
+  {
+   "params": {
+    "diff": 24,
+    "min_area": 0.0004,
+    "clear": 0.0
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 22,
+    "removed": 27
+   },
+   "alerts_per_hour": 73.420461167069,
+   "caught": {
+    "left": 16,
+    "removed": 14
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.625
+  },
+  {
+   "params": {
+    "diff": 24,
+    "min_area": 0.0004,
+    "clear": 2.5
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 11,
+    "removed": 17
+   },
+   "alerts_per_hour": 41.95454923832514,
+   "caught": {
+    "left": 15,
+    "removed": 14
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.6041666666666666
+  },
+  {
+   "params": {
+    "diff": 24,
+    "min_area": 0.0008,
+    "clear": 0.0
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 15,
+    "removed": 23
+   },
+   "alerts_per_hour": 56.93831682344127,
+   "caught": {
+    "left": 12,
+    "removed": 8
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.4166666666666667
+  },
+  {
+   "params": {
+    "diff": 24,
+    "min_area": 0.0008,
+    "clear": 2.5
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 7,
+    "removed": 14
+   },
+   "alerts_per_hour": 31.46591192874386,
+   "caught": {
+    "left": 12,
+    "removed": 8
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.4166666666666667
+  },
+  {
+   "params": {
+    "diff": 32,
+    "min_area": 0.0004,
+    "clear": 0.0
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 12,
+    "removed": 16
+   },
+   "alerts_per_hour": 41.95454923832514,
+   "caught": {
+    "left": 10,
+    "removed": 14
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.5
+  },
+  {
+   "params": {
+    "diff": 32,
+    "min_area": 0.0004,
+    "clear": 2.5
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 7,
+    "removed": 13
+   },
+   "alerts_per_hour": 29.967535170232246,
+   "caught": {
+    "left": 10,
+    "removed": 14
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.5
+  },
+  {
+   "params": {
+    "diff": 32,
+    "min_area": 0.0008,
+    "clear": 0.0
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 7,
+    "removed": 12
+   },
+   "alerts_per_hour": 28.469158411720635,
+   "caught": {
+    "left": 7,
+    "removed": 8
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.3125
+  },
+  {
+   "params": {
+    "diff": 32,
+    "min_area": 0.0008,
+    "clear": 2.5
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 2,
+    "removed": 11
+   },
+   "alerts_per_hour": 19.47889786065096,
+   "caught": {
+    "left": 7,
+    "removed": 8
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.3125
+  }
+ ]
+}
