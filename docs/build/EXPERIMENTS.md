@@ -110,3 +110,9 @@ Jobs m-ucf-vio and m-ucf-vio-n; 5 s windows, at most 40 per video; per-video lab
 | Normal (100) | 4% | 0% |
 **Decision:** these show as Violence. The suspicious module keeps its score and threshold but no longer names those
 three classes (it says "Unusual behaviour"). The old violence model gave nearly the same rates (Critical 87/75/51%).
+
+## S2-O2. Object rules compare colour, not brightness (found by the SIMULATED logic test)
+A yellow bag on a blue floor is as bright as the floor, so the greyscale rule never saw it. Change: largest difference
+over the three colours. Same MEVA tuning set (`outputs/experiments/2026-12-25_object_rules/tune_colour.json`): best
+setting (difference 45, area 0.0004) finds 79% of composited objects at 22 false alerts an hour, against 50% at 30
+before. Adopted. Still far from the target; the rules stay off unless the operator sets a time.

@@ -22,8 +22,8 @@ no TODO may remain at the end.
 | F13 | Restricted-zone entry | SPRINTS 2 (new) | PARTIAL | CAVIAR lobby tuning clips: 103/123 entries, 36 false an hour (`outputs/experiments/2026-12-25_zone_rules/tune_inria.json`); locked Lisbon clips scored in Sprint 8 | target 90% and <= 1 false an hour not met | >= 90% events, <= 1 false per hour |
 | F14 | Loitering | SPRINTS 2 (new) | PARTIAL | same file: 6/7, 31 false an hour (13 minutes of video, so wide uncertainty) | false alerts from broken tracks | >= 90% events, <= 1 false per hour |
 | F15 | Presence outside allowed hours | SPRINTS 2 (new) | PARTIAL | unit tests `tests/test_rules.py`; same detection as zone entry | no real after-hours footage | >= 90% events, <= 1 false per hour |
-| F16 | Object left behind | SPRINTS 2 (new) | PARTIAL | composited objects on MEVA: 10/24, 30 false an hour with removed (`2026-12-25_object_rules/tune.json`) | far from target; off by default | >= 90% events, <= 1 false per hour |
-| F17 | Object removed | SPRINTS 2 (new) | PARTIAL | composited objects on MEVA: 14/24 (same file) | far from target; off by default | >= 90% events, <= 1 false per hour |
+| F16 | Object left behind | SPRINTS 2 (new) | PARTIAL | composited objects on MEVA: 19/24, 22 false an hour with removed (`2026-12-25_object_rules/tune_colour.json`) | far from target; off by default | >= 90% events, <= 1 false per hour |
+| F17 | Object removed | SPRINTS 2 (new) | PARTIAL | composited objects on MEVA: 19/24 (same file) | far from target; off by default | >= 90% events, <= 1 false per hour |
 | F18 | Fusion into one decision | 8 M7 | PARTIAL | learned fusion was worse on held-out falls, so per-module alerts | replaced, deviation stated | ablation reported; per-module path live |
 | F19 | Alert levels with persistence, hysteresis, cooldown | P2, 12 | PROVEN | `tests/test_incidents.py`, `tests/test_stage0_bugs.py`, soak runs | none | unit tests and staged live events |
 | F20 | Alert record (JSON) with scores and rule | 12 | PROVEN | `src/live/store.py`, `tests/test_live.py` | none | record holds time, category, level, track, scores, evidence |

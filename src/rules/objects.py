@@ -18,7 +18,7 @@ WIDTH = 384  # work size: small enough to be cheap, large enough for a bag seen 
 
 class StaticObjects:
     def __init__(self, left_s: float | None, removed_s: float | None, warmup_s: float = 4.0,
-                 min_area: float = 0.0004, max_area: float = 0.08, diff: int = 32, adapt_s: float = 120.0,
+                 min_area: float = 0.0004, max_area: float = 0.08, diff: int = 45, adapt_s: float = 120.0,
                  clear: float = 2.5, compact: float = 0.0, is_person=None) -> None:
         self.left_s, self.removed_s, self.warmup_s = left_s, removed_s, warmup_s
         self.min_area, self.max_area = min_area, max_area  # fractions of the picture

@@ -1,0 +1,99 @@
+{
+ "data_source": "MEVA normal footage (CC BY 4.0) with SEMI-SYNTHETIC composited objects; used to choose settings only",
+ "videos": 8,
+ "hold_s": 15.0,
+ "results": [
+  {
+   "params": {
+    "diff": 32,
+    "min_area": 0.0004,
+    "clear": 2.5
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 11,
+    "removed": 16
+   },
+   "alerts_per_hour": 40.45617247981353,
+   "caught": {
+    "left": 20,
+    "removed": 21
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.8541666666666666
+  },
+  {
+   "params": {
+    "diff": 32,
+    "min_area": 0.0008,
+    "clear": 2.5
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 8,
+    "removed": 12
+   },
+   "alerts_per_hour": 29.967535170232246,
+   "caught": {
+    "left": 17,
+    "removed": 15
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.6666666666666666
+  },
+  {
+   "params": {
+    "diff": 45,
+    "min_area": 0.0004,
+    "clear": 2.5
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 4,
+    "removed": 11
+   },
+   "alerts_per_hour": 22.475651377674186,
+   "caught": {
+    "left": 19,
+    "removed": 19
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.7916666666666666
+  },
+  {
+   "params": {
+    "diff": 45,
+    "min_area": 0.0008,
+    "clear": 2.5
+   },
+   "closer_look": true,
+   "normal_hours": 0.6673888888888889,
+   "normal_alerts": {
+    "left": 2,
+    "removed": 8
+   },
+   "alerts_per_hour": 14.983767585116123,
+   "caught": {
+    "left": 14,
+    "removed": 15
+   },
+   "injected": {
+    "left": 24,
+    "removed": 24
+   },
+   "recall": 0.6041666666666666
+  }
+ ]
+}
