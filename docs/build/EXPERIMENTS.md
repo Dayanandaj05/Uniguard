@@ -99,3 +99,14 @@ Potential 0.500, Critical 0.99947. 9.4% of 85 normal tuning clips reach Potentia
 at Critical. Same decisions as before on the six demo clips. Live default is now `configs/demo_mission.yaml`; the old
 model and config are untouched. The Critical threshold sits close to 1, so it is sensitive: re-check it if the model
 or the video preparation changes. Not scored on any RWF test clip.
+
+## S3-U. Does the violence model already cover assault, fighting and robbery? (UCF-Crime TRAINING videos)
+Jobs m-ucf-vio and m-ucf-vio-n; 5 s windows, at most 40 per video; per-video labels, so "any window" is judged.
+| class (videos) | any window >= Potential | any window >= Critical |
+|---|---|---|
+| Fighting (45) | 98% | 91% |
+| Assault (47) | 98% | 77% |
+| Robbery (145) | 77% | 59% |
+| Normal (100) | 4% | 0% |
+**Decision:** these show as Violence. The suspicious module keeps its score and threshold but no longer names those
+three classes (it says "Unusual behaviour"). The old violence model gave nearly the same rates (Critical 87/75/51%).

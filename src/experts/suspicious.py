@@ -19,6 +19,9 @@ from src.models.cata import MEAN, STD
 from src.models.person_crime import PersonCrime
 
 
+SHOWN_AS_VIOLENCE = ("Assault", "Fighting", "Robbery")
+
+
 class SuspiciousExpert:
     """Callable for `analyse`: window bounds -> {track id: (class, P(not normal), heat clip)}."""
 
@@ -67,4 +70,7 @@ class SuspiciousExpert:
         best = 1 + int(probs[1:].argmax())
         grad = torch.autograd.grad(probs[best], fmap)[0]
         cam = torch.relu((grad.mean((2, 3), keepdim=True) * fmap).sum(1)).detach().cpu().numpy()
-        return self.classes[best], float(1 - probs[0].detach()), cam / cam.max() if cam.max() > 0 else cam
+        name = self.classes[best]
+        if name in SHOWN_AS_VIOLENCE:  # the violence model names these (98%, 98%, 77% of UCF training videos)
+            name = "Unusual behaviour"
+        return name, float(1 - probs[0].detach()), cam / cam.max() if cam.max() > 0 else cam

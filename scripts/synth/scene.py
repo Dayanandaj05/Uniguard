@@ -179,6 +179,16 @@ def put(obj, at: Vector, t: int) -> None:
     obj.keyframe_insert("location", frame=t)
 
 
+def hold_keys(obj) -> None:
+    """Keys hold until the next one: interpolated, a bag set down would slide to where it is later picked up."""
+    for layer in obj.animation_data.action.layers:
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                for curve in bag.fcurves:
+                    for key in curve.keyframe_points:
+                        key.interpolation = "CONSTANT"
+
+
 def show(obj, visible: bool, t: int) -> None:
     for o in [obj, *obj.children_recursive]:
         o.hide_render = not visible
@@ -320,12 +330,12 @@ def render(kind: str, number: int, args) -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.preferences.addon_enable(module="bl_ext.user_default.mpfb")
     rng = random.Random(number)
-    # keys hold until the next one: without this a bag set down slides towards where it is later picked up
-    bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"
     scene = bpy.context.scene
     room(rng)
     cam = camera(rng)
     n, events, actor, obj, zone = build(kind, rng, args.assets, args.bvh)
+    if obj:
+        hold_keys(obj)
     scene.render.engine = "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = 8
     scene.render.resolution_x, scene.render.resolution_y = W, H

@@ -164,7 +164,7 @@ def main() -> None:
     videos = [(v.stem, *frames_and_people(v, ROOT / "cache/mission/object_frames")) for v in sorted(a.videos.glob("*.avi"))]
     added = injections(videos)
     rows = []
-    for diff, area, clear, look in itertools.product((24, 32), (0.0004, 0.0008), (0.0, 2.5), (True,)):
+    for diff, area, clear, look in itertools.product((32, 45), (0.0004, 0.0008), (2.5,), (True,)):
         rows.append(evaluate(videos, added, a.videos, look, diff=diff, min_area=area, clear=clear))
         r = rows[-1]
         print(r["params"], f"recall {r['recall']:.3f} alerts/hour {r['alerts_per_hour']:.1f}", r["caught"], flush=True)
