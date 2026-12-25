@@ -131,3 +131,7 @@ extra), loitering 11/11 (0), object left 11/12 (5), removed 10/10 (2), crouching
 It found two real defects: the greyscale object rule (fixed, S2-O2) and two generator bugs (a hidden bag, a sliding
 bag). The truth for "left" was redefined after the first scoring, to what the rule means (bag down, nobody within 2.5
 bag-sizes for 15 s) instead of "owner out of the picture for 15 s".
+
+**S6-P result (attempt 1 of the theft sprint): weak.** MNNIT, 90 normal and 92 theft clips: AUC 0.61, 3% of thefts
+caught at 5% false alarms (`outputs/mission/pose_anomaly_mnnit.json`). The same level as the supervised per-person
+model. Body pose alone does not show hiding an item in these clips.

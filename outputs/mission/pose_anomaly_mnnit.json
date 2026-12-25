@@ -1,0 +1,15 @@
+{
+ "data_source": "MNNIT Shoplifting 2022 (staged, one lab shop; development only, seen before)",
+ "normal_clips": 90,
+ "theft_clips": 92,
+ "auc": 0.6054347826086957,
+ "caught_at_5pct_false": 0.03260869565217391,
+ "clips_without_a_person": 6,
+ "settings": {
+  "rate": 12.0,
+  "length": 24,
+  "stride": 6,
+  "dims": 32,
+  "k": 5
+ }
+}
