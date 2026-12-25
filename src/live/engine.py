@@ -13,6 +13,7 @@ import datetime as dt
 import logging
 import threading
 import time
+from pathlib import Path
 from collections import deque
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Mapping
@@ -26,6 +27,8 @@ from src.live.buffers import DropQueue, TimedRing
 from src.live.evidence import Heat, person_heat, write_evidence
 from src.live.health import PictureHealth
 from src.live.incidents import MODULE_NAMES, Change, IncidentManager
+from src.rules.engine import BehaviourRules
+from src.rules.zones import CameraRules, load as load_rules
 from src.live.notify import Notifier
 from src.live.sources import CaptureSource, Source
 from src.live.store import IncidentStore
@@ -81,6 +84,10 @@ class Engine:
         self.picture = PictureHealth(self.health_cfg)
         self.tracker = tracker
         self.decider = self._new_decider()
+        path = cfg["camera"].get("rules")  # zones and object rules of this camera; none drawn: no rule runs
+        self.rules_path = None if path is None else Path(path)
+        self.rules = BehaviourRules(CameraRules() if self.rules_path is None else load_rules(self.rules_path))
+        self.rule_events: deque = deque(maxlen=50)  # found while tracking, reported with the next window
         self.incidents = IncidentManager(cfg["incidents"]["close_after_s"], tuple(cfg["incidents"]["watch_modules"]))
         self.notifier = Notifier(cfg["telegram"])
         self.to_notify: DropQueue = DropQueue(20)
@@ -274,6 +281,9 @@ class Engine:
         self.timings["track"].append(time.perf_counter() - began)
         self.records.add(ts, Tracked(ts, frame.shape[:2], people, confirmed))
         self.latest_people = {t: v for t, v in people.items() if t in confirmed}
+        if self.rules.active:
+            boxes = {t: v[0] for t, v in people.items() if t in confirmed}
+            self.rule_events.extend(self.rules.step(ts, frame, boxes, dt.datetime.now()))
         self._processed_ts = ts
         self.counts["tracked"] += 1
         self._busy.discard("tracking")
@@ -324,9 +334,19 @@ class Engine:
         self.history.append({"wall": now, "time": self.decisions[-1]["time"], "violence": score,
                              "fall": window["fall_score"], "suspicious": window.get("suspicious_score", 0.0)})
         reports = {name: dict(info, threshold=self._threshold(name, info)) for name, info in window["modules"].items()}
+        while self.rule_events:
+            event = self.rule_events.popleft()
+            reports[event.kind] = {"level": "Potential", "category": event.kind, "reason": event.reason,
+                                   "person": event.person, "score": None, "threshold": None, "event_s": event.t,
+                                   "attribution": "zone rule" if event.zone else "scene change rule"}
         for change in self.incidents.update(job.end, reports):
             self._apply(change, job, times)
         self._busy.discard("scoring")
+
+    def set_rules(self, rules: CameraRules) -> None:
+        """New zones from the editor: take effect on the next frame, starting from a clean slate."""
+        self.rules = BehaviourRules(rules)
+        self.rule_events.clear()
 
     def _threshold(self, module: str, info: Mapping[str, Any]) -> float | None:
         th = self.models.thresholds

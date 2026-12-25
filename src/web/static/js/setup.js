@@ -1,0 +1,106 @@
+// Camera setup: draw zones on a still from the camera, name them, say what is not allowed, save.
+import { api, h, toast } from "./dom.js";
+
+const screen = () => document.getElementById("screen-setup");
+let rules = { zones: [], left_object_s: null, removed_object_s: null };
+let points = [];          // the zone being drawn, as fractions of the picture
+let still = null;         // Image of the camera, or null
+
+function draw(canvas) {
+  const g = canvas.getContext("2d");
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  if (still) g.drawImage(still, 0, 0, canvas.width, canvas.height);
+  const shape = (list, colour, closed, name) => {
+    if (!list.length) return;
+    g.beginPath();
+    list.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x * canvas.width, y * canvas.height));
+    if (closed) g.closePath();
+    g.strokeStyle = colour; g.lineWidth = 2; g.stroke();
+    g.fillStyle = colour;
+    for (const [x, y] of list) g.fillRect(x * canvas.width - 3, y * canvas.height - 3, 6, 6);
+    if (name) { g.font = "15px sans-serif"; g.fillText(name, list[0][0] * canvas.width + 6, list[0][1] * canvas.height - 6); }
+  };
+  for (const zone of rules.zones) shape(zone.polygon, "#7db4ff", true, zone.name);
+  shape(points, "#e0a030", false, "");
+}
+
+const describe = (z) => [z.entry && "tell me when someone comes in", z.loiter_s && `loitering after ${z.loiter_s} s`,
+  z.hours && `allowed ${z.hours.map((p) => p.join(" to ")).join(", ")}`, z.ignore && "people expected here"]
+  .filter(Boolean).join("; ") || "no rule";
+
+async function save(next, done) {
+  try {
+    rules = await api("/api/camera/rules", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
+    toast(done);
+    render();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+const number = (id) => { const v = document.getElementById(id).value.trim(); return v ? Number(v) : null; };
+const field = (id, label, attrs) => h("label", { for: id }, `${label} `, h("input", { id, ...attrs }));
+
+function addZone(event) {
+  event.preventDefault();
+  if (points.length < 3) return toast("Click at least three corners on the picture first.");
+  const from = document.getElementById("z-from").value;
+  const to = document.getElementById("z-to").value;
+  const zone = { name: document.getElementById("z-name").value, polygon: points,
+    entry: document.getElementById("z-entry").checked, loiter_s: number("z-loiter"),
+    hours: from && to ? [[from, to]] : null, ignore: document.getElementById("z-ignore").checked };
+  return save({ ...rules, zones: [...rules.zones, zone] }, "Zone saved.").then(() => { points = []; render(); });
+}
+
+function render() {
+  const canvas = h("canvas", { width: 960, height: still ? Math.round(960 * still.height / still.width) : 540,
+    class: "setup-canvas", role: "img", "aria-label": "Camera picture. Click to mark the corners of a new zone." });
+  canvas.addEventListener("click", (e) => {
+    const box = canvas.getBoundingClientRect();
+    points.push([Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)), Math.min(1, Math.max(0, (e.clientY - box.top) / box.height))]);
+    draw(canvas);
+  });
+  const parts = [
+    h("h1", {}, "Camera setup"),
+    h("p", { class: "note" }, "Click on the picture to mark the corners of an area on the floor. A person is in it when their feet are. Rules have been measured on a few recorded scenes only: check each one on this camera."),
+    still ? null : h("p", {}, "No camera picture yet. Start UniGuard with a camera, then press Refresh picture."),
+    h("div", { class: "monitor" },
+      h("div", { class: "col-video" }, canvas,
+        h("p", {}, h("button", { type: "button", onclick: () => { points.pop(); draw(canvas); } }, "Undo corner"), " ",
+          h("button", { type: "button", onclick: () => { points = []; draw(canvas); } }, "Start again"), " ",
+          h("button", { type: "button", onclick: () => show() }, "Refresh picture"))),
+      h("aside", { class: "col-side" },
+        h("form", { class: "stack", onsubmit: addZone },
+          h("h2", {}, "New zone"),
+          field("z-name", "Name", { required: true, maxlength: 40 }),
+          h("label", {}, h("input", { id: "z-entry", type: "checkbox" }), " Alert when someone comes in"),
+          field("z-loiter", "Alert after staying (seconds)", { type: "number", min: 1 }),
+          field("z-from", "Allowed from", { type: "time" }),
+          field("z-to", "Allowed until", { type: "time" }),
+          h("label", {}, h("input", { id: "z-ignore", type: "checkbox" }), " People are expected here (till, bench)"),
+          h("button", { type: "submit", class: "primary" }, "Save zone")),
+        h("h2", {}, "Zones"),
+        rules.zones.length ? h("ul", { class: "list" }, rules.zones.map((z, i) => h("li", {}, h("strong", {}, z.name), ` ${describe(z)} `,
+          h("button", { type: "button", onclick: () => save({ ...rules, zones: rules.zones.filter((_, k) => k !== i) }, "Zone removed.") }, "Remove"))))
+          : h("p", { class: "muted" }, "No zones yet, so no zone rule runs."),
+        h("form", { class: "stack", onsubmit: (e) => { e.preventDefault(); save({ ...rules, left_object_s: number("o-left"), removed_object_s: number("o-removed") }, "Object rules saved."); } },
+          h("h2", {}, "Objects"),
+          field("o-left", "Alert when an object is left for (seconds, empty = off)", { type: "number", min: 2, value: rules.left_object_s }),
+          field("o-removed", "Alert when something is gone for (seconds, empty = off)", { type: "number", min: 2, value: rules.removed_object_s }),
+          h("button", { type: "submit" }, "Save object rules"))))];
+  screen().replaceChildren(...parts.filter(Boolean));
+  draw(canvas);
+}
+
+export async function show() {
+  try {
+    rules = await api("/api/camera/rules");
+  } catch (error) {
+    screen().replaceChildren(h("h1", {}, "Camera setup"), h("p", {}, error.message));
+    return;
+  }
+  const image = new Image();
+  image.onload = () => { still = image; render(); };
+  image.onerror = () => { still = null; render(); };
+  image.src = `/api/camera/frame.jpg?t=${Date.now()}`;
+}

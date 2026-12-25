@@ -3,7 +3,7 @@
 After every window each module says how it currently sees the scene ("modules" in the window record of
 `WindowDecider`). An incident is opened when a module first reports something, updated while it keeps
 reporting (whatever tracker ID the person has by then), and closed after it has been quiet for
-`close_after_s`. Violence, distress and suspicious activity are separate incidents that can overlap.
+`close_after_s`. Violence, distress, suspicious activity and each behaviour rule are separate incidents that can overlap.
 """
 from __future__ import annotations
 
@@ -12,7 +12,10 @@ from typing import Any, Mapping
 
 # Watch is suspicious activity: its live model catches only about half of cases, so it never sounds an alarm.
 RANK = {"Normal": 0, "Watch": 1, "Potential": 2, "Critical": 3}
-MODULE_NAMES = {"violence": "Violence", "distress": "Distress", "suspicious": "Suspicious activity"}
+MODULE_NAMES = {"violence": "Violence", "distress": "Distress", "suspicious": "Suspicious activity",
+                # behaviour rules (src/rules/), one incident per kind
+                "entry": "Zone entry", "loitering": "Loitering", "after_hours": "After hours",
+                "left": "Object left", "removed": "Object removed"}
 
 
 @dataclass

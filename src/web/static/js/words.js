@@ -2,7 +2,16 @@
 const POSTURES = { "lying down": "Person lying down", "hands covering face": "Person covering their face",
   "raising hands": "Person with both hands raised", crouching: "Person crouching" };
 
+const RULES = {
+  "Zone entry": ["Someone entered a zone", "Check who is there."],
+  "Loitering": ["Someone is staying too long", "Look and see whether they need help or are up to something."],
+  "After hours": ["Someone is here outside hours", "Check who is there."],
+  "Object left": ["Object left behind", "Look for its owner. Do not touch it if nobody claims it."],
+  "Object removed": ["Something has been removed", "Check what is missing."],
+};
+
 export function headline(incident) {
+  if (RULES[incident.module]) return RULES[incident.module][0];
   if (incident.module === "Violence") return incident.level === "Critical" ? "Violence" : "Possible violence";
   if (incident.module === "Suspicious activity") return "Behaviour to watch";
   if (incident.category === "fall") return "Possible fall";
@@ -10,6 +19,7 @@ export function headline(incident) {
 }
 
 export function action(incident) {
+  if (RULES[incident.module]) return RULES[incident.module][1];
   if (incident.level === "Watch") return "Keep an eye on this person. This is not an alarm.";
   if (incident.module === "Violence") {
     return incident.level === "Critical" ? "Look at the picture now and send help."

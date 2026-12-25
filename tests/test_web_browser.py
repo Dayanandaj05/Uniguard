@@ -201,3 +201,24 @@ def test_review_upload_progress_cancel_and_bad_files(tmp_path: Path, page) -> No
         expect(page.locator("#screen-review")).to_contain_text("1 flagged moment", timeout=15000)
     finally:
         served.stop()
+
+
+def test_drawing_a_zone_on_the_camera_picture(served: Served, page) -> None:
+    page.goto(served.url + "/#setup")
+    canvas = page.locator("canvas.setup-canvas")
+    canvas.wait_for()
+    page.wait_for_timeout(500)  # the still picture arrives and the screen is drawn again
+    box = canvas.bounding_box()
+    for fx, fy in ((0.2, 0.5), (0.8, 0.5), (0.8, 0.9), (0.2, 0.9)):
+        canvas.click(position={"x": fx * box["width"], "y": fy * box["height"]})
+    page.fill("#z-name", "Doorway")
+    page.check("#z-entry")
+    page.fill("#z-loiter", "20")
+    page.click("text=Save zone")
+    page.locator("li", has_text="Doorway").wait_for()
+    zone = served.engine.rules.rules.zones[0]
+    assert (zone.name, zone.entry, zone.loiter_s, len(zone.polygon)) == ("Doorway", True, 20, 4)
+    page.screenshot(path="cache/mission/setup.png", full_page=True)
+    page.click("li >> text=Remove")
+    page.locator("text=No zones yet").wait_for()
+    assert not served.engine.rules.rules.zones

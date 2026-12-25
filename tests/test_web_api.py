@@ -95,3 +95,16 @@ def wait(c: TestClient, job_id: str) -> dict:
             return got
         time.sleep(0.05)
     raise AssertionError("the job did not end")
+
+
+def test_camera_rules_are_checked_saved_and_applied(served: Served) -> None:
+    c = client(served)
+    assert c.get("/api/camera/rules").json()["zones"] == []
+    good = {"zones": [{"name": "door", "polygon": [[0, 0], [0.5, 0], [0.5, 1]], "entry": True}], "left_object_s": 30}
+    assert c.put("/api/camera/rules", json=good).json()["left_object_s"] == 30
+    assert served.engine.rules.rules.zones[0].name == "door"
+    assert c.get("/api/camera/rules").json()["zones"][0]["entry"] is True
+    for bad in ({"zones": [{"name": "x", "polygon": [[0, 0]]}]}, {"zones": [{"nonsense": 1}]}, [1, 2]):
+        assert c.put("/api/camera/rules", json=bad).status_code == 422 and served.engine.rules.rules.zones
+    assert c.put("/api/camera/rules", json=good, headers={"origin": "http://evil.example"}).status_code == 403
+    assert c.get("/api/camera/frame.jpg").headers["content-type"] == "image/jpeg"

@@ -24,7 +24,8 @@ export async function showList() {
   screen().replaceChildren(
     h("h1", {}, "Incidents"),
     h("div", { class: "filters" },
-      select("module", "Type", [["", "All"], ["Violence", "Violence"], ["Distress", "Distress"], ["Suspicious activity", "Suspicious activity"]]),
+      select("module", "Type", [["", "All"], ["Violence", "Violence"], ["Distress", "Distress"], ["Suspicious activity", "Suspicious activity"], ["Zone entry", "Zone entry"], ["Loitering", "Loitering"],
+        ["After hours", "After hours"], ["Object left", "Object left"], ["Object removed", "Object removed"]]),
       select("level", "Level", [["", "All"], ["Critical", "Critical"], ["Potential", "Potential"], ["Watch", "Watch"]]),
       select("review", "Review", [["", "All"], ["unreviewed", "Not reviewed"], ["confirmed", "Confirmed"], ["false alarm", "False alarm"]])),
     rows.length === 0

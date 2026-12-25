@@ -140,3 +140,8 @@ summary { cursor: pointer; }
   table.rows tr { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   table.rows td { border: 0; padding: 0; }
 }
+
+/* camera setup */
+.setup-canvas { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: crosshair; }
+.stack { display: grid; gap: 8px; margin-bottom: 18px; justify-items: start; }
+.stack input:not([type="checkbox"]) { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; max-width: 14rem; }

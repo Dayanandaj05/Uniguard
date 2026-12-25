@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any, AsyncIterator
 from urllib.parse import urlsplit
@@ -15,7 +16,7 @@ from urllib.parse import urlsplit
 import cv2
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -23,6 +24,7 @@ from src.common.reliability import violence_reliability
 from src.common.paths import redact_paths
 from src.web import data, overlay
 from src.web.jobs import Refused, ReviewJobs
+from src.rules.zones import CameraRules, load as load_rules, save as save_rules, validate
 
 STATIC = Path(__file__).resolve().parent / "static"
 LOCAL = ("127.0.0.1", "localhost")
@@ -78,6 +80,11 @@ class Operator:
         if heat and engine.live_heat is not None and ts - engine.live_heat[0] <= 10.0:
             heatmap = engine.live_heat[1]
         img = overlay.draw(picture, dict(engine.latest_people), flagged, skeleton, faces, heatmap)
+        for zone in engine.rules.rules.zones:
+            points = np.array([[x * img.shape[1], y * img.shape[0]] for x, y in zone.polygon], np.int32)
+            cv2.polylines(img, [points], True, (255, 180, 125), 1, cv2.LINE_AA)
+            cv2.putText(img, zone.name, tuple(points[0] + (3, -4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
+                        (255, 180, 125), 1, cv2.LINE_AA)
         if img.shape[1] > 1280:
             img = cv2.resize(img, (1280, round(img.shape[0] * 1280 / img.shape[1])))
         ok, jpg = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 80])
@@ -162,6 +169,38 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
                 await asyncio.sleep(1 / 12)
 
         return StreamingResponse(stream(), media_type="multipart/x-mixed-replace; boundary=frame")
+
+    def rules_path() -> Path:
+        path = op.cfg["camera"].get("rules")
+        if path is None:
+            raise HTTPException(409, "This camera has no settings file.")
+        return Path(path)
+
+    @app.get("/api/camera/frame.jpg")
+    def camera_frame() -> Response:
+        engine = op.engine
+        if engine is None or engine.latest is None:
+            raise HTTPException(404, "There is no camera picture to draw on yet.")
+        ok, jpg = cv2.imencode(".jpg", engine.latest[1], [cv2.IMWRITE_JPEG_QUALITY, 85])
+        return Response(jpg.tobytes(), media_type="image/jpeg")
+
+    @app.get("/api/camera/rules")
+    def camera_rules() -> dict[str, Any]:
+        return asdict(load_rules(rules_path()))
+
+    @app.put("/api/camera/rules")
+    async def set_camera_rules(request: Request) -> dict[str, Any]:
+        try:
+            body = await request.json()
+            if not isinstance(body, dict):
+                raise TypeError
+            rules = validate(body)
+        except (ValueError, TypeError) as err:
+            raise HTTPException(422, str(err) if isinstance(err, ValueError) else "These settings are not valid.")
+        save_rules(rules_path(), rules)
+        if op.engine is not None:
+            op.engine.set_rules(rules)
+        return asdict(rules)
 
     @app.get("/api/incidents")
     def incidents(module: str = "", level: str = "", review: str = "") -> list[dict[str, Any]]:

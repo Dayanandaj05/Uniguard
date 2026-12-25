@@ -21,6 +21,9 @@ from src.live.store import IncidentStore
 from src.web.jobs import ReviewJobs
 from src.web.server import Operator, create_app
 
+from src.rules.engine import BehaviourRules
+from src.rules.zones import CameraRules
+
 THRESHOLDS = {"violence_potential": 0.49, "violence_critical": 0.946, "fall": 0.65, "suspicious": 0.965}
 STUB = """
 import json, sys, time
@@ -66,8 +69,12 @@ class FakeEngine:
         self.latest_people: dict = {}
         self.live_heat = None
         self.incidents = Incidents()
+        self.rules = BehaviourRules(CameraRules())
         self.history: deque = deque(maxlen=121)
         self.timings = {k: deque() for k in ("track", "violence", "suspicious", "delay", "explain")}
+
+    def set_rules(self, rules: CameraRules) -> None:
+        self.rules = BehaviourRules(rules)
 
     def camera_state(self) -> str:
         return self.state
@@ -88,6 +95,7 @@ class Served:
     def __init__(self, folder: Path, camera: bool = True, port: int | None = None) -> None:
         cfg = load_live_config(None)
         cfg["storage"]["folder"] = str(folder)
+        cfg["camera"]["rules"] = str(Path(folder) / "camera.json")  # never the real settings
         self.store = IncidentStore(folder)
         self.engine = FakeEngine(self.store) if camera else None
         self.jobs = StubJobs(Path(folder) / "recordings", "configs/demo_new.yaml")

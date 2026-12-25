@@ -4,6 +4,7 @@ import * as incidents from "./incidents.js";
 import * as monitor from "./monitor.js";
 import * as pages from "./pages.js";
 import * as review from "./review.js";
+import * as setup from "./setup.js";
 
 const $ = (id) => document.getElementById(id);
 const STALE_MS = 3000;
@@ -15,7 +16,7 @@ let audio = null;
 function route() {
   const [name, id] = (location.hash.slice(1) || "monitor").split("/");
   const screen = { monitor: "monitor", incidents: "incidents", incident: "incidents", review: "review",
-    performance: "performance", system: "system" }[name] || "monitor";
+    performance: "performance", setup: "setup", system: "system" }[name] || "monitor";
   for (const el of document.querySelectorAll(".screen")) el.hidden = el.id !== `screen-${screen}`;
   for (const a of document.querySelectorAll("nav a")) {
     if (a.dataset.screen === screen) a.setAttribute("aria-current", "page");
@@ -29,6 +30,7 @@ function route() {
   if (screen === "review") review.show();
   if (screen === "performance") pages.performance();
   if (screen === "system") pages.system();
+  if (screen === "setup") setup.show();
 }
 
 function beep() {
