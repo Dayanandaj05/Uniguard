@@ -20,6 +20,7 @@ import cv2
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from src.rules.motion import Movers  # noqa: E402
 from src.rules.people import PeopleRules  # noqa: E402
 from src.rules.zones import CameraRules, inside, validate  # noqa: E402
 
@@ -64,12 +65,13 @@ def true_events(people: dict, rules: CameraRules, shape: tuple[int, int]) -> lis
     return events
 
 
-def track(video: Path, cache: Path) -> None:
+def track(video: Path, cache: Path, movers: bool = False) -> None:
     from src.frontend.tracks import deepsort_tracker, yolo_pose_detector
     from src.live.tracklog import step_tracker
 
     detector = yolo_pose_detector(str(ROOT / "weights/yolov8n-pose.pt"), "mps")
     tracker, cap, rows, i, shape = deepsort_tracker(), cv2.VideoCapture(str(video)), [], 0, (288, 384)
+    motion = Movers() if movers else None
     while True:
         ok, frame = cap.read()
         if not ok:
@@ -77,7 +79,10 @@ def track(video: Path, cache: Path) -> None:
         if i % EVERY == 0:
             shape = frame.shape[:2]
             people, confirmed = step_tracker(tracker, frame, detector(frame))
-            rows.append({"t": i / FPS, "people": {k: v[0] for k, v in people.items() if k in confirmed}})
+            boxes = {k: v[0] for k, v in people.items() if k in confirmed}
+            if motion is not None:
+                boxes.update(motion.step(i / FPS, frame, boxes.values()))
+            rows.append({"t": i / FPS, "people": boxes})
         i += 1
     cap.release()
     cache.mkdir(parents=True, exist_ok=True)
@@ -144,13 +149,14 @@ def main() -> None:
     ap.add_argument("--zones", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--params", default="{}")
+    ap.add_argument("--movers", action="store_true", help="add motion regions to the detected people")
     ap.add_argument("--skip", default="", help="comma-separated name parts of videos to leave out")
     a = ap.parse_args()
     skip = [s for s in a.skip.split(",") if s]
     if a.step == "track":
         for video in sorted(a.videos.glob("*.mpg")):
             if not any(s in video.stem for s in skip) and not (a.cache / f"{video.stem}.json").is_file():
-                track(video, a.cache)
+                track(video, a.cache, a.movers)
                 print(video.stem, flush=True)
         return
     result = score(a.videos, a.cache, a.zones, json.loads(a.params))

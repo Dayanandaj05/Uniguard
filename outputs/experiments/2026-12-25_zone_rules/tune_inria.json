@@ -1,0 +1,1705 @@
+{
+ "data_source": "CAVIAR (CC BY-SA), inria",
+ "videos": 22,
+ "hours": 0.22226666666666667,
+ "tolerance_s": 4.0,
+ "params": {},
+ "results": {
+  "entry": {
+   "true": 123,
+   "caught": 103,
+   "alerts": 111,
+   "recall": 0.8373983739837398,
+   "false_alarms": 8,
+   "false_per_hour": 35.99280143971206
+  },
+  "loitering": {
+   "true": 7,
+   "caught": 6,
+   "alerts": 13,
+   "recall": 0.8571428571428571,
+   "false_alarms": 7,
+   "false_per_hour": 31.49370125974805
+  }
+ },
+ "per_video": [
+  {
+   "video": "Browse1",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 0.36,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 5.16,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 20.0,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 41.08,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 23.08,
+     "person": "3"
+    },
+    {
+     "kind": "loitering",
+     "zone": "right",
+     "t": 31.08,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 35.48,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 31.88,
+     "person": "3"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.24,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.36,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 3.36,
+     "person": "m4"
+    },
+    {
+     "kind": "loitering",
+     "zone": "near",
+     "t": 10.0,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 20.24,
+     "person": "m10"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 23.36,
+     "person": "17"
+    },
+    {
+     "kind": "loitering",
+     "zone": "right",
+     "t": 31.12,
+     "person": "17"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 32.16,
+     "person": "17"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 35.76,
+     "person": "24"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 41.36,
+     "person": "24"
+    }
+   ]
+  },
+  {
+   "video": "Browse2",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.32,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 1.16,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 6.88,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 15.44,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 19.52,
+     "person": "3"
+    },
+    {
+     "kind": "loitering",
+     "zone": "right",
+     "t": 27.52,
+     "person": "3"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.24,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.6,
+     "person": "6"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 7.12,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 17.2,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 19.92,
+     "person": "m3"
+    },
+    {
+     "kind": "loitering",
+     "zone": "right",
+     "t": 27.68,
+     "person": "m3"
+    }
+   ]
+  },
+  {
+   "video": "Browse3",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 4.08,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 17.0,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 27.88,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 31.08,
+     "person": "1"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 1.2,
+     "person": "5"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 4.4,
+     "person": "m2"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 8.96,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 18.24,
+     "person": "m4"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 28.16,
+     "person": "m5"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 31.36,
+     "person": "m5"
+    }
+   ]
+  },
+  {
+   "video": "Browse4",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 3.8,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 7.04,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 4.68,
+     "person": "1"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.4,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.04,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 4.08,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 4.96,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 7.6,
+     "person": "m3"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 10.8,
+     "person": "m1"
+    }
+   ]
+  },
+  {
+   "video": "Browse_WhileWaiting1",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 15.68,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 26.0,
+     "person": "2"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 15.92,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 26.24,
+     "person": "m3"
+    }
+   ]
+  },
+  {
+   "video": "Browse_WhileWaiting2",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 50.44,
+     "person": "0"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 50.96,
+     "person": "m4"
+    }
+   ]
+  },
+  {
+   "video": "Fight_Chase",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 3.52,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 9.96,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 8.04,
+     "person": "1"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 1.12,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 2.48,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 3.84,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 8.32,
+     "person": "m4"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 10.24,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 10.64,
+     "person": "m6"
+    }
+   ]
+  },
+  {
+   "video": "Fight_OneManDown",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 2.96,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 7.68,
+     "person": "5"
+    },
+    {
+     "kind": "loitering",
+     "zone": "right",
+     "t": 15.68,
+     "person": "5"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 5.08,
+     "person": "5"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 25.44,
+     "person": "5"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 7.32,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 11.44,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 6.08,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 10.64,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 18.88,
+     "person": "6"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 22.04,
+     "person": "6"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 27.36,
+     "person": "8"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 30.16,
+     "person": "8"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.68,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 5.36,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 6.8,
+     "person": "25"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 7.92,
+     "person": "24"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 11.2,
+     "person": "m5"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 11.6,
+     "person": "29"
+    },
+    {
+     "kind": "loitering",
+     "zone": "right",
+     "t": 14.56,
+     "person": "39"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 22.24,
+     "person": "m11"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 25.76,
+     "person": "m13"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 28.72,
+     "person": "m14"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 30.4,
+     "person": "m2"
+    }
+   ]
+  },
+  {
+   "video": "Fight_RunAway1",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 1.12,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 0.0,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 12.08,
+     "person": "7"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 10.52,
+     "person": "6"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 8.84,
+     "person": "6"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 0.48,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.24,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 9.76,
+     "person": "16"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 10.88,
+     "person": "m2"
+    }
+   ]
+  },
+  {
+   "video": "Fight_RunAway2",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.88,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 4.12,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 10.04,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 8.12,
+     "person": "4"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.68,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 4.48,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 8.32,
+     "person": "m3"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 11.44,
+     "person": "m1"
+    }
+   ]
+  },
+  {
+   "video": "Meet_Crowd",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 6.48,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 11.6,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 5.0,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 10.4,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 8.24,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 11.72,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 6.92,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 10.84,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 11.76,
+     "person": "3"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 6.08,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 7.2,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 11.04,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 11.2,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 11.92,
+     "person": "m4"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 12.0,
+     "person": "m5"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 12.56,
+     "person": "m6"
+    }
+   ]
+  },
+  {
+   "video": "Meet_Split_3rdGuy",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 13.6,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 27.96,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 14.44,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 18.12,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 13.24,
+     "person": "2"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 13.52,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 14.64,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 18.24,
+     "person": "m4"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 28.24,
+     "person": "m1"
+    }
+   ]
+  },
+  {
+   "video": "Meet_WalkSplit",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 5.16,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 6.16,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 3.2,
+     "person": "3"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 3.44,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 5.36,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 6.4,
+     "person": "m2"
+    }
+   ]
+  },
+  {
+   "video": "Meet_WalkTogether1",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 12.6,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 10.6,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 9.48,
+     "person": "2"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 10.08,
+     "person": "14"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 11.04,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 12.88,
+     "person": "m1"
+    }
+   ]
+  },
+  {
+   "video": "Meet_WalkTogether2",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.16,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 8.8,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 9.72,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 7.52,
+     "person": "2"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.4,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.64,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.44,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 8.0,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 9.28,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 10.8,
+     "person": "m4"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 11.2,
+     "person": "m2"
+    }
+   ]
+  },
+  {
+   "video": "Rest_FallOnFloor",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.0,
+     "person": "1"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 8.0,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 9.28,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 23.8,
+     "person": "2"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 31.8,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 38.44,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 39.6,
+     "person": "2"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 2.48,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 9.52,
+     "person": "m2"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 10.24,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 23.6,
+     "person": "m4"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 38.4,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 38.72,
+     "person": "41"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 39.92,
+     "person": "m5"
+    }
+   ]
+  },
+  {
+   "video": "Rest_InChair",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.64,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 6.08,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 12.32,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 10.36,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 38.56,
+     "person": "1"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.96,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 10.8,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 12.64,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 38.72,
+     "person": "m3"
+    }
+   ]
+  },
+  {
+   "video": "Rest_SlumpOnFloor",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 1.44,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 0.0,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 7.08,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 1.36,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 17.12,
+     "person": "5"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 20.24,
+     "person": "5"
+    },
+    {
+     "kind": "loitering",
+     "zone": "right",
+     "t": 28.24,
+     "person": "5"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 2.0,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.24,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 7.36,
+     "person": "8"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 7.68,
+     "person": "m2"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 15.52,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 17.44,
+     "person": "m5"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 20.48,
+     "person": "18"
+    },
+    {
+     "kind": "loitering",
+     "zone": "right",
+     "t": 28.24,
+     "person": "21"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 36.24,
+     "person": "24"
+    }
+   ]
+  },
+  {
+   "video": "Rest_WiggleOnFloor",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 4.8,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.4,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 9.04,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 4.0,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 1.84,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 24.8,
+     "person": "2"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 32.84,
+     "person": "2"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.24,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.64,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 4.24,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 4.96,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 9.28,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 25.44,
+     "person": "m6"
+    },
+    {
+     "kind": "loitering",
+     "zone": "centre",
+     "t": 33.2,
+     "person": "m6"
+    }
+   ]
+  },
+  {
+   "video": "Walk1",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.36,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 1.24,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 5.64,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 12.92,
+     "person": "1"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 10.24,
+     "person": "1"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.24,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 3.6,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 10.48,
+     "person": "m4"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 13.12,
+     "person": "m4"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 22.8,
+     "person": "16"
+    }
+   ]
+  },
+  {
+   "video": "Walk2",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 0.0,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 5.52,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 3.44,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 6.64,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 14.24,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 12.2,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 40.04,
+     "person": "5"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 3.76,
+     "person": "m2"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 12.64,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 15.68,
+     "person": "m5"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 41.2,
+     "person": "m6"
+    }
+   ]
+  },
+  {
+   "video": "Walk3",
+   "truth": [
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 4.04,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 1.84,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 6.24,
+     "person": "0"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 10.96,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 9.12,
+     "person": "4"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 21.44,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 19.56,
+     "person": "2"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 49.72,
+     "person": "3"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 53.52,
+     "person": "3"
+    }
+   ],
+   "found": [
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 2.24,
+     "person": "m1"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 4.32,
+     "person": "16"
+    },
+    {
+     "kind": "entry",
+     "zone": "near",
+     "t": 9.44,
+     "person": "m3"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 11.2,
+     "person": "27"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 20.32,
+     "person": "31"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 21.76,
+     "person": "31"
+    },
+    {
+     "kind": "entry",
+     "zone": "centre",
+     "t": 49.92,
+     "person": "m6"
+    },
+    {
+     "kind": "entry",
+     "zone": "right",
+     "t": 53.76,
+     "person": "m6"
+    }
+   ]
+  }
+ ]
+}

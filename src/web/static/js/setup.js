@@ -79,6 +79,7 @@ function render() {
           field("z-to", "Allowed until", { type: "time" }),
           h("label", {}, h("input", { id: "z-ignore", type: "checkbox" }), " People are expected here (till, bench)"),
           h("button", { type: "submit", class: "primary" }, "Save zone")),
+        h("label", {}, h("input", { type: "checkbox", checked: rules.movers, onchange: (e) => save({ ...rules, movers: e.target.checked }, "Saved.") }), " High or distant camera: also count anything that moves as a person"),
         h("h2", {}, "Zones"),
         rules.zones.length ? h("ul", { class: "list" }, rules.zones.map((z, i) => h("li", {}, h("strong", {}, z.name), ` ${describe(z)} `,
           h("button", { type: "button", onclick: () => save({ ...rules, zones: rules.zones.filter((_, k) => k !== i) }, "Zone removed.") }, "Remove"))))

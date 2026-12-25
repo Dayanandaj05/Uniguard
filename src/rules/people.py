@@ -50,7 +50,7 @@ class _Visitor:
 class PeopleRules:
     """Feed every processed frame; get the events that became true on it."""
 
-    def __init__(self, rules: CameraRules, confirm_s: float = 0.6, gap_s: float = 3.0, relink_s: float = 4.0,
+    def __init__(self, rules: CameraRules, confirm_s: float = 0.2, gap_s: float = 3.0, relink_s: float = 4.0,
                  relink_dist: float = 1.2) -> None:
         self.rules = rules
         self.confirm_s = confirm_s  # inside (or present) this long before anything is said: cuts flicker

@@ -75,3 +75,13 @@ Adopt as the live violence model only if ALL hold on out-of-fold scores:
 2. recall at 6.5% false alarms (the old Potential operating point) is not lower than the old model's;
 3. AUC is at least 0.972 (old: 0.975).
 Potential and Critical thresholds are then set by scripts/overnight/calibrate_videomae.py's rule, unchanged.
+
+## S2-Z. Zone entry and loitering (tuning: CAVIAR lobby clips without bags, 22 clips, 13 minutes)
+`outputs/experiments/2026-12-25_zone_rules/tune_inria.json`. Looked at the mistakes first: the person detector finds
+only 7% of the annotated people here (overhead, 34 px). COCO detectors up to YOLOv8m at 1280 px find 22% at most.
+- Change 1: moving regions against a learned background count as people (opt-in per camera, `movers`). People found
+  59%; entries caught 25% -> 85%. Kept.
+- Change 2: require a region to travel before it counts (against ghosts). Fewer false alerts (22 -> 8) but fewer
+  entries caught (88% -> 78%); the best F1 setting does not use it, so it is off.
+Settings were chosen by F1 on these clips, so the figures are optimistic. Neither target (>= 90% caught, <= 1 false
+alert per hour) is met even here: the rules are PARTIAL. The locked Lisbon clips are untouched.
