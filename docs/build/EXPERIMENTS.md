@@ -140,3 +140,11 @@ model. Body pose alone does not show hiding an item in these clips.
 Keypoint random forest: real training clips (A) against the same plus simulated falls, slow lie-downs, pick-ups and
 loitering (B); 3 seeds; threshold at 5% false alarms on real held-out clips; judged on CAUCAFall (development).
 Adopt B only if mean recall rises by 10 points or more and false alarms do not rise. The result is reported either way.
+
+## S7-F. Violence heatmap faithfulness (retrained model)
+`outputs/mission/faithfulness_violence.json`: hide the hottest fifth of every frame against a random rectangle of the
+same size, 144 flagged fight clips: median fall in log-odds 0.94 vs 0.40, mean difference 1.53 (95% CI 0.94 to 2.17),
+larger on 69% of clips. A first run of 40 clips gave the same direction but an interval including zero
+(`faithfulness_violence_40.json`); the sample was then extended to all clips. The clips are from the training folder,
+so this describes what the model uses, not how it does on new footage. So on about 3 clips in 10 the highlighted area
+matters no more than a random one.
