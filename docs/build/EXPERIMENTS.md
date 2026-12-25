@@ -200,3 +200,7 @@ optional mode, off by default. Neither meets the target (85% caught, 10% false) 
 **Optional mode built.** `scripts/live.sh --models configs/demo_falls_video.yaml`. The app's scorer agrees with the
 judging job on all 69 GMDCSA clips (`outputs/mission/fall_parity.json`); decision delay up to 1.5 s with it on. The
 classifier still names the person; if nobody is tracked the fall is reported with "?".
+
+## S4-U. Show an unclear fall as "uncertain" (rule written before the count)
+A fall score from 0.5 up to the alert threshold becomes a silent Watch entry, "possible fall, uncertain". Add it if on
+CAUCAFall it covers at least a quarter of the falls the alert misses and appears on at most 20% of normal clips.
