@@ -143,7 +143,7 @@ def poselift(data: Path, out: Path) -> None:
     step = int(round(30 / RATE))
     for path in sorted((data / "pose/test").glob("*.json")):
         stem = "_".join(path.stem.split("_")[:2])
-        truth = next(p for p in (data / "gt").rglob("*.npy") if p.stem.lstrip("0").startswith(stem.lstrip("0")))
+        truth = data / "gt" / f"{stem}.npy"  # one label file per test video, same camera and clip numbers
         gt = np.load(truth, allow_pickle=False).astype(int).ravel()
         frame = np.zeros(len(gt))
         for series, first in poselift_tracks(path).values():
