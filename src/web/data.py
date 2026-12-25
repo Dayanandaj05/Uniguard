@@ -22,6 +22,13 @@ PAPERS = [
 ]
 
 
+def module_names(model_set: str) -> dict[str, str]:
+    """What the System screen calls the fall and suspicious-activity models of a model set."""
+    falls = "Temporal network" if model_set == "demo-falls" else "Random forest"
+    suspicious = "Scene model (CLIP + VideoMAE), whole view" if model_set == "demo-scene" else "Per-person CNN-LSTM"
+    return {"Falls": f"{falls} on body keypoints, and posture rules", "Suspicious activity": suspicious}
+
+
 def _as_live(want: Mapping[str, Any]) -> dict[str, Any] | None:
     """Figures for the same model judged in 5-second windows, where they were measured."""
     if "as_live" not in want:

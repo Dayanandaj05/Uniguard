@@ -22,3 +22,9 @@ def test_unseen_figures_show_only_for_the_thresholds_they_were_measured_at():
     assert len(data.performance("demo-new", pinned["thresholds"])["unseen"]) == 3
     changed = dict(pinned["thresholds"], fall=0.5)
     assert [r["category"] for r in data.performance("demo-new", changed)["unseen"]] == ["Violence", "Suspicious activity"]
+
+
+def test_system_screen_names_the_models_of_the_set_in_use():
+    assert data.module_names("demo-new")["Falls"].startswith("Random forest")
+    assert data.module_names("demo-falls")["Falls"].startswith("Temporal network")
+    assert data.module_names("demo-scene")["Suspicious activity"].startswith("Scene model")
