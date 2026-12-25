@@ -26,7 +26,7 @@ fall_threshold_cost:
   false_alarm_rate_loso: 0.2066115702479339
   meva_tracks_flagged: 0
   meva_hours: 0.6673055555555556
-results: configs/demo_results_new.json
+results: configs/demo_results_scene.json
 recorded: cache/demo_runs_scene
 fallback:
   weights: weights/cata_rwf.pt

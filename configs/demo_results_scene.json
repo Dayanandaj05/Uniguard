@@ -1,0 +1,126 @@
+{
+ "data_source": "outputs/experiments/2026-12-24_scene_live/s2.json and demo_results_new.json",
+ "fall_training_loso": {
+  "recall": 0.8532110091743119,
+  "false_alarm_rate": 0.2066115702479339,
+  "n": 230
+ },
+ "rows": [
+  {
+   "category": "Violence",
+   "model": "VideoMAE-Base, overnight (in this demo)",
+   "dataset": "RWF-2000",
+   "n": 400,
+   "protocol": "official test folder, pre-registered threshold 0.490, also the demo's",
+   "accuracy": 0.96,
+   "balanced_accuracy": 0.96,
+   "recall": 0.965,
+   "precision": 0.9554455445544554,
+   "f1": 0.9601990049751244,
+   "false_alarm_rate": 0.04500000000000004,
+   "majority_baseline": 0.5
+  },
+  {
+   "category": "Violence",
+   "model": "CATA CNN-LSTM (previous demo; fallback)",
+   "dataset": "RWF-2000",
+   "n": 400,
+   "protocol": "official test folder, its demo threshold 0.691",
+   "accuracy": 0.7525,
+   "balanced_accuracy": 0.7525,
+   "recall": 0.675,
+   "precision": 0.7988165680473372,
+   "f1": 0.7317073170731707,
+   "false_alarm_rate": 0.17000000000000004,
+   "majority_baseline": 0.5
+  },
+  {
+   "category": "Violence",
+   "model": "VideoMAE-Base trained on RLVS (not the demo weights)",
+   "dataset": "RLVS",
+   "n": 2000,
+   "protocol": "5-fold cross-validation, near-duplicates grouped; not paper 1's split",
+   "accuracy": 0.9915,
+   "balanced_accuracy": 0.9915,
+   "recall": 0.994,
+   "precision": 0.9890547263681592,
+   "f1": 0.9915211970074813,
+   "false_alarm_rate": 0.01100000000000001,
+   "majority_baseline": 0.5
+  },
+  {
+   "category": "Falls",
+   "model": "Random forest on pose features (in this demo)",
+   "dataset": "CAUCAFall",
+   "n": 100,
+   "protocol": "trained on other datasets, demo threshold 0.650",
+   "accuracy": 0.77,
+   "balanced_accuracy": 0.77,
+   "recall": 0.6,
+   "precision": 0.9090909090909091,
+   "f1": 0.7228915662650602,
+   "false_alarm_rate": 0.06000000000000005,
+   "majority_baseline": 0.5
+  },
+  {
+   "category": "Falls",
+   "model": "new forest, yolov8m pose (NOT in the demo: false alarms on surveillance video)",
+   "dataset": "CAUCAFall",
+   "n": 100,
+   "protocol": "leave one subject out, same rooms and camera in training",
+   "accuracy": 0.96,
+   "balanced_accuracy": 0.96,
+   "recall": 0.96,
+   "precision": 0.96,
+   "f1": 0.96,
+   "false_alarm_rate": 0.040000000000000036,
+   "majority_baseline": 0.5
+  },
+  {
+   "category": "Suspicious activity",
+   "model": "CLIP + VideoMAE scene model (NOT in the demo: whole videos only)",
+   "dataset": "UCF-Crime subset",
+   "n": 196,
+   "protocol": "test list, pre-registered threshold",
+   "accuracy": 0.9336734693877551,
+   "balanced_accuracy": 0.883549907182636,
+   "recall": 0.7872340425531915,
+   "precision": 0.925,
+   "f1": 0.8505747126436781,
+   "false_alarm_rate": 0.020134228187919462,
+   "majority_baseline": 0.7602040816326531
+  },
+  {
+   "category": "Suspicious activity",
+   "model": "Scene model, whole view (optional)",
+   "dataset": "UCF-Crime subset",
+   "n": 111,
+   "protocol": "training videos, out-of-fold, 5 s windows; threshold set on these videos",
+   "accuracy": 0.9369369369369369,
+   "balanced_accuracy": 0.9452464788732395,
+   "recall": 0.9154929577464789,
+   "precision": 0.9848484848484849,
+   "f1": 0.948905109489051,
+   "false_alarm_rate": 0.025,
+   "majority_baseline": 0.6396396396396397
+  }
+ ],
+ "papers": [
+  {
+   "paper": "P1: CATA MobileNetV2-LSTM",
+   "dataset": "Real Life Violence Situations (RLVS)",
+   "reported": "97% accuracy"
+  },
+  {
+   "paper": "P2: multi-modal distress detection",
+   "dataset": "evaluation set for pose not named; FER-2013 for emotion",
+   "reported": "pose classification 74.29%, overall 78.33%; emotion 71.24%"
+  },
+  {
+   "paper": "P3: suspicious activity (YOLOv8, DeepSORT, CNN-LSTM)",
+   "dataset": "selected UCF-Crime categories",
+   "reported": "89.2% accuracy; test protocol not stated"
+  }
+ ],
+ "note": "Rows marked NOT in the demo are research results. CAUCAFall and the RWF and UCF test lists had been scored before tonight."
+}

@@ -1,0 +1,27 @@
+# OPTIONAL: demo-new with the new temporal fall model (docs/build/EXPERIMENTS.md F1). CAUCAFall: 86% of falls, 0% false
+# alarms (live model 66% / 28%), but one incident on held-out camera footage, so it is NOT the default.
+name: demo-falls
+weights:
+  pose: weights/yolov8n-pose.pt
+  violence: weights/overnight/violence
+  suspicious: weights/person_crime.pt
+  fall: weights/night/fall_tcn.joblib
+sha256:
+  pose: c6fa93dd1ee4a2c18c900a45c1d864a1c6f7aba75d84f91648a30b7fb641d212
+  violence: 279a332d072fb2cf26c10428236c2e59b98180e6ceebc608db29c8739d663ccc
+  suspicious: 7816dfcbae6f9766642ec00f8c545cde70313e9d791d836e7dee9b83f598f417
+  fall: 65a65aa723a283253a447918e3e85839c2e95119d6ab0e687a33dadffbfef945
+violence_model: videomae
+window_seconds: 5.0
+stride_seconds: 2.5
+thresholds:
+  violence_potential: 0.489997923374176
+  violence_critical: 0.9463988542556764
+  fall: 0.79052472114563
+  suspicious: 0.965309500694275
+results: configs/demo_results_falls.json
+recorded: cache/demo_runs_falls
+fallback:
+  weights: weights/cata_rwf.pt
+  violence_potential: 0.6910329461097718
+  violence_critical: 0.9936487078666688

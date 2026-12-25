@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "configs" / "reliability_violence.json"
-MEASURED_FOR = ("demo-new",)  # model sets whose violence model is the one the table was measured on
+MEASURED_FOR = ("demo-new", "demo-falls", "demo-scene")  # model sets whose violence model is the one the table was measured on
 SURE, UNSURE = 0.8, 0.2
 
 
