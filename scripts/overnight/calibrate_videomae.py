@@ -7,9 +7,11 @@ potential = the higher of the cross-validation threshold and the lowest threshol
 critical  = the higher of potential and the lowest threshold exceeded by at most 1% of the out-of-fold RWF non-fights.
 MEVA normal footage only measures the cost; nothing is chosen on it. No test set is opened.
 The out-of-fold scores come from the fold models, the other scores from the final model trained on all 1600 clips.
+    --weights / --oof / --out / --config point the same rule at a retrained model (mission S3-V).
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -25,6 +27,7 @@ from src.experts.violence_videomae import videomae_violence  # noqa: E402
 
 WEIGHTS = Path("weights/overnight/violence")
 OUT = Path("outputs/overnight/calibration.json")
+DEVICE = "cpu"
 
 
 def budget(scores: np.ndarray, rate: float) -> float:
@@ -35,7 +38,7 @@ def budget(scores: np.ndarray, rate: float) -> float:
 
 def window_scores(video: Path) -> tuple[list[float], list[float]]:
     """Score and seconds of every window of one video."""
-    scorer = videomae_violence(video, WEIGHTS, "cpu")
+    scorer = videomae_violence(video, WEIGHTS, DEVICE)
     scores, seconds = [], []
     for i in range(len(scorer.bounds)):
         t0 = time.time()
@@ -45,9 +48,18 @@ def window_scores(video: Path) -> tuple[list[float], list[float]]:
 
 
 def main() -> None:
+    global WEIGHTS, OUT, DEVICE
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--weights", default=str(WEIGHTS), type=Path)
+    ap.add_argument("--oof", default="cache/overnight/runs/vcv/out/oof.csv")
+    ap.add_argument("--out", default=str(OUT), type=Path)
+    ap.add_argument("--config", default="configs/demo_new.yaml", help="pinned model file to write")
+    ap.add_argument("--device", default="cpu")
+    a = ap.parse_args()
+    WEIGHTS, OUT, DEVICE = a.weights, a.out, a.device
     with open("cache/distress/clips/manifest.csv", newline="") as fh:
         normals = [r["clip"] for r in csv.DictReader(fh) if r["split"] == "tuning" and r["label"] == "0"]
-    with open("cache/overnight/runs/vcv/out/oof.csv", newline="") as fh:
+    with open(a.oof, newline="") as fh:
         nonfight = np.array([float(r["p"]) for r in csv.DictReader(fh) if r["label"] == "0"])
     cv = json.loads((WEIGHTS / "cv.json").read_text())
     seconds: list[float] = []
@@ -77,18 +89,19 @@ def main() -> None:
               "oof_nonfight_at_critical": float((nonfight >= critical).mean()), "meva": meva,
               "seconds_per_window_cpu": {"median": float(np.median(seconds)), "p95": float(np.percentile(seconds, 95)),
                                          "n": len(seconds)}}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, indent=2))
     demo = yaml.safe_load(Path("configs/demo.yaml").read_text())
     old = dict(demo["thresholds"])
-    demo.update(name="demo-new", violence_model="videomae", results="configs/demo_results_new.json",
+    demo.update(name=Path(a.config).stem.replace("_", "-"), violence_model="videomae", results="configs/demo_results_new.json",
                 recorded="cache/demo_runs_new",
                 fallback={"weights": demo["weights"]["violence"], "violence_potential": old["violence_potential"],
                           "violence_critical": old["violence_critical"]})
     demo["weights"]["violence"] = str(WEIGHTS)
     demo["sha256"]["violence"] = hashlib.sha256((WEIGHTS / "final.pt").read_bytes()).hexdigest()
     demo["thresholds"].update(violence_potential=potential, violence_critical=critical)
-    Path("configs/demo_new.yaml").write_text(
-        "# Demo with the overnight violence model (scripts/overnight/calibrate_videomae.py). demo.yaml is unchanged.\n"
+    Path(a.config).write_text(
+        f"# Violence model {WEIGHTS} (scripts/overnight/calibrate_videomae.py). demo.yaml is unchanged.\n"
         + yaml.safe_dump(demo, sort_keys=False))
     print(json.dumps(result, indent=2))
 
