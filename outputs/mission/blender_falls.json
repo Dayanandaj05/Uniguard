@@ -1,0 +1,75 @@
+{
+ "data_source": "trained on UR Fall + GMDCSA24 + Le2i (+ SIMULATED Blender clips in B); judged on CAUCAFall (real)",
+ "real_clips": 420,
+ "simulated_clips": 84,
+ "simulated_falls": 38,
+ "simulated_with_a_usable_track": 84,
+ "mean": {
+  "A_real": {
+   "recall": 0.24,
+   "false_alarm_rate": 0.0,
+   "auc": 0.9257333333333332
+  },
+  "B_real_plus_blender": {
+   "recall": 0.2333333333333333,
+   "false_alarm_rate": 0.0,
+   "auc": 0.8865333333333334
+  }
+ },
+ "per_seed": {
+  "A_real": [
+   {
+    "recall": 0.2,
+    "false_alarm_rate": 0.0,
+    "auc": 0.9264,
+    "n": 100,
+    "threshold": 0.8803412698412701,
+    "seed": 0
+   },
+   {
+    "recall": 0.26,
+    "false_alarm_rate": 0.0,
+    "auc": 0.9299999999999999,
+    "n": 100,
+    "threshold": 0.86307215007215,
+    "seed": 1
+   },
+   {
+    "recall": 0.26,
+    "false_alarm_rate": 0.0,
+    "auc": 0.9208,
+    "n": 100,
+    "threshold": 0.8705238095238096,
+    "seed": 2
+   }
+  ],
+  "B_real_plus_blender": [
+   {
+    "recall": 0.2,
+    "false_alarm_rate": 0.0,
+    "auc": 0.8844,
+    "n": 100,
+    "threshold": 0.8764196729196732,
+    "seed": 0
+   },
+   {
+    "recall": 0.26,
+    "false_alarm_rate": 0.0,
+    "auc": 0.8884000000000001,
+    "n": 100,
+    "threshold": 0.8591273448773451,
+    "seed": 1
+   },
+   {
+    "recall": 0.24,
+    "false_alarm_rate": 0.0,
+    "auc": 0.8868,
+    "n": 100,
+    "threshold": 0.8623902116402118,
+    "seed": 2
+   }
+  ]
+ },
+ "recall_gain": -0.006666666666666682,
+ "decision": "keep real only"
+}

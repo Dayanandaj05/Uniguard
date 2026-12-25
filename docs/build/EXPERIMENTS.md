@@ -148,3 +148,12 @@ larger on 69% of clips. A first run of 40 clips gave the same direction but an i
 (`faithfulness_violence_40.json`); the sample was then extended to all clips. The clips are from the training folder,
 so this describes what the model uses, not how it does on new footage. So on about 3 clips in 10 the highlighted area
 matters no more than a random one.
+
+**S5-B result: keep real only.** 84 simulated clips (mostly falls and slow lie-downs). CAUCAFall, mean of 3 seeds, 5%
+budget: recall 0.24 real only vs 0.23 with Blender, false alarms 0% both, AUC 0.93 vs 0.89
+(`outputs/mission/blender_falls.json`). Blender falls did not help and lowered ranking quality: a body tipped about the
+feet is not how people fall.
+
+**Sprint 5 outcome.** Blender is used for logic tests only (S5-A) and for the crouching cue, which is labelled SIMULATED
+ONLY. Theft and fights were not generated: CMU has no motions of hiding goods, and no simulated clip would count as
+proof.
