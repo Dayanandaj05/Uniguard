@@ -155,6 +155,18 @@ class Actor:
         self.retarget[name].apply(t, sample, sample["hips"], at, turn)
         del forward
 
+    def tip(self, t: int, angle: float, axis: Vector, feet: Vector) -> None:
+        """Turn the whole posed body about the feet (90 degrees lies it on the floor) and keep it on the floor."""
+        rig = self.rig
+        tilt = Quaternion(axis, angle)
+        rig.rotation_quaternion = tilt @ rig.rotation_quaternion
+        rig.location = feet + tilt @ (rig.location - feet)
+        bpy.context.view_layer.update()
+        low = min(min((rig.matrix_world @ p.head).z, (rig.matrix_world @ p.tail).z) for p in rig.pose.bones)
+        rig.location.z += max(0.07 - low, 0.0)
+        rig.keyframe_insert("location", frame=t)
+        rig.keyframe_insert("rotation_quaternion", frame=t)
+
     def joints(self):
         return [self.rig.matrix_world @ p for b in self.rig.pose.bones for p in (b.head, b.tail)]
 
@@ -212,7 +224,7 @@ def walking(start: Vector, end: Vector, speed: float):
 
 def build(kind: str, rng: random.Random, assets: str, bvh: str):
     """Animate one clip. Returns (number of frames, events, object, zone)."""
-    needs = {"walk"} | {"left": {"pick"}, "pickup": {"pick"}, "removed": {"pick"}, "crouch": {"pick"},
+    needs = {"walk"} | {"left": {"pick"}, "pickup": {"pick"}, "removed": {"pick"}, "crouch": {"pick"}, "fall": {"pick"}, "liedown": {"pick"},
                         "face": {"cry"}, "loiter": {"cry"}}.get(kind, set())
     actor = Actor(rng, assets, bvh, sorted(needs))
     events, t = [], 1
@@ -225,6 +237,9 @@ def build(kind: str, rng: random.Random, assets: str, bvh: str):
         obj, size = a_bag(rng)
     rest = lambda: Vector((spot.x + 0.45, spot.y, size[2] / 2))
     quiet = int(rng.uniform(5, 8) * FPS)  # the empty scene the rules learn first
+    if kind in ("fall", "liedown", "stroll"):
+        quiet = 2
+        enter = spot + (enter - spot).normalized() * rng.uniform(1.0, 2.5)  # already in the room
 
     def hold(t: int, frames: int) -> int:
         actor.rig.hide_render = False
@@ -255,6 +270,22 @@ def build(kind: str, rng: random.Random, assets: str, bvh: str):
                 change = None
             elif kind in ("left", "pickup") and change:
                 put(obj, actor.hand() + Vector((0, 0, -size[2] / 2)), t)
+            t += 1
+        return t
+
+    def go_down(t: int, heading: float, seconds: float, still: float, sudden: bool) -> int:
+        """A fall (fast, accelerating, knees giving way) or somebody lying down on purpose (slow, crouching first)."""
+        clip = actor.clips["pick"]
+        low = min(range(len(clip)), key=lambda i: clip[i]["hips"].z)
+        side = rng.choice((0.0, math.pi / 2, -math.pi / 2, math.pi)) + rng.uniform(-0.3, 0.3)  # which way it goes
+        axis = Vector((math.cos(heading + side + math.pi / 2), math.sin(heading + side + math.pi / 2), 0))
+        bend_to = rng.uniform(0.1, 0.6) if sudden else rng.uniform(0.8, 1.0)
+        n = max(int(seconds * FPS), 2)
+        for i in range(1, n + 1 + int(still * FPS)):
+            x = min(i / n, 1.0)
+            actor.play(t, "pick", int((low - 60) + 60 * bend_to * min(x * (1 if sudden else 2), 1.0)), spot, heading)
+            angle = math.radians(88) * (x * x if sudden else max(x * 2 - 1, 0.0))
+            actor.tip(t, angle, axis, spot.copy())
             t += 1
         return t
 
@@ -306,6 +337,13 @@ def build(kind: str, rng: random.Random, assets: str, bvh: str):
             t = go(t, walking(Vector((enter.x, y, 0)), Vector((-enter.x, y, 0)), speed), False)
         else:
             t = go(t, first, False)
+            if kind in ("fall", "liedown"):
+                start = t
+                seconds = rng.uniform(0.5, 1.2) if kind == "fall" else rng.uniform(3.0, 5.0)
+                t = go_down(t, first[-1][2], seconds, rng.uniform(3, 5), kind == "fall")
+                events.append({"kind": kind, "t": round(start / FPS, 2), "end": round(t / FPS, 2)})
+                t += FPS
+                return t, events, actor, obj, zone
             if kind == "crouch":
                 start = t
                 t = bend(t, heading, None)

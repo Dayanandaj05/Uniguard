@@ -45,6 +45,7 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=60)
     ap.add_argument("--device", default="mps")
     a = ap.parse_args()
+    a.out.parent.mkdir(parents=True, exist_ok=True)
     model = VideoMAEScorer(a.weights, a.device)
     rng = np.random.default_rng(SEED)
     videos = sorted(a.clips.rglob("*.avi"))
@@ -75,6 +76,7 @@ def main() -> None:
                      "drop_hot": logit(base) - logit(model(hide(frames, hot))[0]),
                      "drop_random": float(np.mean(random_drop))})
         print(len(rows), rows[-1]["drop_hot"], rows[-1]["drop_random"], flush=True)
+        a.out.with_suffix(".partial.json").write_text(json.dumps(rows))  # a hang loses nothing measured
     hot = np.array([r["drop_hot"] for r in rows])
     rand = np.array([r["drop_random"] for r in rows])
     boot = rng.choice(len(rows), (2000, len(rows)))
