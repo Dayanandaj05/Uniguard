@@ -7,14 +7,13 @@
 - Sprint 5 part: Blender generator scripts/synth/, logic test on 80 clips. Sprint 6 attempt 1: pose anomaly AUC 0.61.
 - Sprint 7 part: review export, webcam/Telegram scripts, status table on the Performance screen.
 
-## Running (25 Dec ~18:10)
-- Kaggle GPU uniguard-m-fall-train2 (fall video model, ~3.3 h); log cache/mission/kg_fall_train.log
-- Local: Blender falls render (cache/mission/blender/falls, render_falls.log); faithfulness on CPU (cache/mission/faith.log)
+## Running (25 Dec ~22:00)
+- Kaggle CPU uniguard-m-fall-judge (final video fall models on CAUCAFall, GMDCSA 1,4); log cache/mission/kg_fall_judge.log
 
 ## Next
-1. When falls render ends: scripts/mission_blender_falls.py --sim cache/mission/blender/falls --out outputs/mission/blender_falls.json
-2. When training ends: evaluate on CAUCAFall and GMDCSA 1,4; comparisons; over-time confirmation; tag sprint-4.
-3. Sprint 6 remaining attempts (GPU after 05:30 reset), Sprint 7 presets/demo mode, Sprint 8 freeze and locked sets, 9.
+1. When the judge ends: unzip out.zip; scripts/mission_fall_verdict.py; record S4-V part 2; decide; cues; tag sprint-4; rerun scripts/mission_presets.py if the fall model changes.
+2. Theft: third attempt (video model, needs GPU: resets 05:30 26 Dec); else experimental Watch mode (CLIP zero-shot, AUC 0.73), off by default. Tag sprint-6.
+3. Sprint 7 (demo mode after scoring), Sprint 8 (PREREG_FINAL, HARE, CAVIAR Lisbon, PoseLift, MEVA hours, 6 h run), Sprint 9.
 
 ## Notes
 - One torch-MPS job at a time (two together hung at 0% CPU). Kaggle: keep 3 h in reserve.
