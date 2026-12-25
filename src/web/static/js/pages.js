@@ -17,8 +17,12 @@ async function load(id, title, path, build) {
 }
 
 export const performance = () => load("screen-performance", "Performance", "/api/performance", (p) => [
-  h("p", { class: "note" }, "Offline results on recorded test sets, for the models and thresholds in use. They are not measurements of this camera. The test sets had been used before these numbers were taken."),
+  h("p", { class: "note" }, "Offline results on recorded sets, for the models and thresholds in use. They are not measurements of this camera. The sets had been used before these numbers were taken."),
   p.problem ? h("p", {}, p.problem) : null,
+  (p.functions || []).length ? h("div", { class: "block" },
+    h("h2", {}, "What each function can be trusted with"),
+    h("p", { class: "note" }, "Proven: met its target on footage kept aside. Partial: works, target not met. Simulated only: tested on computer-made scenes. Not working: do not rely on it."),
+    table(["Function", "Status", "What is missing"], p.functions.map((x) => [x.name, x.status.charAt(0) + x.status.slice(1).toLowerCase(), x.gap]))) : null,
   ...p.in_use.map((row) => h("div", { class: "block" },
     h("h2", {}, row.category),
     h("div", { class: "figures" },

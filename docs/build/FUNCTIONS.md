@@ -34,7 +34,7 @@ no TODO may remain at the end.
 | F25 | Reason text from real signals | 13, 18A | PARTIAL | `src/web` incident page | check all categories | every alert has a reason built from measured values |
 | F26 | Grad-CAM / heatmap | P3, 13 | PARTIAL | deletion test 1.03 vs 0.05 (CATA, 120 clips) | live default is VideoMAE: not re-proven | hiding the highlight lowers the score more than random |
 | F27 | Telegram notification | P2, 18A | PARTIAL | dry run, `tests/test_telegram_evidence.py` | real send never tried | full dry-run path; one-step real test documented |
-| F28 | Operator review queue and dataset augmentation | P3, 13 | PARTIAL | verdicts stored (`/api/incidents/{id}/review`) | no export or candidate training | export, train a candidate, compare, never auto-deploy |
+| F28 | Operator review queue and dataset augmentation | P3, 13 | PARTIAL | verdicts stored (`/api/incidents/{id}/review`); export and candidate threshold (`scripts/export_reviews.py`, `tests/test_learning.py`) | never used on a real review set; no model retraining from reviews | export, train a candidate, compare, never auto-deploy |
 | F29 | Camera setup: source, zones, hours, presets | SPRINTS 7 (new) | PARTIAL | zones, hours and object times saved per camera (`tests/test_web_api.py`, `tests/test_web_browser.py`) | source choice and sensitivity presets not built | saved per camera; presets show measured trade-off |
 | F30 | Operator interface / dashboard | 8 M9 | PARTIAL | `src/web`, `tests/test_web_browser.py` | new functions missing | status read in 3 s; 3 screenshot rounds |
 | F31 | Demo mode with licensed clips, offline | 13 | PARTIAL | 6 clips in `demo/clips` | needs new functions and an honest failure | runs with Wi-Fi off |

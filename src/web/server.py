@@ -255,7 +255,7 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
 
     @app.get("/api/performance")
     def performance() -> dict[str, Any]:
-        return data.performance(op.model_name, op.thresholds)
+        return dict(data.performance(op.model_name, op.thresholds), functions=data.function_status())
 
     @app.get("/api/system")
     def system() -> dict[str, Any]:

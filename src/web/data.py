@@ -9,10 +9,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 SELECTION = ROOT / "configs" / "web_performance.yaml"
+FUNCTIONS = ROOT / "docs" / "build" / "FUNCTIONS.md"
 
 PAPERS = [
     {"paper": "Paper 1: violence detection with context-aware temporal attention",
-     "use": "Violence over each 5-second window. The paper's MobileNetV2-LSTM is reproduced; the demo-new build "
+     "use": "Violence over each 5-second window. The paper's MobileNetV2-LSTM is reproduced; the default build "
             "replaces it with a fine-tuned VideoMAE video transformer, a stated change."},
     {"paper": "Paper 2: multi-modal distress detection",
      "use": "Falls (a learned classifier on body keypoints) and held postures, with optional Telegram messages. "
@@ -35,6 +36,18 @@ def _as_live(want: Mapping[str, Any]) -> dict[str, Any] | None:
         return None
     got = json.loads((ROOT / want["as_live"]).read_text())["live"]["cauca"]
     return {"recall": got["recall"], "false_alarm_rate": got["false_alarm_rate"], "source": want["as_live"]}
+
+
+def function_status(table: Path = FUNCTIONS) -> list[dict[str, str]]:
+    """Name, status and main gap of every function, from the one table that records them."""
+    if not table.is_file():
+        return []
+    rows = []
+    for line in table.read_text().splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) > 7 and cells[1][:1] == "F" and cells[1][1:].isdigit():
+            rows.append({"name": cells[2], "status": cells[4], "gap": cells[6]})
+    return rows
 
 
 def performance(model_name: str, thresholds: Mapping[str, float], selection: Path = SELECTION) -> dict[str, Any]:
