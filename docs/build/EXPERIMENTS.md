@@ -116,3 +116,11 @@ A yellow bag on a blue floor is as bright as the floor, so the greyscale rule ne
 over the three colours. Same MEVA tuning set (`outputs/experiments/2026-12-25_object_rules/tune_colour.json`): best
 setting (difference 45, area 0.0004) finds 79% of composited objects at 22 false alerts an hour, against 50% at 30
 before. Adopted. Still far from the target; the rules stay off unless the operator sets a time.
+
+## S6-P. Theft by "unusual for this camera" (rule written before any score)
+Method: each tracked person's pose over 2 s (24 samples at 12 a second), centred on the hips and divided by torso
+length; PCA to 32 numbers fitted on NORMAL footage of the same camera; score = mean distance to the 5 nearest normal
+windows; a clip's score is its highest window. No theft footage is used for training.
+Development: MNNIT shop (seen before), 5-fold over its normal clips. It goes into the app as experimental "Watch",
+off by default, whatever the number; it may be called "Possible theft" only if a later, unseen shop gives >= 70% caught
+at <= 5% false alarms. PoseLift test is read once, in Sprint 8, with these settings.
