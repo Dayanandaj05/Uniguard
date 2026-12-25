@@ -106,7 +106,10 @@ def le2i(work: Path) -> Iterator:
         number = re.search(r"\((\d+)\)", f.name)
         key = f"{scene}/video_{number[1]}" if scene and number else None
         if key in marks:
-            yield "le2i", key, f, marks[key], None
+            silent = work / "le2i.avi"  # the broken MP3 track crashes OpenCV's decoder, so drop the audio
+            if subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-an", "-c:v", "copy", str(silent)]).returncode:
+                continue
+            yield "le2i", key, silent, marks[key], None
 
 
 def mcfd(work: Path) -> Iterator:
@@ -240,6 +243,13 @@ def main() -> None:
 
     out, work = Path(a.out), Path("/kaggle/temp/work")
     out.mkdir(parents=True, exist_ok=True)
+    names = a.only.split(",")
+    if len(names) > 1:  # one process per source: a native decoder crash then loses that source only
+        codes = {n: subprocess.run([sys.executable, __file__, "--out", str(out / n), "--only", n,
+                                    "--limit", str(a.limit)]).returncode for n in names}
+        (out / "report.json").write_text(json.dumps({"exit_codes": codes}, indent=1))
+        print(codes, flush=True)
+        sys.exit(0 if any(c == 0 for c in codes.values()) else 1)
     work.mkdir(parents=True, exist_ok=True)
     detector = YOLO("yolov8n.pt")
     shards, report, rng = Shards(out), {}, np.random.default_rng(SEED)
