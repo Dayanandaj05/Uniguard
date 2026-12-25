@@ -30,6 +30,7 @@ class CameraRules:
     left_object_s: float | None = None  # alert when an unattended object has stood this long
     removed_object_s: float | None = None  # alert when something that was there has been gone this long
     movers: bool = False  # also treat moving regions as people: for high or distant cameras
+    sensitivity: str = "balanced"  # quiet, balanced or sensitive (src/live/presets.py)
 
 
 _TIME = re.compile(r"([01]\d|2[0-3]):[0-5]\d|24:00")
@@ -53,6 +54,9 @@ def validate(data: Mapping[str, Any]) -> CameraRules:
                 raise ValueError(f"Zone {zone.name}: give allowed hours as HH:MM, from and to.")
         zones.append(zone)
     out = CameraRules(zones, movers=bool(data.get("movers", False)))
+    out.sensitivity = str(data.get("sensitivity", "balanced"))
+    if out.sensitivity not in ("quiet", "balanced", "sensitive"):
+        raise ValueError("Sensitivity must be quiet, balanced or sensitive.")
     for key in ("left_object_s", "removed_object_s"):
         value = data.get(key)
         if value is not None:

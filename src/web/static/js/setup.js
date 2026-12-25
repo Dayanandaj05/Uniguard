@@ -3,6 +3,7 @@ import { api, h, toast } from "./dom.js";
 
 const screen = () => document.getElementById("screen-setup");
 let rules = { zones: [], left_object_s: null, removed_object_s: null };
+let measured = {};          // what each sensitivity costs, from scripts/mission_presets.py
 let points = [];          // the zone being drawn, as fractions of the picture
 let still = null;         // Image of the camera, or null
 
@@ -52,6 +53,21 @@ function addZone(event) {
   return save({ ...rules, zones: [...rules.zones, zone] }, "Zone saved.").then(() => { points = []; render(); });
 }
 
+const pct = (v) => `${Math.round(v * 100)}%`;
+const cost = (name) => Object.entries((measured[name] || {}).measured || {}).map(([kind, m]) =>
+  h("li", {}, `${{ violence: "Violence", fall: "Falls", suspicious: "Suspicious activity" }[kind]}: ${pct(m.caught)} caught, ${pct(m.false_alarms)} false alarms`));
+
+function sensitivity() {
+  const now = rules.sensitivity || "balanced";
+  return h("div", { class: "stack" }, h("h2", {}, "Sensitivity"),
+    h("label", { for: "sense" }, "How readily to alert ",
+      h("select", { id: "sense", onchange: (e) => save({ ...rules, sensitivity: e.target.value }, "Saved.") },
+        [["quiet", "Quiet: fewer false alarms, misses more"], ["balanced", "Balanced"], ["sensitive", "Sensitive: catches more, more false alarms"]]
+          .map(([value, label]) => h("option", { value, selected: value === now }, label)))),
+    cost(now).length ? h("ul", { class: "list" }, cost(now)) : null,
+    h("p", { class: "note" }, "Measured on recorded test clips, not on this camera."));
+}
+
 function render() {
   const canvas = h("canvas", { width: 960, height: still ? Math.round(960 * still.height / still.width) : 540,
     class: "setup-canvas", role: "img", "aria-label": "Camera picture. Click to mark the corners of a new zone." });
@@ -80,6 +96,7 @@ function render() {
           h("label", {}, h("input", { id: "z-ignore", type: "checkbox" }), " People are expected here (till, bench)"),
           h("button", { type: "submit", class: "primary" }, "Save zone")),
         h("label", {}, h("input", { type: "checkbox", checked: rules.movers, onchange: (e) => save({ ...rules, movers: e.target.checked }, "Saved.") }), " High or distant camera: also count anything that moves as a person"),
+        sensitivity(),
         h("h2", {}, "Zones"),
         rules.zones.length ? h("ul", { class: "list" }, rules.zones.map((z, i) => h("li", {}, h("strong", {}, z.name), ` ${describe(z)} `,
           h("button", { type: "button", onclick: () => save({ ...rules, zones: rules.zones.filter((_, k) => k !== i) }, "Zone removed.") }, "Remove"))))
@@ -96,6 +113,7 @@ function render() {
 export async function show() {
   try {
     rules = await api("/api/camera/rules");
+    measured = await api("/api/camera/presets");
   } catch (error) {
     screen().replaceChildren(h("h1", {}, "Camera setup"), h("p", {}, error.message));
     return;

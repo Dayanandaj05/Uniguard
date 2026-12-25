@@ -1,0 +1,69 @@
+{
+ "data_source": "violence: out-of-fold, RWF-2000 training folder (1600); falls: CAUCAFall whole clips (100); suspicious: UCF-Crime validation (111). Development sets.",
+ "model_config": "configs/demo_mission.yaml",
+ "presets": {
+  "quiet": {
+   "thresholds": {
+    "violence_potential": 0.9982038736343385,
+    "fall": 0.8,
+    "suspicious": 0.9759554862976075
+   },
+   "measured": {
+    "violence": {
+     "caught": 0.84875,
+     "false_alarms": 0.02
+    },
+    "fall": {
+     "caught": 0.18,
+     "false_alarms": 0.0
+    },
+    "suspicious": {
+     "caught": 0.4084507042253521,
+     "false_alarms": 0.0
+    }
+   }
+  },
+  "balanced": {
+   "thresholds": {
+    "violence_potential": 0.5,
+    "fall": 0.649966,
+    "suspicious": 0.965309500694275
+   },
+   "measured": {
+    "violence": {
+     "caught": 0.9575,
+     "false_alarms": 0.06375
+    },
+    "fall": {
+     "caught": 0.6,
+     "false_alarms": 0.06
+    },
+    "suspicious": {
+     "caught": 0.5211267605633803,
+     "false_alarms": 0.025
+    }
+   }
+  },
+  "sensitive": {
+   "thresholds": {
+    "violence_potential": 0.004086002707481385,
+    "fall": 0.5,
+    "suspicious": 0.9397320747375489
+   },
+   "measured": {
+    "violence": {
+     "caught": 0.9775,
+     "false_alarms": 0.15
+    },
+    "fall": {
+     "caught": 0.8,
+     "false_alarms": 0.14
+    },
+    "suspicious": {
+     "caught": 0.5492957746478874,
+     "false_alarms": 0.025
+    }
+   }
+  }
+ }
+}

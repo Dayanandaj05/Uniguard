@@ -1,0 +1,35 @@
+"""Quiet / Balanced / Sensitive: the camera's alert thresholds (values and their measured cost from
+configs/presets_live.json, written by scripts/mission_presets.py). Balanced is the model config as loaded."""
+from __future__ import annotations
+
+import json
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+PRESETS = Path(__file__).resolve().parents[2] / "configs" / "presets_live.json"
+
+
+def table(path: Path = PRESETS) -> dict[str, Any]:
+    """The presets, or nothing if they were never measured."""
+    return json.loads(path.read_text())["presets"] if path.is_file() else {}
+
+
+def apply(models: Any, decider: Any, name: str, path: Path = PRESETS) -> None:
+    """Set the thresholds of `name` on the loaded models and the window decider. Critical is never changed."""
+    base = getattr(models, "base_thresholds", None)
+    if base is None:
+        base = models.base_thresholds = dict(models.thresholds)
+    values = dict(base) if name == "balanced" else dict(base, **table(path).get(name, {}).get("thresholds", {}))
+    models.thresholds.update(values)
+    if getattr(models, "suspicious", None) is not None:
+        models.suspicious.threshold = values["suspicious"]
+    if getattr(models, "fall_model", None) is not None:
+        models.fall_model["threshold"] = values["fall"]
+    cfg = getattr(models, "alert_cfg", None)
+    if cfg is not None:
+        changed = {"t1_potential": values["violence_potential"],
+                   "release_threshold": values["violence_potential"] * 2 / 3}
+        models.alert_cfg = replace(cfg, **changed)
+        for machine in (decider.scene, decider.distress):
+            machine.cfg = replace(machine.cfg, **changed)

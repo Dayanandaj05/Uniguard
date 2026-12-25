@@ -21,6 +21,7 @@ from typing import Any, Callable, Mapping
 import cv2
 import numpy as np
 
+from src.live import presets
 from src.app.pipeline import WindowDecider
 from src.common.paths import redact_paths
 from src.live.buffers import DropQueue, TimedRing
@@ -87,6 +88,8 @@ class Engine:
         path = cfg["camera"].get("rules")  # zones and object rules of this camera; none drawn: no rule runs
         self.rules_path = None if path is None else Path(path)
         self.rules = BehaviourRules(CameraRules() if self.rules_path is None else load_rules(self.rules_path))
+        if getattr(models, "thresholds", None) is not None:
+            presets.apply(models, self.decider, self.rules.rules.sensitivity)
         self.rule_events: deque = deque(maxlen=50)  # found while tracking, reported with the next window
         self.incidents = IncidentManager(cfg["incidents"]["close_after_s"], tuple(cfg["incidents"]["watch_modules"]))
         self.notifier = Notifier(cfg["telegram"])
@@ -347,6 +350,8 @@ class Engine:
         """New zones from the editor: take effect on the next frame, starting from a clean slate."""
         self.rules = BehaviourRules(rules)
         self.rule_events.clear()
+        if getattr(self.models, "thresholds", None) is not None:
+            presets.apply(self.models, self.decider, rules.sensitivity)
 
     def _threshold(self, module: str, info: Mapping[str, Any]) -> float | None:
         th = self.models.thresholds

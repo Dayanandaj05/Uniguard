@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from src.live import presets
 from src.common.reliability import violence_reliability
 from src.common.paths import redact_paths
 from src.web import data, overlay
@@ -183,6 +184,10 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
             raise HTTPException(404, "There is no camera picture to draw on yet.")
         ok, jpg = cv2.imencode(".jpg", engine.latest[1], [cv2.IMWRITE_JPEG_QUALITY, 85])
         return Response(jpg.tobytes(), media_type="image/jpeg")
+
+    @app.get("/api/camera/presets")
+    def camera_presets() -> dict[str, Any]:
+        return presets.table()
 
     @app.get("/api/camera/rules")
     def camera_rules() -> dict[str, Any]:
