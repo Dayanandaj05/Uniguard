@@ -19,6 +19,7 @@ import random
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 import cv2
@@ -188,6 +189,12 @@ def main() -> None:
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    if a.gpu < 0 and not next(Path(a.inputs).rglob("shard_*.npz"), None):  # the windows job's output is zipped
+        unpacked = Path("/kaggle/temp/shards")
+        for archive in Path(a.inputs).rglob("out.zip"):
+            zipfile.ZipFile(archive).extractall(unpacked / archive.parent.name)
+        a.inputs = str(unpacked)
+        sys.argv += ["--inputs", a.inputs]
     names = a.runs.split(",") if a.runs else run_names()
     if a.gpu < 0:  # the parent: one worker per GPU, both taking runs from the same list
         import torch
