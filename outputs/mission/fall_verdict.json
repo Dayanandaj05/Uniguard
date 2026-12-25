@@ -1,0 +1,49 @@
+{
+ "data_source": "CAUCAFall and GMDCSA24 subjects 1 and 4 (development), 5 s windows; MEVA check cameras",
+ "video_threshold": 0.8404227002109349,
+ "forest_threshold": 0.649966,
+ "per_dataset": {
+  "cauca": {
+   "video_model": {
+    "videos": 100,
+    "falls": 50,
+    "caught": 0.82,
+    "false_alarms": 0.0
+   },
+   "live_forest": {
+    "videos": 100,
+    "falls": 50,
+    "caught": 0.66,
+    "false_alarms": 0.28
+   },
+   "missing": 0
+  },
+  "gmdcsa": {
+   "video_model": {
+    "videos": 69,
+    "falls": 33,
+    "caught": 0.7878787878787878,
+    "false_alarms": 0.0
+   },
+   "live_forest": {
+    "videos": 69,
+    "falls": 33,
+    "caught": 0.9696969696969697,
+    "false_alarms": 0.1111111111111111
+   },
+   "missing": 0
+  }
+ },
+ "mean": {
+  "video_model": {
+   "caught": 0.803939393939394,
+   "false_alarms": 0.0
+  },
+  "live_forest": {
+   "caught": 0.8148484848484849,
+   "false_alarms": 0.19555555555555557
+  }
+ },
+ "meva_check_videos_flagged_by_video_model": 0,
+ "rule_recall_part": false
+}

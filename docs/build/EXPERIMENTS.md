@@ -188,3 +188,11 @@ missing from the training and the comparison: its windows process died with a de
 noticed after training. So two held-out groups (MCFD; UR+GMDCSA), and the `lodo_*_le2i` runs equal the final models.
 Mean recall / false alarms: full frame 0.81 / 0.06, person crop 0.84 / 0.11, both 0.87 / 0.10. Picked: both.
 Without OF-Syn: 0.80 / 0.45. OF-Syn helps clearly (mostly by cutting false alarms).
+
+**S4-V part 2 result: NOT adopted as the default** (`outputs/mission/fall_verdict.json`). 5 s windows, threshold 0.840
+from the leave-one-dataset-out normals. Video model (both views) against the live forest:
+CAUCAFall 82% caught / 0% false alarms against 66% / 28%; GMDCSA24 subjects 1 and 4 79% / 0% against 97% / 11%.
+Mean of the two sets: 80.4% / 0% against 81.5% / 20%. The rule needed "no fewer falls caught", and it catches 1.1 points
+fewer, so the forest stays. Pooling all 169 clips instead would give 81% / 0% against 78% / 21% and pass; the script
+averaged by dataset before any result existed, so that reading is not used. No MEVA check video flagged. Offered as an
+optional mode, off by default. Neither meets the target (85% caught, 10% false) on both sets.
