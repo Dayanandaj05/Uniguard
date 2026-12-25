@@ -38,7 +38,7 @@ no TODO may remain at the end.
 | F29 | Camera setup: source, zones, hours, presets | SPRINTS 7 (new) | PARTIAL | zones, hours and object times saved per camera (`tests/test_web_api.py`, `tests/test_web_browser.py`) | source choice and sensitivity presets not built | saved per camera; presets show measured trade-off |
 | F30 | Operator interface / dashboard | 8 M9 | PARTIAL | `src/web`, `tests/test_web_browser.py` | new functions missing | status read in 3 s; 3 screenshot rounds |
 | F31 | Demo mode with licensed clips, offline | 13 | PARTIAL | 6 clips in `demo/clips` | needs new functions and an honest failure | runs with Wi-Fi off |
-| F32 | Speed on this Mac | E8 | PARTIAL | decision 0.43 s after a window | re-measure with all functions | p95 under 2.0 s per 2.5 s step |
+| F32 | Speed on this Mac | E8 | PROVEN | decision delay p95 0.65 s against a 2.0 s limit, two looped clips (S7-S) | not measured on a camera or over hours; tracker skips some frames | p95 under 2.0 s per 2.5 s step |
 | F33 | Evaluation: accuracy, F1, AUC, ablations, false alarms per hour | 14, 18A | PARTIAL | `docs/RESULTS.md`, `outputs/experiments/` | 10 h normal footage test missing | Sprint 8 complete |
 | F34 | Long-run stability | SPRINTS 8 | PARTIAL | 1.5 h run clean | 6 h never run; memory steps 2.6 to 3.5 GB | 6 h with faults, memory level |
 

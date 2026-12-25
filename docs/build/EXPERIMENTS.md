@@ -157,3 +157,9 @@ feet is not how people fall.
 **Sprint 5 outcome.** Blender is used for logic tests only (S5-A) and for the crouching cue, which is labelled SIMULATED
 ONLY. Theft and fights were not generated: CMU has no motions of hiding goods, and no simulated clip would count as
 proof.
+
+## S7-S. Live speed with the default model set (25 Dec)
+`scripts/live.py --source file:… --no-ui` on the café violence clip and the shop clip, each looped 6 times
+(`cache/mission/speed_*.json`). Decision delay after a window closes, 95th percentile: 0.51 s (11 windows) and 0.65 s
+(47 windows); target under 2.0 s. No window was dropped; the tracker skipped 144 frames on the shop clip. From files on
+this Mac, a few minutes each: not a camera and not a long hot run.
