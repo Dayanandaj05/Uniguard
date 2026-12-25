@@ -92,3 +92,10 @@ gave 33 to 78 false alerts an hour). Changes tried: difference and size threshol
 sizes", a closer person look. Chosen: diff 32, min area 0.0004, clear 2.5: 50% of composited objects found (left 10/24,
 removed 14/24) at 30 false alerts an hour. The target (>= 90%, <= 1 an hour) is far off in busy halls: doors, moved
 chairs and people standing still all look like objects. Both rules stay OFF unless the operator sets a time.
+
+**S3-V result: ADOPTED.** Out-of-fold, 1,600 clips: at <= 1% false alarms 77.1% of fights caught (old 53.1%); at 6.5%
+95.8% (old 95.5%); AUC 0.981 (old 0.975). Thresholds by the unchanged rule (`outputs/mission/violence_calibration.json`):
+Potential 0.500, Critical 0.99947. 9.4% of 85 normal tuning clips reach Potential; MEVA 1 of 955 windows at Potential, 0
+at Critical. Same decisions as before on the six demo clips. Live default is now `configs/demo_mission.yaml`; the old
+model and config are untouched. The Critical threshold sits close to 1, so it is sensitive: re-check it if the model
+or the video preparation changes. Not scored on any RWF test clip.

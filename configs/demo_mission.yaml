@@ -1,0 +1,32 @@
+# Violence model weights/mission/violence (scripts/overnight/calibrate_videomae.py). demo.yaml is unchanged.
+name: demo-mission
+weights:
+  pose: weights/yolov8n-pose.pt
+  violence: weights/mission/violence
+  suspicious: weights/person_crime.pt
+  fall: cache/demo_models/fall_classifier.joblib
+sha256:
+  pose: c6fa93dd1ee4a2c18c900a45c1d864a1c6f7aba75d84f91648a30b7fb641d212
+  violence: 892fa8eb9558c60becd5a4ffb684184c00f6c77a3e35dcde5fda2aa9d92bae53
+  suspicious: 7816dfcbae6f9766642ec00f8c545cde70313e9d791d836e7dee9b83f598f417
+  fall: c7992a8c699bfc3390f0ea620ec34882d688b027ea462764d90007e9463cfce7
+violence_model: videomae
+window_seconds: 5.0
+stride_seconds: 2.5
+thresholds:
+  violence_potential: 0.5
+  violence_critical: 0.9994725584983827
+  fall: 0.649966
+  suspicious: 0.965309500694275
+fall_threshold_cost:
+  threshold: 0.6499657287157287
+  recall_loso: 0.8532110091743119
+  false_alarm_rate_loso: 0.2066115702479339
+  meva_tracks_flagged: 0
+  meva_hours: 0.6673055555555556
+results: configs/demo_results_new.json
+recorded: cache/demo_runs_new
+fallback:
+  weights: weights/cata_rwf.pt
+  violence_potential: 0.6910329461097718
+  violence_critical: 0.9936487078666688

@@ -320,6 +320,8 @@ def render(kind: str, number: int, args) -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.preferences.addon_enable(module="bl_ext.user_default.mpfb")
     rng = random.Random(number)
+    # keys hold until the next one: without this a bag set down slides towards where it is later picked up
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"
     scene = bpy.context.scene
     room(rng)
     cam = camera(rng)

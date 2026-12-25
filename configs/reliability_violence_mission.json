@@ -1,0 +1,42 @@
+{
+ "data_source": "RWF-2000 training folder, out-of-fold scores of the retrained VideoMAE fold models (5 s clips, half of them fights)",
+ "clips": 1600,
+ "bands": [
+  {
+   "from": 0.0,
+   "to": 0.2,
+   "windows": 768,
+   "fraction_violent": 0.038
+  },
+  {
+   "from": 0.2,
+   "to": 0.5,
+   "windows": 15,
+   "fraction_violent": 0.333
+  },
+  {
+   "from": 0.5,
+   "to": 0.9,
+   "windows": 29,
+   "fraction_violent": 0.69
+  },
+  {
+   "from": 0.9,
+   "to": 0.999,
+   "windows": 123,
+   "fraction_violent": 0.756
+  },
+  {
+   "from": 0.999,
+   "to": 0.9995,
+   "windows": 46,
+   "fraction_violent": 0.913
+  },
+  {
+   "from": 0.9995,
+   "to": 1.0,
+   "windows": 619,
+   "fraction_violent": 0.987
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "data_source": "normal distress tuning clips, RWF out-of-fold non-fights, MEVA normal footage",
+  "violence_potential": 0.5,
+  "violence_critical": 0.9994725584983827,
+  "cv_threshold": 0.5,
+  "tuning_normals": 85,
+  "tuning_flagged": 0.09411764705882353,
+  "oof_nonfight_at_potential": 0.06375,
+  "oof_nonfight_at_critical": 0.01,
+  "meva": {
+    "windows": 955,
+    "windows_at_potential": 1,
+    "windows_at_critical": 0,
+    "two_in_a_row": 0,
+    "videos": 8
+  },
+  "seconds_per_window_cpu": {
+    "median": 0.9897541999816895,
+    "p95": 1.102650237083435,
+    "n": 1207
+  }
+}
