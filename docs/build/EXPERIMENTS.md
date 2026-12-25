@@ -47,3 +47,7 @@ more falls AND gives no more than 1 false alarm per hour on held-out normal foot
 Footage: MEVA 2018-03-07, cameras G423, G330, G436, G508, four 5-minute clips each (not used for training or
 thresholds, not in the locked set), pooled with F1's 0.25 h. With about 1.6 h, this allows 1 incident in total, so the
 new footage must raise none. Model and threshold are not changed, whatever comes out.
+
+**F2 NOT COMPLETED by 06:38** (its Kaggle footage job ran over 3 h without finishing). No result, so no change: the
+live fall model stays the default and the new one is a switch (`configs/demo_falls.yaml`). Recorded before the locked
+fall sets were opened.

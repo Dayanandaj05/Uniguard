@@ -359,6 +359,7 @@ def main() -> None:
     folder = a.report.resolve() if a.report else run(a)
     result = report(folder)
     target = Path(a.out or f"docs/build/soak_{result['hours']:.0f}h.json")
+    target.parent.mkdir(parents=True, exist_ok=True)  # a long run must not be lost to a missing folder
     target.write_text(json.dumps(result, indent=1))
     print(json.dumps(result, indent=1))
     print("ALL DONE")
