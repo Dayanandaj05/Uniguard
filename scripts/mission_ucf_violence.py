@@ -24,7 +24,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ucf_features import ARCHIVES, BASE, fetch  # noqa: E402
-from ucf_normal import RangeFile, http_range  # noqa: E402
+from ucf_normal import ARCHIVE, RangeFile, http_range  # noqa: E402
 
 SECONDS, MOST = 5.0, 40
 CLASSES = ("Assault", "Fighting", "Robbery")
@@ -61,6 +61,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
     ap.add_argument("--work", default="/kaggle/temp/ucfv")
+    ap.add_argument("--normals", type=int, default=0, help="score only this many NORMAL training videos instead")
     a = ap.parse_args()
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers"], check=True)
     import torch
@@ -93,14 +94,19 @@ def main() -> None:
     with (out / "ucf_violence.csv").open("w", newline="") as fh:
         writer = csv.writer(fh)
         writer.writerow(["video", "class", "start", *sorted(scorers)])
-        for archive in [a_ for a_ in ARCHIVES if not a_.startswith("Testing")]:
-            normal = archive.startswith("Normal_Videos_for")
+        for archive in [ARCHIVE] if a.normals else [a_ for a_ in ARCHIVES if a_.startswith("Anomaly")]:
+            normal = bool(a.normals)
             with urllib.request.urlopen(urllib.request.Request(BASE + archive, method="HEAD"), timeout=120) as r:
                 size = int(r.headers["Content-Length"])
             z = zipfile.ZipFile(io.BufferedReader(RangeFile(http_range(BASE + archive), size), 8 << 20))
-            for member in z.infolist():
+            members = z.infolist()
+            if normal:  # evenly over the archive, so that not only one camera is seen
+                videos = [m for m in members if m.filename.endswith(".mp4") and Path(m.filename).name not in test
+                          and m.file_size < 300e6]
+                members = [videos[int(i)] for i in np.linspace(0, len(videos) - 1, min(a.normals, len(videos)))]
+            for member in members:
                 name = Path(member.filename).name
-                cls = "Normal" if normal and name.endswith(".mp4") and name not in test else wanted.get(name)
+                cls = "Normal" if normal else wanted.get(name)
                 if cls is None or name in done:
                     continue
                 path = work / name
