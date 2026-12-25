@@ -9,7 +9,7 @@ no TODO may remain at the end.
 |----|----------|--------|--------|-------|-----|-----------------|
 | F01 | Sliding windows (5 s, 2.5 s step, 16 frames) | CONTEXT 12 | PROVEN | `tests/test_live.py`, `src/live/windows.py` | none | unit tests; live replay scores every window |
 | F02 | Person detection, tracking, pose (YOLOv8 + DeepSORT) | P3, 8 M1 | PARTIAL | `src/frontend/tracks.py`, E7/E8 summaries | a person who falls can get a new ID | IDs, boxes and keypoints in the live view |
-| F03 | Violence detection | P1, 8 M2-M5 | PARTIAL | 88% caught, 2% false alarms, 300 unseen clips | Critical catches 36% (target 70%) | Critical >= 70% at <= 1% false alarms out-of-fold |
+| F03 | Violence detection | P1, 8 M2-M5 | PARTIAL | retrained 25 Dec: out-of-fold 77% caught at 1% false (Critical), 96% at 6.5% (EXPERIMENTS S3-V); previous model 88% / 2% on 300 unseen clips | retrained model not yet on an unseen set (Sprint 8) | Critical >= 70% at <= 1% false alarms out-of-fold |
 | F04 | Motion-aware temporal attention (CATA) head | P1 | PARTIAL | RWF test AUC 0.873; no clear gain over plain attention | weaker than VideoMAE; kept as fallback | paper-1 comparison reported as measured |
 | F05 | Fall detection | P2, 8 M6 | PARTIAL | 64% caught, 24.7% false alarms, 818 real accidents | target 85% / 10% | new places: >= 85% caught, <= 10% false, <= 1 per hour over 5 h |
 | F06 | Crouching cue | P2 posture rules | NOT WORKING | P 0.12, R 0.27 on fall clips as proxy | no labelled crouch test | tested on labelled real crouch footage |
@@ -18,7 +18,7 @@ no TODO may remain at the end.
 | F09 | Facial emotion cue | P2 | NOT WORKING | FER accuracy 0.67, AUC 0.43 on distress clips | no signal at CCTV face sizes | off by default unless it helps on real clips |
 | F10 | Gender inference | P2 | EXCLUDED | decision 18 Dec, ethics and accuracy | none | absent from the code and interface |
 | F11 | Suspicious activity / theft | P3, 8 M4 | NOT WORKING | 0% caught in an unseen shop (182 clips), AUC about 0.6 | does not transfer | unseen shop: >= 70% caught, <= 5% false |
-| F12 | Crime categories (UCF-Crime subset) | P3, 12 | NOT WORKING | 6-class macro F1 0.30 to 0.33 | category names unreliable | name a category only where proven |
+| F12 | Crime categories (UCF-Crime subset) | P3, 12 | PARTIAL | Fighting and Assault shown as Violence: 98% of UCF training videos flagged vs 4% of normal ones (S3-U); Burglary/Shoplifting names unreliable | no per-window labels | name a category only where proven |
 | F13 | Restricted-zone entry | SPRINTS 2 (new) | PARTIAL | CAVIAR lobby tuning clips: 103/123 entries, 36 false an hour (`outputs/experiments/2026-12-25_zone_rules/tune_inria.json`); locked Lisbon clips scored in Sprint 8 | target 90% and <= 1 false an hour not met | >= 90% events, <= 1 false per hour |
 | F14 | Loitering | SPRINTS 2 (new) | PARTIAL | same file: 6/7, 31 false an hour (13 minutes of video, so wide uncertainty) | false alerts from broken tracks | >= 90% events, <= 1 false per hour |
 | F15 | Presence outside allowed hours | SPRINTS 2 (new) | PARTIAL | unit tests `tests/test_rules.py`; same detection as zone entry | no real after-hours footage | >= 90% events, <= 1 false per hour |
