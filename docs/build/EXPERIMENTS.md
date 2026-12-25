@@ -57,3 +57,8 @@ tries). So F2 still has no result. To get it: `kaggle kernels output dayanandaj/
 cache/kaggle_runs/night-kp-meva-dev2`, unzip to `.../out`, then `python scripts/night_locked.py fall-alarms --data
 .../out --fall-model weights/night/fall_tcn.joblib --out outputs/experiments/2026-12-24_fall_windows/f2_late.json`.
 Pass = the new model raises no incident there. Note that the locked sets were open by then.
+
+**F2 RESULT (25 Dec, Sprint 0): FAIL, new fall model not adopted.** Output downloaded; written rule applied
+unchanged (`outputs/experiments/2026-12-24_fall_windows/f2_late.json`). New MEVA footage, 16 videos, 1.33 h (cameras
+G423, G330, G436, G508): new model 2 incidents, live model 3. The rule allowed the new model none. Pooled with F1's
+0.25 h it is 3 in 1.58 h (1.9 per hour, limit 1). The live fall model stays; the new one stays a switch.

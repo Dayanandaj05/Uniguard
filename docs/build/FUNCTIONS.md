@@ -1,0 +1,48 @@
+# Proposed functions: status, proof, gap, acceptance test
+
+Built from `CONTEXT.md` (the master context v2) sections 7, 8, 12, 13 and 18A, and from the code on branch `mission`.
+Status values: PROVEN (passed on a locked real set; for plain software functions, passed its acceptance test in a real
+run), PARTIAL (works, misses a target), SIMULATED ONLY, NOT WORKING, EXCLUDED. TODO marks a function not built yet;
+no TODO may remain at the end.
+
+| ID | Function | Source | Status | Proof | Gap | Acceptance test |
+|----|----------|--------|--------|-------|-----|-----------------|
+| F01 | Sliding windows (5 s, 2.5 s step, 16 frames) | CONTEXT 12 | PROVEN | `tests/test_live.py`, `src/live/windows.py` | none | unit tests; live replay scores every window |
+| F02 | Person detection, tracking, pose (YOLOv8 + DeepSORT) | P3, 8 M1 | PARTIAL | `src/frontend/tracks.py`, E7/E8 summaries | a person who falls can get a new ID | IDs, boxes and keypoints in the live view |
+| F03 | Violence detection | P1, 8 M2-M5 | PARTIAL | 88% caught, 2% false alarms, 300 unseen clips | Critical catches 36% (target 70%) | Critical >= 70% at <= 1% false alarms out-of-fold |
+| F04 | Motion-aware temporal attention (CATA) head | P1 | PARTIAL | RWF test AUC 0.873; no clear gain over plain attention | weaker than VideoMAE; kept as fallback | paper-1 comparison reported as measured |
+| F05 | Fall detection | P2, 8 M6 | PARTIAL | 64% caught, 24.7% false alarms, 818 real accidents | target 85% / 10% | new places: >= 85% caught, <= 10% false, <= 1 per hour over 5 h |
+| F06 | Crouching cue | P2 posture rules | NOT WORKING | P 0.12, R 0.27 on fall clips as proxy | no labelled crouch test | tested on labelled real crouch footage |
+| F07 | Hands-over-face cue | P2 posture rules | PARTIAL | false alarms 0.5% on ordinary activity; recall never measured | no labelled clips | recall and false alarms on labelled footage |
+| F08 | Abrupt arm motion / raised hands cue | P2 posture rules | PARTIAL | UTD P 0.48 R 0.92 (arm motion); raised hands unmeasured | low precision | recall and false alarms on labelled footage |
+| F09 | Facial emotion cue | P2 | NOT WORKING | FER accuracy 0.67, AUC 0.43 on distress clips | no signal at CCTV face sizes | off by default unless it helps on real clips |
+| F10 | Gender inference | P2 | EXCLUDED | decision 18 Dec, ethics and accuracy | none | absent from the code and interface |
+| F11 | Suspicious activity / theft | P3, 8 M4 | NOT WORKING | 0% caught in an unseen shop (182 clips), AUC about 0.6 | does not transfer | unseen shop: >= 70% caught, <= 5% false |
+| F12 | Crime categories (UCF-Crime subset) | P3, 12 | NOT WORKING | 6-class macro F1 0.30 to 0.33 | category names unreliable | name a category only where proven |
+| F13 | Restricted-zone entry | SPRINTS 2 (new) | TODO | none | not built | >= 90% events, <= 1 false per hour |
+| F14 | Loitering | SPRINTS 2 (new) | TODO | none | not built | >= 90% events, <= 1 false per hour |
+| F15 | Presence outside allowed hours | SPRINTS 2 (new) | TODO | none | not built | >= 90% events, <= 1 false per hour |
+| F16 | Object left behind | SPRINTS 2 (new) | TODO | none | not built | >= 90% events, <= 1 false per hour |
+| F17 | Object removed | SPRINTS 2 (new) | TODO | none | not built | >= 90% events, <= 1 false per hour |
+| F18 | Fusion into one decision | 8 M7 | PARTIAL | learned fusion was worse on held-out falls, so per-module alerts | replaced, deviation stated | ablation reported; per-module path live |
+| F19 | Alert levels with persistence, hysteresis, cooldown | P2, 12 | PROVEN | `tests/test_incidents.py`, `tests/test_stage0_bugs.py`, soak runs | none | unit tests and staged live events |
+| F20 | Alert record (JSON) with scores and rule | 12 | PROVEN | `src/live/store.py`, `tests/test_live.py` | none | record holds time, category, level, track, scores, evidence |
+| F21 | Attribution to a tracked person | P3, 12 | PARTIAL | heuristic; never scored against labels (E17 waited for labels) | accuracy unknown | labelled "heuristic"; no name when unsure |
+| F22 | Evidence clip per alert | P3, 13 | PROVEN | `src/live/evidence.py`, soak runs | none | every alert has a playable clip |
+| F23 | Suspect / person crop | P3 | PARTIAL | `src/actions/evidence.py` (file analysis) | check the live incident page | crop shown on the incident |
+| F24 | Annotated video: boxes, IDs, skeleton, banner, timeline, reason | 13 | PARTIAL | `src/xai/render.py`, `src/web/overlay.py` | check every element in the live app | screenshot shows each element |
+| F25 | Reason text from real signals | 13, 18A | PARTIAL | `src/web` incident page | check all categories | every alert has a reason built from measured values |
+| F26 | Grad-CAM / heatmap | P3, 13 | PARTIAL | deletion test 1.03 vs 0.05 (CATA, 120 clips) | live default is VideoMAE: not re-proven | hiding the highlight lowers the score more than random |
+| F27 | Telegram notification | P2, 18A | PARTIAL | dry run, `tests/test_telegram_evidence.py` | real send never tried | full dry-run path; one-step real test documented |
+| F28 | Operator review queue and dataset augmentation | P3, 13 | PARTIAL | verdicts stored (`/api/incidents/{id}/review`) | no export or candidate training | export, train a candidate, compare, never auto-deploy |
+| F29 | Camera setup: source, zones, hours, presets | SPRINTS 7 (new) | TODO | none | not built | saved per camera; presets show measured trade-off |
+| F30 | Operator interface / dashboard | 8 M9 | PARTIAL | `src/web`, `tests/test_web_browser.py` | new functions missing | status read in 3 s; 3 screenshot rounds |
+| F31 | Demo mode with licensed clips, offline | 13 | PARTIAL | 6 clips in `demo/clips` | needs new functions and an honest failure | runs with Wi-Fi off |
+| F32 | Speed on this Mac | E8 | PARTIAL | decision 0.43 s after a window | re-measure with all functions | p95 under 2.0 s per 2.5 s step |
+| F33 | Evaluation: accuracy, F1, AUC, ablations, false alarms per hour | 14, 18A | PARTIAL | `docs/RESULTS.md`, `outputs/experiments/` | 10 h normal footage test missing | Sprint 8 complete |
+| F34 | Long-run stability | SPRINTS 8 | PARTIAL | 1.5 h run clean | 6 h never run; memory steps 2.6 to 3.5 GB | 6 h with faults, memory level |
+
+Memory (F34): in the runs of 24 and 25 Dec the process rises in steps during the first ten minutes (when the alert,
+heatmap and evidence paths first run) and then holds: 3.45 to 3.47 GB from minute 25 to 89 in one run; another swung
+between 2.1 and 3.8 GB and ended near 3.0 GB. MPS memory stays at 1.2 to 1.4 GB. This looks like allocator caching and
+not a leak, but only the 6-hour run can show it levels off.

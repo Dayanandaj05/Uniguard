@@ -26,3 +26,6 @@ demo/recording/
 
 # backup demo videos: made locally, never committed
 demo/recording_live/
+
+# weights of any kind stay out of git
+weights/
