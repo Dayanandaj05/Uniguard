@@ -62,3 +62,16 @@ Pass = the new model raises no incident there. Note that the locked sets were op
 unchanged (`outputs/experiments/2026-12-24_fall_windows/f2_late.json`). New MEVA footage, 16 videos, 1.33 h (cameras
 G423, G330, G436, G508): new model 2 incidents, live model 3. The rule allowed the new model none. Pooled with F1's
 0.25 h it is 3 in 1.58 h (1.9 per hour, limit 1). The live fall model stays; the new one stays a switch.
+
+# Mission (25 Dec on)
+
+## S3-V. Violence Critical level (rule written before the retraining)
+Cause, checked on the out-of-fold scores: training used label smoothing 0.1; fight scores sit at 0.88 to 0.97 and the
+highest non-fights reach 0.97, so at 1% false alarms only 53% of fights pass (threshold 0.9464). A calibration cannot
+change that ranking, and RWF clips are one window each, so a duration rule cannot be tested on them.
+Change: the same grouped 5-fold training (VideoMAE-Base, mean pooling, 1,600 official-train clips) without smoothing.
+Adopt as the live violence model only if ALL hold on out-of-fold scores:
+1. at most 1% of non-fights flagged, at least 70% of fights caught (the Critical target);
+2. recall at 6.5% false alarms (the old Potential operating point) is not lower than the old model's;
+3. AUC is at least 0.972 (old: 0.975).
+Potential and Critical thresholds are then set by scripts/overnight/calibrate_videomae.py's rule, unchanged.

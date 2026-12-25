@@ -344,7 +344,8 @@ def train_run(job: dict) -> None:
         for k, (rgb, y) in enumerate(loader):
             if k >= steps * accum:
                 break
-            target = y.float().to(device) * 0.9 + 0.05  # label smoothing 0.1
+            s = job.get("smoothing", 0.1)  # 0.1 squeezes confident scores under 0.95 (mission S3-V)
+            target = y.float().to(device) * (1 - s) + s / 2
             with torch.autocast("cuda", dtype=torch.float16, enabled=device == "cuda"):
                 logit = model(*tensors(rgb, device))[0]
             loss = torch.nn.functional.binary_cross_entropy_with_logits(logit.float(), target)
@@ -455,7 +456,7 @@ def screen(items: list[dict], out: Path, deadline: float, smoke: bool) -> None:
 
 
 def cross_validate(items: list[dict], hashes: dict, out: Path, deadline: float, size: str, head: str, crop: bool,
-                   dataset: str) -> None:
+                   dataset: str, smoothing: float = 0.1) -> None:
     ids = [i["id"] for i in items]
     y = np.array([i["label"] for i in items])
     if dataset == "rlvs":
@@ -469,7 +470,7 @@ def cross_validate(items: list[dict], hashes: dict, out: Path, deadline: float, 
     if crop:
         add_person_boxes(items)
     base = {"out": str(out), "size": size, "head": head, "crop": crop, "items": items, "epochs": epochs,
-            "deadline": deadline}
+            "deadline": deadline, "smoothing": smoothing}
     run_jobs([base | {"name": f"fold{k}", "train": [ids[i] for i in tr], "val": [ids[i] for i in te],
                       "tta": dataset == "rwf", "keep_from": 4 if dataset == "rwf" else None}
               for k, (tr, te) in enumerate(splits)], out)
@@ -559,6 +560,7 @@ def main() -> None:
     ap.add_argument("--prev", default="/kaggle/input")
     ap.add_argument("--prereg", default="configs/prereg_violence.json")
     ap.add_argument("--hours", type=float, default=11.0)
+    ap.add_argument("--smoothing", type=float, default=0.1, help="label smoothing of the cv stage")
     a = ap.parse_args()
     if a.job:
         train_run(json.loads(Path(a.job).read_text()))
@@ -601,7 +603,7 @@ def main() -> None:
             raise SystemExit("cv needs the screen's selection.json")
         if a.dataset == "rlvs":
             size, crop = "base", False
-        cross_validate(items, hashes, out, deadline, size, head, crop, a.dataset)
+        cross_validate(items, hashes, out, deadline, size, head, crop, a.dataset, a.smoothing)
 
 
 if __name__ == "__main__":
