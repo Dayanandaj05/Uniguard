@@ -318,13 +318,22 @@ class Engine:
         with self.models.gpu:
             people = self.models.suspicious.window(dense, frames)
         self.timings["suspicious"].append(time.perf_counter() - began)
+        fall_video = None
+        if getattr(self.models, "fall_video", None) is not None:
+            began = time.perf_counter()
+            boxes = [b for track in tracked["boxes"] for b in track if b is not None]
+            with self.models.gpu:
+                p = self.models.fall_video(frames, boxes)
+            fall_video = (p, self.models.thresholds["fall_video"])
+            self.timings.setdefault("fall_video", deque(maxlen=2000)).append(time.perf_counter() - began)
 
         if job.final and self.counts["windows"] == 0:  # a clip of one window, as in file analysis
             self.decider.scene.cfg = replace(self.decider.scene.cfg, persistence_windows=1)
         n = tracked["num_frames"]
         window, alerts = self.decider.step(
             self.counts["windows"], tracked, 0, n, job.end, score, attention, self.models.violence_name,
-            people=people, suspicious_threshold=self.models.suspicious.threshold)
+            people=people, suspicious_threshold=self.models.suspicious.threshold,
+            **({} if fall_video is None else {"fall_video": fall_video}))
         self.counts["windows"] += 1
         now = time.monotonic()
         self.timings["delay"].append(now - job.ready)

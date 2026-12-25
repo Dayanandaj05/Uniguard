@@ -196,3 +196,7 @@ Mean of the two sets: 80.4% / 0% against 81.5% / 20%. The rule needed "no fewer 
 fewer, so the forest stays. Pooling all 169 clips instead would give 81% / 0% against 78% / 21% and pass; the script
 averaged by dataset before any result existed, so that reading is not used. No MEVA check video flagged. Offered as an
 optional mode, off by default. Neither meets the target (85% caught, 10% false) on both sets.
+
+**Optional mode built.** `scripts/live.sh --models configs/demo_falls_video.yaml`. The app's scorer agrees with the
+judging job on all 69 GMDCSA clips (`outputs/mission/fall_parity.json`); decision delay up to 1.5 s with it on. The
+classifier still names the person; if nobody is tracked the fall is reported with "?".

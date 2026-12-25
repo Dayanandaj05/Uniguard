@@ -34,6 +34,12 @@ def _boxes_array(boxes: list, start: int, end: int) -> np.ndarray:
     return np.array([b if b is not None else [np.nan] * 4 for b in boxes[start:end]], dtype=float)
 
 
+def _longest(tracked: Mapping[str, Any], s: int, e: int) -> str:
+    """The track seen in most frames of the window; "?" when nobody was tracked."""
+    seen = {t: sum(b is not None for b in boxes[s:e]) for t, boxes in zip(tracked["track_ids"], tracked["boxes"])}
+    return max(seen, key=seen.get) if seen and max(seen.values()) else "?"
+
+
 class WindowDecider:
     """Alert state across windows; `step` decides one window of tracked people."""
 
@@ -53,7 +59,8 @@ class WindowDecider:
     def step(self, i: int, tracked: Mapping[str, Any], s: int, e: int, t: float, v_score: float | None,
              attn: "np.ndarray | None" = None, violence_name: str | None = None,
              people: "Mapping[str, Mapping[str, Any]] | None" = None, suspicious_threshold: float = 1.0,
-             extras: "tuple[float, float] | None" = None) -> "tuple[dict[str, Any], list[dict[str, Any]]]":
+             extras: "tuple[float, float] | None" = None,
+             fall_video: "tuple[float, float] | None" = None) -> "tuple[dict[str, Any], list[dict[str, Any]]]":
         """(window record, new alerts) for frames [s, e) of `tracked`, a window that ends at `t` seconds."""
         fps, pose_cfg, fall_model, fusion = float(tracked["fps"]), self.pose_cfg, self.fall_model, self.fusion
         scene, distress, alerts = self.scene, self.distress, []
@@ -79,6 +86,10 @@ class WindowDecider:
             fired = [r for r in ("aggressive_motion",) if getattr(res, r).state == "yes"]
             if fired:
                 other[tid] = fired
+        if fall_video is not None:  # optional video model: it judges the window, the classifier only says who
+            prob, threshold = fall_video
+            who = max(falls, key=falls.get) if falls else _longest(tracked, s, e)
+            falls = {who: prob} if prob >= threshold else {}
         fall_score = max(falls.values(), default=0.0)
         p, used = max(fall_score, v_score or 0.0), "max_rule"
         if fusion is not None and extras is not None and v_score is not None:
@@ -88,6 +99,8 @@ class WindowDecider:
             used = getattr(fusion, "name", "fusion")
         def onset(who: str, cue: str) -> int:
             """Frame where this distress event starts; the window's last frame when the keypoints do not say."""
+            if who not in tracked["track_ids"]:  # a fall seen in the picture with nobody tracked
+                return e - 1
             kpts = np.asarray(tracked["tracks"][tracked["track_ids"].index(who)])[s:e]
             at = onset_frame(kpts, fps, pose_cfg, cue)
             return e - 1 if at is None else s + at

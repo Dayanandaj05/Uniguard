@@ -30,7 +30,8 @@ def check_weights(pinned: Mapping[str, Any]) -> None:
     """Refuse to start on weights that are not the ones the thresholds were chosen for."""
     for name, path in pinned["weights"].items():
         file = ROOT / path
-        file = file / "final.pt" if file.is_dir() else file
+        if file.is_dir():
+            file = file / "final.pt" if (file / "final.pt").is_file() else file / "model.safetensors"
         if not file.is_file():
             raise FileNotFoundError(f"missing {name} weights: {path}")
         if hashlib.sha256(file.read_bytes()).hexdigest() != pinned["sha256"][name]:
@@ -85,6 +86,11 @@ class LiveModels:
         self.suspicious.threshold = th["suspicious"]
         fall = load_fall_model(ROOT / weights["fall"])
         self.fall_model = None if fall is None else dict(fall, threshold=th["fall"])
+        self.fall_video = None
+        if "fall_video_full" in weights:  # optional: scripts/mission_fall_train.py, rule S4-V
+            from src.experts.fall_videomae import VideoFall
+
+            self.fall_video = VideoFall(ROOT / weights["fall_video_full"], ROOT / weights["fall_video_crop"], self.device)
         self.alert_cfg = replace(alert_config(str(ROOT / "configs" / "cata_thresholds.json")),
                                  t1_potential=th["violence_potential"], t2_critical=th["violence_critical"],
                                  release_threshold=th["violence_potential"] * 2 / 3)

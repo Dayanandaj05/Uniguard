@@ -1,0 +1,430 @@
+{
+ "data_source": "GMDCSA24 subjects 1 and 4 (development), app scorer against the Kaggle judging job",
+ "clips": 69,
+ "threshold": 0.8404227002109349,
+ "app": {
+  "caught": 0.7878787878787878,
+  "false_alarms": 0.0
+ },
+ "job": {
+  "caught": 0.7878787878787878,
+  "false_alarms": 0.0
+ },
+ "same_decision": 1.0,
+ "rows": [
+  {
+   "clip": "test/gmdcsa24_s1_fall_01.mp4",
+   "label": 1,
+   "app": 0.99854251260688,
+   "job": 0.9988673350596656
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_02.mp4",
+   "label": 1,
+   "app": 0.9956523401449731,
+   "job": 0.9964031826254798
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_03.mp4",
+   "label": 1,
+   "app": 0.9903829093730249,
+   "job": 0.9898435366183244
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_04.mp4",
+   "label": 1,
+   "app": 0.9749623998850913,
+   "job": 0.9841815763802775
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_05.mp4",
+   "label": 1,
+   "app": 0.9979686596252124,
+   "job": 0.9973575124652014
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_06.mp4",
+   "label": 1,
+   "app": 0.9222396960734722,
+   "job": 0.9663316040004005
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_07.mp4",
+   "label": 1,
+   "app": 0.936796191632219,
+   "job": 0.9209635305187012
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_08.mp4",
+   "label": 1,
+   "app": 0.9934317911599667,
+   "job": 0.9956679431272808
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_09.mp4",
+   "label": 1,
+   "app": 0.9954631772318955,
+   "job": 0.994777701268121
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_10.mp4",
+   "label": 1,
+   "app": 0.99379462901549,
+   "job": 0.9932290961049308
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_11.mp4",
+   "label": 1,
+   "app": 0.9974552980190867,
+   "job": 0.997418267432807
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_12.mp4",
+   "label": 1,
+   "app": 0.9969689346560091,
+   "job": 0.9974893718017996
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_13.mp4",
+   "label": 1,
+   "app": 0.6942501580117129,
+   "job": 0.6877372889563169
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_14.mp4",
+   "label": 1,
+   "app": 0.07764398141723831,
+   "job": 0.05396456071132871
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_15.mp4",
+   "label": 1,
+   "app": 0.9970556297091041,
+   "job": 0.9978046412568248
+  },
+  {
+   "clip": "test/gmdcsa24_s1_fall_16.mp4",
+   "label": 1,
+   "app": 0.9972657091457603,
+   "job": 0.9982330820211786
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_01.mp4",
+   "label": 0,
+   "app": 0.2768980127721261,
+   "job": 0.15939809337919936
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_02.mp4",
+   "label": 0,
+   "app": 0.2050793849412387,
+   "job": 0.22613203022399916
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_03.mp4",
+   "label": 0,
+   "app": 0.1411991944935928,
+   "job": 0.13067287607573663
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_04.mp4",
+   "label": 0,
+   "app": 0.0006212594446254945,
+   "job": 0.0008053670875463243
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_05.mp4",
+   "label": 0,
+   "app": 0.0029470851498164924,
+   "job": 0.002103166187665637
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_06.mp4",
+   "label": 0,
+   "app": 0.0178848057887032,
+   "job": 0.015117289821805453
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_07.mp4",
+   "label": 0,
+   "app": 0.0003042149678808763,
+   "job": 0.00025375570084230003
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_08.mp4",
+   "label": 0,
+   "app": 0.0004200634363031946,
+   "job": 0.0005036466865297604
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_09.mp4",
+   "label": 0,
+   "app": 0.0004464405587474942,
+   "job": 0.00043469334606499545
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_10.mp4",
+   "label": 0,
+   "app": 0.00041723481271836504,
+   "job": 0.0003192656470106158
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_11.mp4",
+   "label": 0,
+   "app": 0.0016977477500821425,
+   "job": 0.0017233855430717024
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_12.mp4",
+   "label": 0,
+   "app": 0.0005233017392737965,
+   "job": 0.0005123065007905869
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_13.mp4",
+   "label": 0,
+   "app": 0.00036915166455177626,
+   "job": 0.0003774357122193491
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_14.mp4",
+   "label": 0,
+   "app": 0.00033136738658810403,
+   "job": 0.0003522039929497247
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_15.mp4",
+   "label": 0,
+   "app": 0.00031532002194802056,
+   "job": 0.00030022090443854806
+  },
+  {
+   "clip": "test/gmdcsa24_s1_normal_16.mp4",
+   "label": 0,
+   "app": 6.196809419252665e-05,
+   "job": 5.102945282026298e-05
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_01.mp4",
+   "label": 1,
+   "app": 0.99762534622103,
+   "job": 0.9970304121116618
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_02.mp4",
+   "label": 1,
+   "app": 0.9814306245804224,
+   "job": 0.9765877243362661
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_03.mp4",
+   "label": 1,
+   "app": 0.9639458907538433,
+   "job": 0.9756622751570957
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_04.mp4",
+   "label": 1,
+   "app": 0.9965510546053133,
+   "job": 0.9957212723664027
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_05.mp4",
+   "label": 1,
+   "app": 0.21925235779273175,
+   "job": 0.33673975982475746
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_06.mp4",
+   "label": 1,
+   "app": 0.9940747616076989,
+   "job": 0.991271398790467
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_07.mp4",
+   "label": 1,
+   "app": 0.8578609271385716,
+   "job": 0.9096501591809087
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_08.mp4",
+   "label": 1,
+   "app": 0.01769268865426794,
+   "job": 0.022607923119902004
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_09.mp4",
+   "label": 1,
+   "app": 0.03832909124866888,
+   "job": 0.02509767067359579
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_10.mp4",
+   "label": 1,
+   "app": 0.9938686585816207,
+   "job": 0.9929216830029796
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_11.mp4",
+   "label": 1,
+   "app": 0.9992282955996564,
+   "job": 0.999362311679742
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_12.mp4",
+   "label": 1,
+   "app": 0.9964126615648494,
+   "job": 0.9968516257711654
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_13.mp4",
+   "label": 1,
+   "app": 0.8091559472008192,
+   "job": 0.7987554413844045
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_14.mp4",
+   "label": 1,
+   "app": 0.9972869730569354,
+   "job": 0.9973337472098209
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_15.mp4",
+   "label": 1,
+   "app": 0.9811443927886007,
+   "job": 0.9812626918232179
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_16.mp4",
+   "label": 1,
+   "app": 0.9988742746455147,
+   "job": 0.9989614237859371
+  },
+  {
+   "clip": "test/gmdcsa24_s4_fall_17.mp4",
+   "label": 1,
+   "app": 0.2055895430131975,
+   "job": 0.26428692219795513
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_01.mp4",
+   "label": 0,
+   "app": 0.0011359714670824454,
+   "job": 0.0009642454973844811
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_02.mp4",
+   "label": 0,
+   "app": 0.0010741409855529534,
+   "job": 0.0012938404617426522
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_03.mp4",
+   "label": 0,
+   "app": 0.0007137511224117987,
+   "job": 0.0011572250004280463
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_04.mp4",
+   "label": 0,
+   "app": 0.0023926083486147135,
+   "job": 0.0032063266455238755
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_05.mp4",
+   "label": 0,
+   "app": 0.0385707365818355,
+   "job": 0.0421357452828896
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_06.mp4",
+   "label": 0,
+   "app": 0.012974999229224394,
+   "job": 0.014106136303091021
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_07.mp4",
+   "label": 0,
+   "app": 0.009154107479012004,
+   "job": 0.010204029303687362
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_08.mp4",
+   "label": 0,
+   "app": 0.01013302515317229,
+   "job": 0.01042965341384417
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_09.mp4",
+   "label": 0,
+   "app": 0.0029222532880790715,
+   "job": 0.0028774469384774018
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_10.mp4",
+   "label": 0,
+   "app": 0.061242286120930065,
+   "job": 0.06587618294321664
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_11.mp4",
+   "label": 0,
+   "app": 0.004561647973682458,
+   "job": 0.0056197783657705
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_12.mp4",
+   "label": 0,
+   "app": 0.0024312412791337745,
+   "job": 0.0026747492538405724
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_13.mp4",
+   "label": 0,
+   "app": 0.000274084269744436,
+   "job": 0.0002598460696164283
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_14.mp4",
+   "label": 0,
+   "app": 0.0006492782235729237,
+   "job": 0.000673552698123739
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_15.mp4",
+   "label": 0,
+   "app": 0.016085315103324106,
+   "job": 0.013387181894212704
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_16.mp4",
+   "label": 0,
+   "app": 0.29223936316032245,
+   "job": 0.4068717573269251
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_17.mp4",
+   "label": 0,
+   "app": 0.0014318907837148685,
+   "job": 0.001339692905512071
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_18.mp4",
+   "label": 0,
+   "app": 0.010149096146175512,
+   "job": 0.011157609519380138
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_19.mp4",
+   "label": 0,
+   "app": 0.0025317897824812126,
+   "job": 0.002995804355041563
+  },
+  {
+   "clip": "test/gmdcsa24_s4_normal_20.mp4",
+   "label": 0,
+   "app": 0.0075383458308448965,
+   "job": 0.008648359006501443
+  }
+ ]
+}
