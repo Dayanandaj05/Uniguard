@@ -172,3 +172,8 @@ over the same datasets. The picked variant's final model replaces the live keypo
 on CAUCAFall and GMDCSA24 subjects 1 and 4 (development) at the threshold from all three datasets' normals, it catches
 10 points more with no more false alarms (or 10 points fewer false alarms and no fewer caught), and flags no more MEVA
 check-camera videos than the live model. A run the time limit cuts off is left out and said so.
+
+## S6-C. Theft by zero-shot CLIP (rule written before any score)
+No training. Frozen CLIP ViT-B/16, 8 frames a clip; a clip's score is the highest frame probability of the theft
+sentences against the ordinary-shopping sentences (both fixed in `scripts/mission_clip_theft.py` before the run).
+MNNIT, development. Worth building only if AUC >= 0.75; otherwise recorded and dropped.
