@@ -1,0 +1,119 @@
+"""Objects left behind and objects removed, from a fixed camera.
+
+The camera keeps a reference picture of the empty scene. Pixels that differ from it, are not covered by a person,
+and stay different for long enough form a region. Whether something appeared or disappeared is decided by where
+the outline is: a new object draws edges in the current picture, a removed one in the reference picture.
+"""
+from __future__ import annotations
+
+from typing import Iterable
+
+import cv2
+import numpy as np
+
+from src.rules.people import Event
+
+WIDTH = 384  # work size: small enough to be cheap, large enough for a bag seen from a ceiling camera
+
+
+class StaticObjects:
+    def __init__(self, left_s: float | None, removed_s: float | None, warmup_s: float = 4.0,
+                 min_area: float = 0.0006, max_area: float = 0.08, diff: int = 28, adapt_s: float = 120.0) -> None:
+        self.left_s, self.removed_s, self.warmup_s = left_s, removed_s, warmup_s
+        self.min_area, self.max_area = min_area, max_area  # fractions of the picture
+        self.diff, self.adapt_s = diff, adapt_s
+        self.ref: np.ndarray | None = None  # float32 grey reference
+        self.age: np.ndarray | None = None  # seconds each pixel has been different
+        self.near: np.ndarray | None = None  # seconds since a person was on the pixel
+        self.start: float | None = None
+        self.last = 0.0
+        self.reported: list[tuple[int, int, int, int]] = []
+
+    def reset(self) -> None:
+        self.ref = self.age = self.near = self.start = None
+        self.reported = []
+
+    def step(self, t: float, frame: np.ndarray, boxes: Iterable[tuple]) -> list[Event]:
+        """`frame` BGR; `boxes` of the people on it, in its pixels."""
+        scale = WIDTH / frame.shape[1]
+        grey = cv2.cvtColor(cv2.resize(frame, (WIDTH, round(frame.shape[0] * scale)),
+                                       interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+        grey = cv2.GaussianBlur(grey, (3, 3), 0).astype(np.float32)
+        person = np.zeros(grey.shape, bool)
+        for x0, y0, x1, y1 in boxes:
+            pad = 0.1 * max(x1 - x0, y1 - y0)
+            person[max(0, int((y0 - pad) * scale)):int((y1 + pad) * scale) + 1,
+                   max(0, int((x0 - pad) * scale)):int((x1 + pad) * scale) + 1] = True
+        if self.ref is None or self.ref.shape != grey.shape:
+            self.reset()
+            self.ref, self.start = grey.copy(), t
+            self.age, self.near, self.last = np.zeros(grey.shape, np.float32), np.full(grey.shape, 1e3, np.float32), t
+            return []
+        dt = min(max(t - self.last, 0.0), 1.0)
+        self.last = t
+        if t - self.start < self.warmup_s:  # learn the scene, around whoever is in it
+            self.ref[~person] += 0.2 * (grey - self.ref)[~person]
+            return []
+        # a light change shifts the whole picture: compare after removing the common shift
+        shift = float(np.median((grey - self.ref)[~person])) if (~person).any() else 0.0
+        changed = np.abs(grey - self.ref - shift) > self.diff
+        self.age[changed & ~person] += dt
+        self.age[~changed & ~person] = np.maximum(self.age[~changed & ~person] - 2 * dt, 0)
+        self.near += dt
+        self.near[person] = 0.0
+        quiet = ~changed & ~person  # follow slow light changes, never absorbing a candidate
+        self.ref[quiet] += min(dt / self.adapt_s, 1.0) * (grey - self.ref)[quiet]
+        return self._regions(t, grey, scale)
+
+    def _regions(self, t: float, grey: np.ndarray, scale: float) -> list[Event]:
+        limits = [s for s in (self.left_s, self.removed_s) if s is not None]
+        if not limits:
+            return []
+        mask = (self.age >= min(limits)).astype(np.uint8)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        n, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+        events, area = [], mask.size
+        live = []
+        for i in range(1, n):
+            x, y, w, h, size = (int(v) for v in stats[i])
+            if not self.min_area * area <= size <= self.max_area * area:
+                continue
+            region = labels == i
+            if np.median(self.near[region]) < 2.0:
+                continue  # somebody is still standing by it
+            box = (x, y, x + w, y + h)
+            live.append(box)
+            if any(_overlap(box, r) > 0.3 for r in self.reported):
+                continue
+            kind = "left" if self._appeared(region, grey) else "removed"
+            limit = self.left_s if kind == "left" else self.removed_s
+            if limit is None or float(np.median(self.age[region & (mask > 0)])) < limit:
+                continue
+            self.reported.append(box)
+            what = "An unattended object has appeared" if kind == "left" else "Something that was there has gone"
+            events.append(Event(kind, "", "", t, f"{what} and stayed so for {limit:.0f} s",
+                                tuple(v / scale for v in box)))
+        # forget regions that returned to normal, so the same place can alert again
+        self.reported = [r for r in self.reported if float((self.age[r[1]:r[3], r[0]:r[2]] > 1.0).mean()) > 0.15
+                         or any(_overlap(r, b) > 0.3 for b in live)]
+        return events
+
+    def _appeared(self, region: np.ndarray, grey: np.ndarray) -> bool:
+        """True if the region's outline is stronger in the current picture than in the reference."""
+        m = region.astype(np.uint8)
+        outline = (cv2.dilate(m, np.ones((5, 5), np.uint8)) - cv2.erode(m, np.ones((5, 5), np.uint8))).astype(bool)
+
+        def edges(img: np.ndarray) -> float:
+            gx, gy = cv2.Sobel(img, cv2.CV_32F, 1, 0), cv2.Sobel(img, cv2.CV_32F, 0, 1)
+            return float(np.hypot(gx, gy)[outline].mean())
+
+        return edges(grey) >= edges(self.ref)
+
+
+def _overlap(a: tuple, b: tuple) -> float:
+    w = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    h = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = w * h
+    smallest = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+    return inter / smallest if smallest else 0.0
