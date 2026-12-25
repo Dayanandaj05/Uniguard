@@ -182,3 +182,9 @@ MNNIT, development. Worth building only if AUC >= 0.75; otherwise recorded and d
 alarms (`outputs/mission/clip_theft_mnnit.json`). Better than the pose anomaly (0.61) and the supervised person model,
 and it used no training and one fixed set of sentences. The sentences were not tuned afterwards. One staged lab shop, so
 even this figure says little about another shop.
+
+**S4-V part 1 result (leave one dataset out, `outputs/mission/fall_video_lodo.json`).** All 14 runs finished. Le2i is
+missing from the training and the comparison: its windows process died with a decoder crash (exit -6) and this was only
+noticed after training. So two held-out groups (MCFD; UR+GMDCSA), and the `lodo_*_le2i` runs equal the final models.
+Mean recall / false alarms: full frame 0.81 / 0.06, person crop 0.84 / 0.11, both 0.87 / 0.10. Picked: both.
+Without OF-Syn: 0.80 / 0.45. OF-Syn helps clearly (mostly by cutting false alarms).

@@ -1,0 +1,196 @@
+{
+ "data_source": "leave-one-dataset-out window scores of scripts/mission_fall_train.py (Le2i, MCFD, UR+GMDCSA)",
+ "budget": 0.1,
+ "runs_found": [
+  "final_crop",
+  "final_full",
+  "lodo_crop_le2i",
+  "lodo_crop_mcfd",
+  "lodo_crop_small",
+  "lodo_full_le2i",
+  "lodo_full_mcfd",
+  "lodo_full_small",
+  "nosyn_crop_le2i",
+  "nosyn_crop_mcfd",
+  "nosyn_crop_small",
+  "nosyn_full_le2i",
+  "nosyn_full_mcfd",
+  "nosyn_full_small"
+ ],
+ "results": {
+  "lodo_full": {
+   "per_dataset": {
+    "mcfd": {
+     "videos": 192,
+     "falls": 184,
+     "threshold": 0.8517680000000001,
+     "auc": 0.9048913043478262,
+     "caught": 0.7065217391304348,
+     "false_alarms": 0.0
+    },
+    "small": {
+     "videos": 161,
+     "falls": 75,
+     "threshold": 0.6824150000000001,
+     "auc": 0.9615503875968993,
+     "caught": 0.92,
+     "false_alarms": 0.12790697674418605
+    }
+   },
+   "mean": {
+    "auc": 0.9332208459723628,
+    "caught": 0.8132608695652175,
+    "false_alarms": 0.06395348837209303
+   },
+   "meva_check_videos_flagged": {
+    "mcfd": 0,
+    "small": 0
+   }
+  },
+  "lodo_crop": {
+   "per_dataset": {
+    "mcfd": {
+     "videos": 192,
+     "falls": 184,
+     "threshold": 0.8762640000000002,
+     "auc": 0.9408967391304348,
+     "caught": 0.7228260869565217,
+     "false_alarms": 0.0
+    },
+    "small": {
+     "videos": 161,
+     "falls": 75,
+     "threshold": 0.41211600000000004,
+     "auc": 0.9462015503875969,
+     "caught": 0.96,
+     "false_alarms": 0.22093023255813954
+    }
+   },
+   "mean": {
+    "auc": 0.9435491447590159,
+    "caught": 0.8414130434782608,
+    "false_alarms": 0.11046511627906977
+   },
+   "meva_check_videos_flagged": {
+    "mcfd": 0,
+    "small": 2
+   }
+  },
+  "lodo_both": {
+   "per_dataset": {
+    "mcfd": {
+     "videos": 192,
+     "falls": 184,
+     "threshold": 0.8412067566921149,
+     "auc": 0.9368206521739131,
+     "caught": 0.7608695652173914,
+     "false_alarms": 0.0
+    },
+    "small": {
+     "videos": 161,
+     "falls": 75,
+     "threshold": 0.4631975628483231,
+     "auc": 0.958139534883721,
+     "caught": 0.9733333333333334,
+     "false_alarms": 0.20930232558139536
+    }
+   },
+   "mean": {
+    "auc": 0.947480093528817,
+    "caught": 0.8671014492753624,
+    "false_alarms": 0.10465116279069768
+   },
+   "meva_check_videos_flagged": {
+    "mcfd": 0,
+    "small": 0
+   }
+  },
+  "nosyn_full": {
+   "per_dataset": {
+    "mcfd": {
+     "videos": 192,
+     "falls": 184,
+     "threshold": 0.6329570000000001,
+     "auc": 0.841711956521739,
+     "caught": 0.44021739130434784,
+     "false_alarms": 0.0
+    },
+    "small": {
+     "videos": 161,
+     "falls": 75,
+     "threshold": 0.027092000000000005,
+     "auc": 0.8393798449612403,
+     "caught": 0.9733333333333334,
+     "false_alarms": 0.8488372093023255
+    }
+   },
+   "mean": {
+    "auc": 0.8405459007414897,
+    "caught": 0.7067753623188406,
+    "false_alarms": 0.42441860465116277
+   },
+   "meva_check_videos_flagged": {
+    "mcfd": 0,
+    "small": 0
+   }
+  },
+  "nosyn_crop": {
+   "per_dataset": {
+    "mcfd": {
+     "videos": 192,
+     "falls": 184,
+     "threshold": 0.4795650000000001,
+     "auc": 0.9130434782608696,
+     "caught": 0.6739130434782609,
+     "false_alarms": 0.0
+    },
+    "small": {
+     "videos": 161,
+     "falls": 75,
+     "threshold": 0.009003000000000002,
+     "auc": 0.9376744186046512,
+     "caught": 1.0,
+     "false_alarms": 0.9302325581395349
+    }
+   },
+   "mean": {
+    "auc": 0.9253589484327605,
+    "caught": 0.8369565217391304,
+    "false_alarms": 0.46511627906976744
+   },
+   "meva_check_videos_flagged": {
+    "mcfd": 0,
+    "small": 6
+   }
+  },
+  "nosyn_both": {
+   "per_dataset": {
+    "mcfd": {
+     "videos": 192,
+     "falls": 184,
+     "threshold": 0.5638591636640607,
+     "auc": 0.9103260869565217,
+     "caught": 0.6032608695652174,
+     "false_alarms": 0.0
+    },
+    "small": {
+     "videos": 161,
+     "falls": 75,
+     "threshold": 0.01565629052361263,
+     "auc": 0.9044961240310078,
+     "caught": 1.0,
+     "false_alarms": 0.9069767441860465
+    }
+   },
+   "mean": {
+    "auc": 0.9074111054937648,
+    "caught": 0.8016304347826086,
+    "false_alarms": 0.45348837209302323
+   },
+   "meva_check_videos_flagged": {
+    "mcfd": 0,
+    "small": 1
+   }
+  }
+ }
+}

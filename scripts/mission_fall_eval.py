@@ -50,8 +50,8 @@ def judge(per_fold: dict[str, dict]) -> dict:
     """Recall and false alarms of each held-out dataset at the threshold the other datasets give."""
     rows, meva = {}, {}
     for fold, names in FOLDS.items():
-        if fold not in per_fold:
-            continue
+        if fold not in per_fold or not any(d in names for d, _ in per_fold[fold]):
+            continue  # a dataset that never reached the windows job cannot be held out
         others = np.array([s for f, v in per_fold.items() if f != fold
                            for (d, _), (y, s) in v.items() if d in FOLDS[f] and y == 0])
         t = threshold_at(others)
