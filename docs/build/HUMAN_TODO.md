@@ -1,5 +1,9 @@
 # Things only Daya can do
 
+Data access requests (Sprint 1; neither blocks the build): MSAD (theft and anomaly videos, gated on
+https://huggingface.co/datasets/Liyun1009/MSAD with a college email) and CCTV-Fights
+(https://rose1.ntu.edu.sg/dataset/cctvFights/, release agreement). Both would give locked sets now missing.
+
 New on 25 Dec (details in MORNING.md): (a) decide whether to switch on the new fall model; (b) back up
 `weights/night/fall_tcn.joblib`; (c) filming your own falls (item 4) is now the most useful thing left, because the
 sets on this Mac have all been looked at.

@@ -1,0 +1,13 @@
+name,url,licence,where_licence_was_read,classes,size,places,real_or_simulated,credit,use
+CAVIAR,https://homepages.inf.ed.ac.uk/rbf/CAVIARDATA1/,CC BY-SA,dataset page,"walk, browse, rest, slump, fall, left bag, meet, fight",80 videos,"INRIA lobby; Lisbon shopping centre",real (acted),EC Funded CAVIAR project IST 2001 37540,"locked: zones, loiter, objects"
+HARE,https://zenodo.org/records/24432867,CC BY 4.0,Zenodo record and README,"fall, getting down, getting up, sit, walk",5738 clips / 12.6 GB,4 fixed cameras,real (acted),HARE authors (BRAC University),locked: falls
+MEVA,https://gitlab.kitware.com/meva/meva-data-repo,CC BY 4.0,repository LICENSE and paper,"everyday activity; door entry, sit, stand, pick up, put down",29 cameras,school/bus/hospital/admin,real (scripted),Kitware and IARPA,"tune, train normals, locked false alarms"
+EDF+OCCU,https://zenodo.org/records/15494102,CC BY 4.0,Zenodo API record,"falls (also hidden falls), activities",26.9 GB,1 lab,real (acted),Zhang et al.,train: falls
+PoseLift,https://github.com/TeCSAR-UNCC/PoseLift,Apache-2.0 repository; contact for licensing,repository README,"shoplifting, normal (pose only)",155 videos,1 US store,real (staged thefts and normal),TeCSAR UNC Charlotte,"research test only: theft, pose models"
+MNNIT Shoplifting,https://data.mendeley.com/datasets/r3yjf35hzr/1,CC BY 4.0,Mendeley record,"shoplifting, normal",182 clips,1 lab shop,real (acted),CV Lab MNNIT Allahabad,development only (seen)
+MCFD,https://www.iro.umontreal.ca/~labimage/Dataset/,not stated on pages found,used in the night run,"falls, activities",192 videos,1 room 8 cameras,real (acted),Auvinet et al.,train only (already used); not for release
+OmniFall labels and OF-Syn,https://huggingface.co/datasets/simplexsigil2/omnifall,CC BY-NC-SA 4.0 (card),dataset card,16 activity classes,12000 synthetic videos,synthetic,simulated (generated),OmniFall authors,train: falls (research)
+URFD,https://fenix.ur.edu.pl/~mkepski/ds/uf.html,CC BY-NC-SA 4.0,dataset page,"falls, activities",70 sequences,1 room,real (acted),Kwolek and Kepski,train (already used)
+GMDCSA24,https://zenodo.org/records/13354453,CC BY 4.0,Zenodo record,"falls, activities",160 clips,3 homes,real (acted),Alam et al.,"subjects 2,3 train; 1,4 tune"
+CAUCAFall,https://data.mendeley.com/datasets/7w7fccy7ky,CC BY 4.0,Mendeley record,"falls, activities",100 videos,1 room,real (acted),Guerrero et al.,tune only
+Le2i,https://www.kaggle.com/datasets/tuyenldvn/falldataset-imvia,CC BY-NC-SA 3.0,third-party table,"falls, activities",190 videos,4 scenes,real (acted),Charfi et al.,train (research only)
