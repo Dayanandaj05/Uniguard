@@ -1,0 +1,63 @@
+{
+ "data_source": "fall_windows/summary.json and scene_live/s2.json; clips treated as independent",
+ "falls_cauca_live": {
+  "recall": 0.66,
+  "recall_ci95": [
+   0.522,
+   0.776
+  ],
+  "false_alarm_rate": 0.28,
+  "false_alarm_rate_ci95": [
+   0.175,
+   0.417
+  ],
+  "positive": 50,
+  "negative": 50,
+  "accuracy": 0.69
+ },
+ "falls_cauca_new": {
+  "recall": 0.86,
+  "recall_ci95": [
+   0.738,
+   0.93
+  ],
+  "false_alarm_rate": 0.0,
+  "false_alarm_rate_ci95": [
+   0.0,
+   0.071
+  ],
+  "positive": 50,
+  "negative": 50,
+  "accuracy": 0.93
+ },
+ "suspicious_person": {
+  "recall": 0.5492957746478874,
+  "recall_ci95": [
+   0.434,
+   0.66
+  ],
+  "false_alarm_rate": 0.025,
+  "false_alarm_rate_ci95": [
+   0.004,
+   0.129
+  ],
+  "positive": 71,
+  "negative": 40,
+  "accuracy": 0.7027027027027027
+ },
+ "suspicious_scene": {
+  "recall": 0.9154929577464789,
+  "recall_ci95": [
+   0.828,
+   0.961
+  ],
+  "false_alarm_rate": 0.025,
+  "false_alarm_rate_ci95": [
+   0.004,
+   0.129
+  ],
+  "positive": 71,
+  "negative": 40,
+  "accuracy": 0.9369369369369369
+ }
+}
