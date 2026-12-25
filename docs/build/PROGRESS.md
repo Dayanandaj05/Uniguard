@@ -1,8 +1,8 @@
 # Progress (mission, branch `mission`)
-Updated: 25 Dec 14:00
+Updated: 25 Dec 18:10
 
-- **Sprint:** 2 (behaviour rules); Sprint 4 data preparation running alongside
-- **Last result:** Sprint 1 done: locked sets committed before any training (falls HARE, zones CAVIAR Lisbon)
-- **Running:** Kaggle CPU kernel cutting fall training windows; CAVIAR download
-- **Problems:** no unused real theft video set exists with a clear licence; violence has no new locked set
-- **Next:** rule detectors and zone editor, then fall video-model training on Kaggle GPU
+- **Sprint:** 4 (falls, training on Kaggle); parts of 5, 6 and 7 done alongside
+- **Last result:** violence retrained: 77% of fights Critical at 1% false alarms (was 53%), cross-validation
+- **Running:** fall video-model training (Kaggle GPU); simulated fall rendering
+- **Problems:** theft detection stays weak (AUC 0.61); object rules give about 22 false alerts an hour
+- **Next:** score the fall models, then the remaining sprints
