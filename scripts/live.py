@@ -113,7 +113,8 @@ def main() -> None:
             sys.exit("error: --no-ui needs a --source")
         engine = build(a, cfg)
     except (FileNotFoundError, ValueError) as exc:
-        sys.exit(redact_paths(f"error: {exc}"))
+        missing = getattr(exc, "filename", None)
+        sys.exit(redact_paths(f"error: no such file: {missing}" if missing else f"error: {exc}"))
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())

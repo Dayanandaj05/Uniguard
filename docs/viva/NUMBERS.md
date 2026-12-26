@@ -13,6 +13,7 @@ results in `docs/build/FINAL_RESULTS.md`, 26 Dec). Quote these first.
 | Zones | "In a shopping centre it had never seen, 87% of 432 zone entries and 81% of 74 long stays were caught, with 69 and 40 false alerts an hour. Useful in quiet places, too noisy in busy ones." | outputs/mission/locked_lisbon.json |
 | Objects | "2 of 4 bags left behind and the 1 removed bag were caught, with 4 other alerts in 4 minutes. Too few events for a percentage." | outputs/mission/locked_bags.json |
 | Theft | "It does not work in a new shop. The per-person model caught none of 182 staged clips, and five other attempts did not carry over. It is experimental and off." | outputs/experiments/2026-12-25_locked/shop.json; EXPERIMENTS.md S6 |
+| Stability | "It ran for 6 hours without stopping. I injected 12 faults, such as a lost camera, and it recovered from all of them. Memory did not grow." On recorded footage, not a camera. | outputs/mission/soak_6h.json |
 | What it is | "A single-camera live prototype." | |
 
 ## Older figures, still correct with their wording

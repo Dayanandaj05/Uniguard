@@ -38,11 +38,9 @@ no TODO may remain at the end.
 | F29 | Camera setup: source, zones, hours, presets | SPRINTS 7 (new) | PARTIAL | zones, hours, object times, experimental switch and Quiet/Balanced/Sensitive in the app, saved per camera (`tests/test_sensitivity.py`, `tests/test_web_browser.py`) | source is chosen on the command line; presets measured on development clips only | saved per camera; presets show measured trade-off |
 | F30 | Operator interface / dashboard | 8 M9 | PROVEN | `tests/test_web_browser.py`; 3 rounds of screenshots in the real app on 26 Dec, dark and light, 1280 and 1000 px, no browser errors | not tried by anyone but its builder | status read in 3 s; 3 screenshot rounds |
 | F31 | Demo mode with licensed clips, offline | 13 | PROVEN | `scripts/demo_mode.sh`: 11 scenes (1 simulated, 1 missed theft, false alarms named), played three times with the model hubs switched off | clips are not in git; Wi-Fi itself was not switched off | runs with Wi-Fi off |
-| F32 | Speed on this Mac | E8 | PROVEN | decision delay p95 0.65 s against a 2.0 s limit, two looped clips (S7-S) | not measured on a camera or over hours; tracker skips some frames | p95 under 2.0 s per 2.5 s step |
+| F32 | Speed on this Mac | E8 | PROVEN | decision delay p95 0.65 s against a 2.0 s limit, two looped clips (S7-S); over 6 h median 0.42 s, slowest 1.3 s; over 10.8 h of MEVA slowest 2.6 s | not measured on a camera; about 2.5% of frames skip tracking, in bursts in one busy recording | p95 under 2.0 s per 2.5 s step |
 | F33 | Evaluation: accuracy, F1, AUC, ablations, false alarms per hour | 14, 18A | PROVEN | `docs/build/PREREG_FINAL.md` committed before scoring; `docs/build/FINAL_RESULTS.md`, `docs/build/final_table.md` (`scripts/mission_final_results.py`); 10.8 h of normal footage | intervals treat clips as independent; normal footage not hand-checked | Sprint 8 complete |
-| F34 | Long-run stability | SPRINTS 8 | PARTIAL | 1.5 h run clean | 6 h never run; memory steps 2.6 to 3.5 GB | 6 h with faults, memory level |
+| F34 | Long-run stability | SPRINTS 8 | PROVEN | 6.0 h on mains power: 12 of 12 injected faults recovered, no window lost, memory 3.2 to 2.9 GB; `outputs/mission/soak_6h.json` | 6 hours, not days; not with a real camera | 6 h with faults, memory level |
 
-Memory (F34): in the runs of 24 and 25 Dec the process rises in steps during the first ten minutes (when the alert,
-heatmap and evidence paths first run) and then holds: 3.45 to 3.47 GB from minute 25 to 89 in one run; another swung
-between 2.1 and 3.8 GB and ended near 3.0 GB. MPS memory stays at 1.2 to 1.4 GB. This looks like allocator caching and
-not a leak, but only the 6-hour run can show it levels off.
+Memory (F34): it rises during the first minutes, when the alert, heatmap and evidence paths first run, and then falls
+slowly: hourly averages 3.18, 3.08, 3.03, 3.01, 2.93, 2.86 GB (`cache/soak/20261226-195055/minutes.jsonl`). No leak shows.

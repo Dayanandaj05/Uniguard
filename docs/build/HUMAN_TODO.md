@@ -1,6 +1,6 @@
 # Things only Daya can do
 
-## Now (26 Dec, final version; the older list below is kept for its instructions)
+## Now (27 Dec, final version; the older list below is kept for its instructions)
 1. **Decide on the fall model.** Now live: 58% caught, 21% false alarms on 5,739 CCTV clips. The other one: 51% and 5%, but
    on hand-held accident videos 84% and 27% against 64% and 25%. The build left the default alone. To try the other:
    `scripts/live.sh --models configs/demo_falls_video.yaml --source ...`.
@@ -13,7 +13,7 @@
 6. **Confirm the old Kaggle token was revoked** (it was once pasted into a chat).
 7. **Check the licences** marked "not recorded" in `DATA_SOURCES.csv` (UCF-Crime, Surveillance Camera Fight) before you
    publish clips or weights.
-8. Item 7 of the older list (6-hour test) is run by the build in the night of 26 Dec; FINAL_RESULTS.md says how it ended.
+8. Nothing to do for item 7 of the older list: the 6-hour test ran in the night of 26 Dec and passed (FINAL_RESULTS.md).
 
 ## Older list
 Data access requests (Sprint 1; neither blocks the build): MSAD (theft and anomaly videos, gated on

@@ -62,3 +62,22 @@ six demo clips give the same scores and alerts as before with both model sets (0
 weights were not fetched. Fixed with a check that the file is the frozen one; relaunched as `m-hare2` and `m-oops2`.
 L7 starts while its last files are still downloading; the runner now ignores half-written files. Order of play and
 scoring are unaffected.
+
+**Stability, 6 hours.** 6.0 hours on 27 Dec, on mains power, with nothing heavy beside it (`outputs/mission/soak_6h.json`): ended cleanly. 12 faults
+were injected (camera lost, frozen picture, crashed worker, nearly full storage; three of each) and all 12 recovered, in
+9.2 s at most. Memory fell from 3.2 to 2.9 GB on average (peak 3.6 GB), so no leak shows. A decision takes 0.42 s
+(median) after the window ends, the same at the start and at the end; the slowest took 1.3 s. No window was lost.
+About 2.5% of the frames (16,421) skipped tracking. They come in bursts at the same places of one recording (MEVA
+G421), where tracking takes 50 to 75 ms a frame, probably because more people are in view (not checked). The scoring
+of windows was not affected. Limit: a scene that stays that busy would lose tracking frames all the time.
+Staged events put between the normal footage: 35 of 35 fights and 35 of 36 falls raised an alert. The missed fall ended one
+second before a planned camera cut. These are the same few demo clips repeated, so this shows steadiness, not accuracy.
+The normal footage (0.63 h, replayed) gave 2 fall alerts and 1 silent Watch note; 10.8 h (L7) is the figure to use.
+
+**Every control, in the real app** (`scripts/mission_controls.py`, `outputs/mission/controls.json`): 48 checks in a headless
+browser with the frozen models, 0 failed. The first run showed 5 failures; all 5 were the test script using a
+function the app's security policy forbids. By looking at the screens, five wording faults were found and
+fixed: a missing model file gave a technical message; the Performance introduction said all sets had been used before; the sensitivity figures did not say they come from development
+clips; the heatmap switch did not say it shows for about ten seconds only; the blur switch did not say that it covers
+only people being followed. No model, threshold or scoring code changed.
+
