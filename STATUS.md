@@ -1,5 +1,10 @@
 # UniGuard status
-Updated: 2026-12-23 (live build started). Keep this short: newest results first; move finished items to DONE.
+Updated: 2026-12-27 (mission finished). Keep this short: newest results first; move finished items to DONE.
+
+MISSION FINISHED 27 DEC (branch `mission`, tag `mission-final`; read `docs/build/OUTCOME.md` first). NEXT: report and slides; then the list at the top of `docs/build/HUMAN_TODO.md`. This supersedes every older line below.
+- Version in use: `configs/demo_mission.yaml`; start with `scripts/demo_mode.sh --loop` or `scripts/live.sh --source ...`. Violence model retrained without label smoothing; theft detection off; zone, stay, hours and object rules added.
+- Final figures, scored once on footage kept aside (`docs/build/FINAL_RESULTS.md`, `docs/build/final_table.md`): violence 86% / 2% false alarms (300 CCTV clips); falls 58% / 21% (5,739 CCTV clips) and 64% / 25% (818 accident videos), targets missed; 1.9 false alerts an hour (10.8 h, MEVA); zone entries 87% but 69 false an hour. RWF-2000 and all these sets are used up.
+- 6-hour run passed (12 of 12 faults recovered). Function status, one row each: `docs/build/FUNCTIONS.md`. Quotable figures: `docs/viva/NUMBERS.md`. No footage from Daya's own camera was tested.
 
 NIGHT OF 24-25 DEC (branch `night`, tag `night-best`; summary `docs/build/MORNING.md`, experiments `docs/build/EXPERIMENTS.md`): live models unchanged. Never-used sets, scored once: violence 88% caught / 2% false alarms (300 clips), falls on real accidents 64% / 25% (818), suspicious 0% caught on another shop (182). Optional switches: new fall model (`configs/demo_falls.yaml`, CAUCAFall 86% / 0% vs 66% / 28%, not adopted), scene model (`configs/demo_scene.yaml`, not adopted). This supersedes the older "NEXT" lines: report and slides are next.
 
