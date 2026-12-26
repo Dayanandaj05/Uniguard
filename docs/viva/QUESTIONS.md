@@ -1,48 +1,47 @@
 # 25 likely questions, with honest answers
 
-1. **What is the contribution?** Integration: three behaviour types in one explainable, live pipeline on a laptop, with
-   evidence per alert and measured errors. No new algorithm is claimed.
-2. **Violence went from 75% to 96%. What changed?** The model. The 75% is paper 1's design (MobileNetV2-BiLSTM with
-   attention). The 96% is a VideoMAE video transformer, pretrained on Kinetics and fine-tuned on RWF-2000 training
-   clips. Same 400 test clips.
-3. **Did the context-aware attention (CATA) cause the gain?** No. CATA is not in the 96% model at all. On the same test
-   set CATA (AUC 0.873) was no better than the same network without it (0.874).
-4. **Was CATA useful anywhere?** On validation it scored higher (AUC 0.912 against 0.871, one seed, epoch picked on
-   validation). On the test set the difference did not hold.
-5. **Is the 96% on unseen data?** The model never trained on those clips, but the RWF-2000 test set had been read
-   several times before (16, 18, 20 and 23 Dec). It is not a fresh test.
-6. **Is there leakage?** 15 test clips share content with training clips (the dataset has duplicates across its
-   split). Without them accuracy is 95.8% instead of 96.0%.
-7. **Is it better than the published 94%?** One dataset, one read, a reused test set: we do not claim that.
-8. **Why is paper 1's 97% so much higher than your reproduction?** It is reported on RLVS; our 75% is on RWF-2000
-   surveillance footage. Our own RLVS split gives about 96%; the splits differ.
-9. **How good is fall detection really?** Judged in 5-second windows as the camera view does: 66% of falls caught with
-   28% false alarms on CAUCAFall (100 clips). Judged on whole clips the same model gives 60% and 6%.
-10. **Why two numbers for falls?** A 10-second clip has about three windows; any one of them can raise an alert, so both
-    catches and false alarms go up. The windowed figure is what a user would see.
-11. **You had a 96% fall model. Why not use it?** That was leave-one-subject-out in the same rooms. On normal
-    surveillance footage it flagged 106 of 136 people.
-12. **Did you try to fix that?** Yes, with real footage as negatives, a quality check and a confirmation over time.
-    The best candidate had 4% false alarms but caught only 32%, so the rule said keep the live model.
-13. **How many false alarms per hour?** On 0.67 h of normal footage: no violence or fall alarms, 2 posture alerts
-    (3 an hour) and 2 suspicious "watch" marks (3 an hour). That is little footage: 0 in 0.67 h is compatible with
-    about 4.5 an hour.
-14. **Is it real time?** For one 720p camera with few people: decision 0.7 s (95th percentile) after a window ends.
-    Crowded scenes are slower; in one crowded video tracking dropped 22% of frames.
-15. **How long after a fight starts is the alert?** Violence needs two windows in a row: up to about 5 s plus the delay.
-16. **How does suspicious detection perform?** About half of crime videos caught (52% recall, 2.5% false alarms on 111
-    validation videos). So it only says "watch".
-17. **Who is the person named in an alert?** For violence, a guess from where people moved. In a crowd it may name
-    nobody or the wrong person. It is labelled "heuristic attribution".
-18. **Does it recognise faces or gender?** No. No face recognition or identity. Gender was left out on purpose.
-19. **What happens if the camera stops?** The screen says offline, frozen, black or late; it never shows normal. It
-    reconnects by itself.
-20. **Does the operator's "false alarm" button improve the model?** No. It is only recorded.
-21. **Where does the data go?** Everything stays on the laptop. Telegram is a dry run unless switched on.
-22. **What data did you use?** RWF-2000, UCF-Crime, UR Fall, GMDCSA24, Le2i, CAUCAFall, MEVA normal footage, RLVS.
-    Public and mostly staged; none from this campus.
-23. **What would you do next?** Film falls and normal movement on the real camera, set thresholds per camera, label
-    more normal footage, and test on a camera for days.
-24. **What are the main limitations?** One camera, one laptop; public or staged data; reused test sets; weak fall and
-    suspicious results; short false-alarm footage; not tested on a real webcam or IP camera by the build.
+Figures marked (kept aside) come from footage not used until every model and threshold was fixed
+(`docs/build/FINAL_RESULTS.md`).
+
+1. **What is the contribution?** Integration: three papers' ideas in one explainable live pipeline on a laptop, with
+   evidence per alert, simple rules for zones and objects, and errors measured on new footage. No new algorithm is claimed.
+2. **How good is violence detection?** On 300 CCTV clips from another source: 86% of fights raise at least "possible
+   violence", with 2% false alarms. The highest level, "violence", is reached for 60%, with no false alarms.
+3. **What is that model?** VideoMAE, a video transformer pretrained by others, fine-tuned on RWF-2000 training clips.
+   Paper 1's own design scores 75% on the RWF-2000 test; the VideoMAE version before the last retraining scored 96%.
+4. **Did paper 1's context-aware attention help?** Not measurably. On the RWF-2000 test it was no better than the same
+   network without it (AUC 0.873 against 0.874), although it looked better on validation.
+5. **Were those 300 clips unseen?** By this model, yes. The previous model was scored on the same set a day earlier, so
+   the set is on its second use, and 38 clips resemble training clips. Without them: 86% and 1.4%.
+6. **Why did you retrain?** The highest level was reached for only 36% of fights. It is now 60%; the aim was 70%, so missed.
+7. **Is it better than published results?** We do not claim that. Different data, different protocols.
+8. **Why is paper 1's 97% much higher than your reproduction?** It is reported on RLVS, an easier set; our 75% is on
+   RWF-2000. On our own RLVS split we get about 96%.
+9. **How good is fall detection?** Weak in new places (kept aside): 58% caught and 21% false alarms on 5,739 CCTV clips;
+   64% and 25% on 818 videos of real accidents. The aim was 85% and 10%.
+10. **Why does it fail?** It judges body points over time. Getting up looks like falling (41% of those clips are
+    flagged). At night it catches 42% instead of 60%; the reason was not studied.
+11. **You have a second fall model. Why is it off?** On the CCTV clips it raises 5% false alarms instead of 21%, but
+    catches 51% instead of 58%. On the accident videos it catches more. The rule written before the test said the default
+    would not change on these results; switching is a decision for the owner.
+12. **You once had 96% for falls.** That was tested on other people in the same rooms. In new places it does not hold.
+13. **How many false alarms per hour?** See NUMBERS.md: about 11 hours of normal footage went through the whole app.
+14. **Is it real time?** For one 720p camera with a few people, yes: a decision usually within a second of each 5 s
+    window ending. Crowds are slower.
+15. **How long after a fight starts is the alert?** Two windows must agree: up to about 5 s plus the delay.
+16. **How does suspicious-activity detection perform?** It does not work in a new shop. The per-person model caught none
+    of 182 staged clips from another shop. Five other attempts did not carry over either. It is off by default.
+17. **Then what can it do about theft?** Rules that need no training: someone enters a marked zone, stays too long, or is
+    there outside hours. In a new place (kept aside): 87% of entries and 81% of long stays were caught.
+18. **Are the rules reliable?** They catch well but alert too often in a busy place: 69 false entry alerts and 40 false
+    stay alerts an hour in a shopping centre. The causes were not counted. They should suit quiet places better.
+19. **Object left behind?** 2 of 4 bags caught and 4 other alerts in 4 minutes. Too few events to say more.
+20. **Who is the person named in an alert?** For violence, a guess from movement, labelled "heuristic". It was never scored.
+21. **Does it recognise faces, identity or gender?** No, on purpose.
+22. **What happens if the camera stops?** The screen says offline, frozen, black or late; it never shows normal. A very
+    still scene can be mistaken for a frozen picture for a few seconds.
+23. **How do you know you did not tune on the test?** Models, thresholds and rules were committed with their file hashes
+    before scoring (`docs/build/PREREG_FINAL.md`, tag `prereg-final`). Two scoring faults were found and are written down.
+24. **What are the main limitations?** One camera, one laptop; public, mostly staged data; weak falls; no working theft
+    model; busy scenes raise too many rule alerts; never tested on the owner's own camera.
 25. **Can it be deployed?** No. It is a prototype that shows alerts to a person, who decides.
