@@ -20,6 +20,15 @@
    "threshold": 0.649966
   },
   {
+   "category": "Falls",
+   "set": "staged falls and normal movement on four CCTV cameras (HARE)",
+   "clips": 5739,
+   "recall": 0.5789980732177264,
+   "false_alarm_rate": 0.21378430121250797,
+   "threshold_key": "fall",
+   "threshold": 0.649966
+  },
+  {
    "category": "Zone entry",
    "set": "a shopping centre corridor and shop front (CAVIAR)",
    "events": 432,

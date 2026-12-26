@@ -23,6 +23,16 @@ that link a video to its annotations had not been written for them. That output 
 (`locked_lisbon_37of52.json`). The links were added, each checked against the frame count, and all 52 pre-registered
 videos scored from the same saved tracks. The full set is the result; it is the lower of the two.
 
+**L1 HARE** (`outputs/mission/locked_hare.json`; all 5,739 clips, 1,038 falls, 4 CCTV cameras, none failed).
+| Model | Caught | False alarms | Walking | Sitting | Getting up | Getting down | Day | Night |
+|---|---|---|---|---|---|---|---|---|
+| Live (keypoint forest) | 57.9% [55, 61] | 21.4% [20, 23] | 16% | 8% | 41% | 27% | 60% / 21% | 42% / 23% |
+| Optional video model (off) | 51.3% [48, 54] | 4.7% [4, 5] | 5% | 1% | 4% | 12% | 51% / 4% | 51% / 7% |
+Both miss 85% / 10%. The live model confuses getting up with falling, and weakens at night. The video model raises under
+a quarter of the false alarms for 7 points fewer falls. On hand-held OOPS videos the picture is reversed (it catches
+more, with similar false alarms), so neither is better everywhere. The default does not change, as fixed beforehand.
+Intervals treat clips as independent; clips from the same actor and camera are not, so the true ones are wider.
+
 **L2 OOPS-Fall** (`outputs/mission/locked_oops.json`; second read, 818 hand-held accident videos: 741 falls, 77 without).
 Live model: 64.2% caught [61, 68], 24.7% false alarms [16, 34]. The first read gave 64.0% and 24.7%; the model is the same.
 Optional video model (off, first read here): 84.3% caught [82, 87], 27.3% false alarms [17, 38]. It catches 20 points
