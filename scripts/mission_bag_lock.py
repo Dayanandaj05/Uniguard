@@ -28,7 +28,7 @@ CLIPS = ("LeftBag", "LeftBag_AtChair", "LeftBag_BehindChair", "LeftBag_PickedUp"
 def leaving(xml: Path) -> tuple[float, float] | None:
     """(first, last) second labelled "leaving object"."""
     at = [int(f.get("number")) / FPS for f in ET.parse(xml).getroot().iter("frame")
-          if any((c.text or "").strip() == "leaving object" for c in f.iter("context"))]
+          if any((c.text or "").strip() == "leaving object" for c in f.iter())]  # the label is a role
     return (min(at), max(at)) if at else None
 
 
@@ -53,16 +53,18 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--videos", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--alerts", type=Path, help="score the alerts saved in this earlier output; nothing is run again")
     ap.add_argument("--clips", default=",".join(CLIPS), help="other clip names, for a dry run on tuning clips")
     a = ap.parse_args()
     if a.out.exists():
         sys.exit(f"{a.out} exists: this set has been scored.")
     zones = json.loads((ROOT / "configs/cameras/caviar_inria_tune.json").read_text())[""]["zones"]
+    saved = {c["clip"]: (c["alerts"], c["seconds"]) for c in json.loads(a.alerts.read_text())["clips"]} if a.alerts else {}
     rows = []
     for name in a.clips.split(","):
         video = a.videos / f"{name}.mpg"
         truth = leaving(a.videos / video.with_suffix(".truth").read_text().strip())
-        found, seconds = alerts(video, zones)
+        found, seconds = saved[name] if saved else alerts(video, zones)
         due = None if truth is None else truth[0] + HOLD_S - 2
         good = [e for e in found if due is not None and e["t"] >= due]
         rows.append({"clip": name, "seconds": seconds, "leaving_object": truth, "alerts": found,
