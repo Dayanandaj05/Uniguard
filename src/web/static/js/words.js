@@ -20,7 +20,8 @@ export function headline(incident) {
 
 export function action(incident) {
   if (RULES[incident.module]) return RULES[incident.module][1];
-  if (incident.level === "Watch") return "Keep an eye on this person. This is not an alarm.";
+  if (incident.level === "Watch") return incident.person && incident.person !== "None"
+    ? "Keep an eye on this person. This is not an alarm." : "Keep an eye on the picture. This is not an alarm.";
   if (incident.module === "Violence") {
     return incident.level === "Critical" ? "Look at the picture now and send help."
       : "Watch the picture closely and be ready to send help.";

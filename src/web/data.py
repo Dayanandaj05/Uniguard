@@ -71,7 +71,8 @@ def performance(model_name: str, thresholds: Mapping[str, float], selection: Pat
         used.append(match[0])
     shown = [w for w in spec["in_use"] if w["category"] not in missing]
     unseen = json.loads((ROOT / spec["unseen"]).read_text())["rows"] if "unseen" in spec else []
-    return {"unseen": [r for r in unseen if abs(thresholds.get(r["threshold_key"], -1.0) - r["threshold"]) <= 0.001],
+    return {"unseen": [r for r in unseen if "threshold_key" not in r
+                       or abs(thresholds.get(r["threshold_key"], -1.0) - r["threshold"]) <= 0.001],
             "source": spec["results"],
             "in_use": [dict(rows[i], threshold=thresholds[w["threshold_key"]], as_live=_as_live(w))
                        for i, w in zip(used, shown)],

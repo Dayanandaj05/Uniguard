@@ -1,0 +1,30 @@
+{
+ "data_source": "outputs/mission/{regression_scfd,locked_*}.json, by scripts/mission_final_results.py",
+ "rows": [
+  {
+   "category": "Violence",
+   "set": "CCTV fight clips from another source (set used twice, this model once)",
+   "clips": 300,
+   "recall": 0.86,
+   "false_alarm_rate": 0.02,
+   "threshold_key": "violence_potential",
+   "threshold": 0.5
+  },
+  {
+   "category": "Zone entry",
+   "set": "a shopping centre corridor and shop front (CAVIAR)",
+   "events": 432,
+   "hours": 0.8057555555555557,
+   "recall": 0.8726851851851852,
+   "false_per_hour": 69.49998621032019
+  },
+  {
+   "category": "Loitering",
+   "set": "a shopping centre corridor and shop front (CAVIAR)",
+   "events": 74,
+   "hours": 0.8057555555555557,
+   "recall": 0.8108108108108109,
+   "false_per_hour": 39.714277834468675
+  }
+ ]
+}
