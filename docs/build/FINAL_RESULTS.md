@@ -95,3 +95,7 @@ Set-up committed before each run; described only, nothing was tuned.
   19 of 20 to 10 of 20; normal clips with an alert stayed at 2 of 20. The model was trained on these clips, so only the drop
   counts. **A dark, noisy or strongly compressed picture can halve fall detection.** On the one clip looked into, no single
   fault caused it (each alone: still detected), only several together.
+
+**Clean start.** A fresh copy of the repository (tag sprint-8) with only the files of `scripts/pack_private.py` starts demo mode with
+one command, answers after 7 seconds, raises alerts with evidence, and reviews a recording. The test showed that the
+backup script left out the model for whole recordings and the fall models of the optional modes; both were added.

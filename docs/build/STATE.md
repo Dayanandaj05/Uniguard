@@ -11,7 +11,7 @@
 Do not change models, thresholds or scoring code. Results are in docs/build/FINAL_RESULTS.md. No Kaggle job is left.
 - Done: L1 to L7, live against file, 6-hour run (outputs/mission/soak_6h.json), every control (outputs/mission/controls.json).
 - Done too: webcam-like quality (outputs/mission/webcam_quality.json, webcam_falls.json). Sprint 8 is complete (tag sprint-8).
-- Next, Sprint 9: clean start test, tag mission-final, print OUTCOME.md and pytest, push, create docs/build/DONE.
+- Sprint 9 is complete: clean start tested, tag mission-final, OUTCOME.md and docs/viva/ final. Nothing is left to run.
 
 ## Notes
 - One torch-MPS job at a time (two together hung at 0% CPU). Kaggle: keep 3 h in reserve.
