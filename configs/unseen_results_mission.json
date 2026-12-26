@@ -3,7 +3,7 @@
  "rows": [
   {
    "category": "Violence",
-   "set": "CCTV fight clips from another source (set used twice, this model once)",
+   "set": "CCTV fight clips of about 2 seconds from another source, each judged alone; a live alert needs two windows in a row (set used twice, this model once)",
    "clips": 300,
    "recall": 0.86,
    "false_alarm_rate": 0.02,

@@ -7,12 +7,11 @@
 - Sprint 5 part: Blender generator scripts/synth/, logic test on 80 clips. Sprint 6 attempt 1: pose anomaly AUC 0.61.
 - Sprint 7 part: review export, webcam/Telegram scripts, status table on the Performance screen.
 
-## Sprint 6 and 7 done (tags sprint-6, sprint-7). Sprint 8: all steps done but one (frozen: tag prereg-final)
+## Sprint 6 and 7 done (tags sprint-6, sprint-7). Sprint 8 done (frozen: tag prereg-final)
 Do not change models, thresholds or scoring code. Results are in docs/build/FINAL_RESULTS.md. No Kaggle job is left.
 - Done: L1 to L7, live against file, 6-hour run (outputs/mission/soak_6h.json), every control (outputs/mission/controls.json).
-- Running on 27 Dec 02:05: `scripts/mission_webcam_quality.py --out outputs/mission/webcam_quality.json` (log
-  cache/mission/webcam.log, resumable). Then add its result to FINAL_RESULTS.md, pytest, tag sprint-8.
-- Then Sprint 9: clean start test, tag mission-final, STATUS.md, print OUTCOME.md and pytest, push, create docs/build/DONE.
+- Done too: webcam-like quality (outputs/mission/webcam_quality.json, webcam_falls.json). Sprint 8 is complete (tag sprint-8).
+- Next, Sprint 9: clean start test, tag mission-final, print OUTCOME.md and pytest, push, create docs/build/DONE.
 
 ## Notes
 - One torch-MPS job at a time (two together hung at 0% CPU). Kaggle: keep 3 h in reserve.

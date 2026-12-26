@@ -81,3 +81,17 @@ fixed: a missing model file gave a technical message; the Performance introducti
 clips; the heatmap switch did not say it shows for about ten seconds only; the blur switch did not say that it covers
 only people being followed. No model, threshold or scoring code changed.
 
+**What the violence figures do not show.** L3 judges each clip of about 2 seconds alone: "caught" means its score passed the
+threshold. The live app alerts only when two windows in a row pass (`configs/alerts.yaml`), so its alert comes about 2.5 s
+later and a very short fight can be missed. How many was not measured. Earlier texts said these fights "raise an alert";
+that was corrected on 27 Dec. Falls alert on one window, so their figures do not have this gap.
+
+**Webcam-like picture quality.** Copies at 640x480 at most, 15 frames a second, with noise, 15% darker and strongly compressed.
+Set-up committed before each run; described only, nothing was tuned.
+- Live, 16 videos (`outputs/mission/webcam_quality.json`: the ten of the live-against-file check and six demo clips): the same
+  kinds of alert on 14. One long stay and one staged fall were lost. Violence scores moved by 0.013 at most. Fifteen of
+  the 16 have no violence or fall alert either way, so this says little about those.
+- Because a fall was lost, 40 tuning clips were compared (`outputs/mission/webcam_falls.json`): falls with an alert went from
+  19 of 20 to 10 of 20; normal clips with an alert stayed at 2 of 20. The model was trained on these clips, so only the drop
+  counts. **A dark, noisy or strongly compressed picture can halve fall detection.** On the one clip looked into, no single
+  fault caused it (each alone: still detected), only several together.

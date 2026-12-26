@@ -46,7 +46,7 @@ def main() -> None:
         r = new["models"]["VideoMAE (demo-mission)"][level]
         clips(f"Violence, {level}", scfd, "final", r)
         if level == "potential":
-            screen.append({"category": "Violence", "set": "CCTV fight clips from another source (set used twice, this model once)",
+            screen.append({"category": "Violence", "set": "CCTV fight clips of about 2 seconds from another source, each judged alone; a live alert needs two windows in a row (set used twice, this model once)",
                            "clips": r["clips"], "recall": r["recall"], "false_alarm_rate": r["false_alarm_rate"],
                            "threshold_key": "violence_potential", "threshold": r["threshold"]})
     for name, label, said in (("oops", "OOPS-Fall (home accidents, hand-held)", "real accidents filmed by hand (OOPS-Fall; second use of this set, same model)"),

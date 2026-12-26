@@ -1,9 +1,9 @@
 # Progress (mission, branch `mission`)
-Updated: 27 Dec 02:05.
+Updated: 27 Dec, morning.
 
-- **Sprint:** 8 (final proof), last step. Sprints 0 to 7 done and tagged. All seven final test sets are scored
-- **Last result:** the 6-hour run passed: 12 of 12 faults recovered, memory did not grow, no window lost
-- **Also:** 48 checks of every control in the real app, 0 failed; five misleading texts found by eye and fixed
-- **Running:** the live app on webcam-like copies of 16 videos, until about 02:30
+- **Sprint:** 9 (finish). Sprints 0 to 8 done and tagged
+- **Last result:** a dark, noisy, compressed picture halves fall detection (19 to 10 of 20 clips); violence scores hardly move
+- **Also:** 6-hour run passed (12 of 12 faults recovered); 48 checks of every control passed; 278 tests pass
+- **Corrected:** the violence figure judges short clips alone; the live app needs two windows in a row. Now said everywhere
 - **Problems:** none open
-- **Next:** tests, tag sprint-8, then the final report (Sprint 9)
+- **Next:** clean start test, tag mission-final, done

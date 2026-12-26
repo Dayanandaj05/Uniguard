@@ -5,7 +5,7 @@
    on hand-held accident videos 84% and 27% against 64% and 25%. The build left the default alone. To try the other:
    `scripts/live.sh --models configs/demo_falls_video.yaml --source ...`.
 2. **Try your own camera** (older items 2, 3 and 8). No footage from your camera was ever tested. Use branch `mission` or
-   tag `mission-final`, not `live-v2`.
+   tag `mission-final`, not `live-v2`. Use good light and a clean picture: a dark, noisy one halved fall detection.
 3. **Film your own falls and normal movement** (older item 4). This is the most useful thing left: falls are the weakest
    part that people will rely on.
 4. **One real Telegram message** (older item 9).

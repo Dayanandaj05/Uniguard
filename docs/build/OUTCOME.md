@@ -57,7 +57,7 @@ Every control and error message was also tried in the real app: 48 checks, 0 fai
 
 ## What worked, and why
 - **Training a whole video model** on fights. It learns movement, not only single pictures. Retraining without softened
-  labels let it be more certain, so the top alert level is reached for 60% of fights instead of 36%.
+  labels let it be more certain, so 60% of fight clips score above the top threshold instead of 36%.
 - **Rules for things that need no learning**: a zone, a time limit, a missing object. They work in a new place without
   training, and the reason given is exactly what fired.
 - **Fixing the plan before the test.** Models, thresholds and rules were committed with file hashes before any locked
@@ -66,9 +66,14 @@ Every control and error message was also tried in the real app: 48 checks, 0 fai
 ## What still fails, and when
 - **Falls**: getting up is taken for a fall in 41% of such clips; at night 42% of falls are caught, by day 60%. Cameras
   looking straight down fool it. One of three test cameras gave 14 of the 21 false alerts.
+- **Poor pictures**: with noise, darkness and compression together, falls caught went from 19 to 10 of 20 development clips.
+  Violence scores hardly moved, but few of those videos held a fight.
 - **The other fall model** (off): 5% false alarms instead of 21% on CCTV, but 51% caught instead of 58%.
 - **Zones and long stays** in a busy place: 69 and 40 false alerts an hour, before live mode joins repeated ones.
 - **Left objects**: 2 of 4 bags. **Theft**: five attempts learned the shop, not the act.
+- **Very short fights**: the live app alerts only after two windows in a row, about 2.5 s later. The violence figures judge
+  each 2-second clip alone, so they do not show how many short fights live mode misses. A 5-second fight clip played
+  once gave no live alert, although its score was 1.00.
 - **Violence** in ordinary fast movement at home: one demo scene shows such a false alert on purpose.
 - **A motionless scene** can be taken for a frozen picture for some seconds; those seconds are not scored.
 - **The person named** in a violence alert is a guess that was never measured.

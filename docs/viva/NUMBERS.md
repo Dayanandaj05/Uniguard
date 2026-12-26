@@ -5,8 +5,9 @@ results in `docs/build/FINAL_RESULTS.md`, 26 Dec). Quote these first.
 
 | Topic | Say exactly this | Source |
 |---|---|---|
-| Violence | "On 300 CCTV clips from another source, 86% of fights raise at least a possible-violence alert, with 2% false alarms. The top level is reached for 60% of fights, with no false alarms." If asked: it is the second use of that set, the first by this model. | outputs/mission/regression_scfd.json |
+| Violence | "On 300 CCTV clips from another source, 86% of fights score above the possible-violence threshold, with 2% false alarms. 60% score above the top threshold, with no false alarms." Add: "Each two-second clip is judged alone. The live app waits for two windows in a row, so a very short fight can be missed; that share was not measured." If asked: it is the second use of that set, the first by this model. | outputs/mission/regression_scfd.json |
 | Falls, CCTV | "On 5,739 clips from four CCTV cameras, 58% of falls are caught with 21% false alarms. My target was 85% and 10%, so falls are not solved." | outputs/mission/locked_hare.json |
+| Falls, poor picture | "When I made the picture dark, noisy and compressed, falls caught dropped from 19 to 10 of 20 clips." Development clips: quote only the drop. | outputs/mission/webcam_falls.json |
 | Falls, real accidents | "On 818 videos of real accidents, filmed by hand: 64% caught, 25% false alarms." (second read of that set, same model) | outputs/mission/locked_oops.json |
 | Fall model not in use | "A second fall model, off by default, gives 51% and 5% on the CCTV clips, and 84% and 27% on the accident videos." | same two files |
 | False alarms an hour | "In 10.8 hours of normal footage from three cameras, the whole app raised 1.9 false alerts an hour: 1.85 for falls, 0.09 for violence." The footage was not hand-checked. | outputs/mission/locked_meva_live.json |

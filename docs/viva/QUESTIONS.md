@@ -5,8 +5,9 @@ Figures marked (kept aside) come from footage not used until every model and thr
 
 1. **What is the contribution?** Integration: three papers' ideas in one explainable live pipeline on a laptop, with
    evidence per alert, simple rules for zones and objects, and errors measured on new footage. No new algorithm is claimed.
-2. **How good is violence detection?** On 300 CCTV clips from another source: 86% of fights raise at least "possible
-   violence", with 2% false alarms. The highest level, "violence", is reached for 60%, with no false alarms.
+2. **How good is violence detection?** On 300 CCTV clips from another source: 86% of fights score above the "possible
+   violence" threshold, with 2% false alarms; 60% score above the highest one, with no false alarms. Each short clip is
+   judged alone. The live app waits for two windows in a row (about 2.5 s more), so it can miss a very short fight.
 3. **What is that model?** VideoMAE, a video transformer pretrained by others, fine-tuned on RWF-2000 training clips.
    Paper 1's own design scores 75% on the RWF-2000 test; the VideoMAE version before the last retraining scored 96%.
 4. **Did paper 1's context-aware attention help?** Not measurably. On the RWF-2000 test it was no better than the same
