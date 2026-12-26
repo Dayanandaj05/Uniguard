@@ -49,7 +49,7 @@ def main() -> None:
             screen.append({"category": "Violence", "set": "CCTV fight clips from another source (set used twice, this model once)",
                            "clips": r["clips"], "recall": r["recall"], "false_alarm_rate": r["false_alarm_rate"],
                            "threshold_key": "violence_potential", "threshold": r["threshold"]})
-    for name, label, said in (("oops", "OOPS-Fall (home accidents, hand-held)", "real accidents filmed by hand (OOPS-Fall)"),
+    for name, label, said in (("oops", "OOPS-Fall (home accidents, hand-held)", "real accidents filmed by hand (OOPS-Fall; second use of this set, same model)"),
                               ("hare", "HARE (staged, 4 CCTV cameras)", "staged falls and normal movement on four CCTV cameras (HARE)")):
         d = read(NEW / f"locked_{name}.json")
         if d is None:

@@ -37,7 +37,7 @@ export const performance = () => load("screen-performance", "Performance", "/api
     row.as_live ? h("p", { class: "as-live" }, `The figures above judge each clip as a whole. Judged in 5-second windows, as the camera view does, the same model on the same clips catches ${percent(row.as_live, "recall")} and raises false alarms on ${percent(row.as_live, "false_alarm_rate")} of normal clips. Expect this, not the figures above.`) : null)),
   (p.unseen || []).length ? h("div", { class: "block" },
     h("h2", {}, "On footage kept apart from training"),
-    h("p", {}, "These models were scored once on each set, after every model and threshold was fixed. This is the better guide to a new place."),
+    h("p", {}, "Scored after every model and threshold was fixed. A set used more than once says so. This is the better guide to a new place."),
     ...p.unseen.map((row) => h("p", { class: "unseen" }, unseenText(row)))) : null,
   h("details", { class: "block" },
     h("summary", {}, "Other measured models (not in use here)"),
