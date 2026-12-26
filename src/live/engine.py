@@ -48,6 +48,7 @@ class Job:
     end: float
     frames: list[tuple[float, np.ndarray]]
     ready: float  # wall clock when the last frame of the window had arrived
+    generation: int = 0  # which unbroken stretch of the input it belongs to
     final: bool = False  # last window of a file
 
 
@@ -106,6 +107,8 @@ class Engine:
         self.input_ended = False
         self.generation = 0  # raised after a gap in the input; the tracker then starts afresh
         self._tracker_generation = 0
+        self._scored_generation = 0
+        self._scene_rules = -1  # generation whose demo-scene settings are in force
         self._processed_ts = -1.0
         self._next_jpeg = 0.0
         self._busy: set[str] = set()
@@ -231,7 +234,7 @@ class Engine:
         self._keep_jpeg(ts, frame)
         for start, end in self.clock.push(ts):
             if problem is None:
-                self.to_score.put(Job(start, end, self.frames.between(start, end), now))
+                self.to_score.put(Job(start, end, self.frames.between(start, end), now, generation=self.generation))
             else:
                 self.counts["skipped_windows"] += 1
 
@@ -261,7 +264,8 @@ class Engine:
     def _end_of_input(self) -> None:
         duration = (self._last_ts or 0.0) + 1.0 / getattr(self.source, "fps", 30.0)
         for start, end in self.clock.finish(duration) if self._last_ts is not None else []:
-            self.to_score.put(Job(start, end, self.frames.between(start, end), time.monotonic(), final=True))
+            self.to_score.put(Job(start, end, self.frames.between(start, end), time.monotonic(), True,
+                                  self.generation))
         self.input_ended = True
 
     # ---- tracking ---------------------------------------------------------
@@ -278,6 +282,9 @@ class Engine:
         if self._tracker_generation != self.generation:
             self._tracker_generation = self.generation
             self._new_tracker()
+        if hasattr(self.source, "rules_at") and self._scene_rules != self.generation:  # demo mode: a new scene
+            self._scene_rules = self.generation
+            self.set_rules(self.source.rules_at(ts))
         began = time.perf_counter()
         with self.models.gpu:
             people, confirmed = step_tracker(self.tracker, frame, self.models.detect(frame))
@@ -298,6 +305,11 @@ class Engine:
         if job is None:
             return
         self._busy.add("scoring")
+        if job.generation != self._scored_generation:
+            self._scored_generation = job.generation
+            if hasattr(self.source, "rules_at"):  # demo mode: the incidents of the last scene are over
+                for change in self.incidents.close_all():
+                    self.store.update(change.incident.row, status="closed")
         if len(job.frames) < self.cfg["windows"]["min_frames"]:
             self.counts["skipped_windows"] += 1
             return
@@ -524,7 +536,8 @@ class Engine:
         seconds = max(now - self._started, 1e-6)
         return {
             "timestamp": dt.datetime.now().isoformat(timespec="seconds"), "camera": self.cfg["camera"]["name"],
-            "source": self.source.label, "state": state, "level": level, "decision": last,
+            "source": self.source.label, "state": state,
+            "scene": self.source.label if hasattr(self.source, "rules_at") else None, "level": level, "decision": last,
             "delay_s": None if last is None else round(last["delay_s"], 2),
             "current_incident": None if worst is None else worst.row,
             "open_incidents": [i.row for i in list(self.incidents.open.values())],

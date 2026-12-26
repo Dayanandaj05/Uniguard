@@ -1,0 +1,84 @@
+"""Demo mode: licensed clips played one after another as if they were one camera (no network, no webcam).
+
+The playlist is a JSON list; each item has `file`, `title`, `credit` and optionally `rules` (the camera
+settings of that scene, as the setup screen saves them), `repeat` and `simulated`. Stream time jumps by
+GAP_S between items, which the engine already treats as an interrupted camera: tracker, windows and alert
+states start again, so nothing carries over from one scene to the next.
+"""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+from src.live.sources import FileSource, Frame, Source
+from src.rules.zones import CameraRules, validate
+
+GAP_S = 12.0  # longer than a window stride and than the video kept after an alert
+
+
+class PlaylistSource(Source):
+    def __init__(self, playlist: str | Path, loop: bool = False, speed: float = 1.0,
+                 sleep: Callable[[float], None] = time.sleep) -> None:
+        super().__init__("demo")
+        self.items: list[dict[str, Any]] = json.loads(Path(playlist).read_text())["clips"]
+        root = Path(playlist).resolve().parent
+        for item in self.items:
+            item["path"] = root / item["file"]
+            item["camera_rules"] = validate(item.get("rules") or {})
+        missing = [i["file"] for i in self.items if not i["path"].is_file()]
+        if missing or not self.items:
+            raise FileNotFoundError(f"demo clips missing: {', '.join(missing) or 'the playlist is empty'}")
+        self.loop, self.speed, self.sleep = loop, speed, sleep
+        self.finite = not loop
+        self.fps = 30.0
+        self.starts: list[tuple[float, int]] = []  # (stream time, item) of every clip begun
+        self._next = 0  # clips begun so far
+        self._file: FileSource | None = None
+        self._left = 0  # repeats of the current clip still to play
+        self._offset = 0.0
+        self._last = 0.0
+
+    def open(self) -> bool:
+        return self._file is not None or self._begin()
+
+    def _begin(self) -> bool:
+        if self._next >= len(self.items) and not self.loop:
+            return False
+        index = self._next % len(self.items)
+        item = self.items[index]
+        self._file = FileSource(item["path"], False, self.speed, self.sleep)
+        if not self._file.open():
+            raise FileNotFoundError(f"cannot read demo clip {item['file']}")
+        self.fps, self._left = self._file.fps, int(item.get("repeat", 1)) - 1
+        self._offset = self._last + GAP_S if self._next else 0.0
+        self._next += 1
+        self.starts.append((self._offset, index))
+        mark = " (SIMULATED)" if item.get("simulated") else ""
+        self.label = f"Demo {index + 1} of {len(self.items)}: {item['title']}{mark}"
+        return True
+
+    def read(self) -> Frame | None:
+        while self._file is not None:
+            got = self._file.read()
+            if got is not None:
+                self._last = self._offset + got[1]
+                return got[0], self._last
+            if self._left > 0:  # the same scene again, with time running on
+                self._left -= 1
+                self._offset = self._last + 1.0 / self.fps
+                self._file = FileSource(self._file.path, False, self.speed, self.sleep)
+                self._file.open()
+            elif not self._begin():
+                return None
+        return None
+
+    def rules_at(self, ts: float) -> CameraRules:
+        """Camera settings of the clip that stream time `ts` belongs to."""
+        index = next((i for start, i in reversed(self.starts) if ts >= start - 1e-6), 0)
+        return self.items[index]["camera_rules"]
+
+    def close(self) -> None:
+        if self._file is not None:
+            self._file.close()

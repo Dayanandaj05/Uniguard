@@ -29,3 +29,4 @@ demo/recording_live/
 
 # weights of any kind stay out of git
 weights/
+demo/mode/

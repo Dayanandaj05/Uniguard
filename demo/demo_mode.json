@@ -1,0 +1,200 @@
+{
+ "about": "Demo mode: examples chosen to show each function, one missed theft, and the false alarms these scenes really raise. Not evidence of accuracy. Clips are not in git.",
+ "clips": [
+  {
+   "file": "mode/hall2.mp4",
+   "title": "An ordinary school hallway",
+   "credit": "MEVA (Kitware, IARPA), CC BY 4.0",
+   "expect": []
+  },
+  {
+   "file": "mode/home2.mp4",
+   "title": "Ordinary activity at home (a false violence alert is expected here)",
+   "credit": "GMDCSA24 (Alam et al.), CC BY 4.0",
+   "expect": [],
+   "known_false_alarms": [
+    "Violence"
+   ]
+  },
+  {
+   "file": "mode/browse.mp4",
+   "title": "Restricted zones and loitering (seen from above: false fall and suspicious alerts are expected here)",
+   "credit": "CAVIAR (EC project IST 2001 37540), CC BY-SA",
+   "expect": [
+    "Zone entry",
+    "Loitering"
+   ],
+   "rules": {
+    "zones": [
+     {
+      "name": "centre",
+      "polygon": [
+       [
+        0.28,
+        0.25
+       ],
+       [
+        0.58,
+        0.25
+       ],
+       [
+        0.58,
+        0.6
+       ],
+       [
+        0.28,
+        0.6
+       ]
+      ],
+      "entry": true,
+      "loiter_s": 8
+     },
+     {
+      "name": "right",
+      "polygon": [
+       [
+        0.6,
+        0.12
+       ],
+       [
+        0.86,
+        0.12
+       ],
+       [
+        0.86,
+        0.6
+       ],
+       [
+        0.6,
+        0.6
+       ]
+      ],
+      "entry": true,
+      "loiter_s": 8
+     },
+     {
+      "name": "near",
+      "polygon": [
+       [
+        0.5,
+        0.65
+       ],
+       [
+        0.88,
+        0.65
+       ],
+       [
+        0.88,
+        0.99
+       ],
+       [
+        0.5,
+        0.99
+       ]
+      ],
+      "entry": true,
+      "loiter_s": 8
+     }
+    ],
+    "movers": true
+   },
+   "known_false_alarms": [
+    "Distress",
+    "Suspicious activity"
+   ]
+  },
+  {
+   "file": "mode/after_hours.mp4",
+   "title": "Presence outside allowed hours (seen from above: false fall and suspicious alerts are expected here)",
+   "credit": "CAVIAR (EC project IST 2001 37540), CC BY-SA",
+   "expect": [
+    "After hours"
+   ],
+   "rules": {
+    "zones": [
+     {
+      "name": "centre",
+      "polygon": [
+       [
+        0.28,
+        0.25
+       ],
+       [
+        0.58,
+        0.25
+       ],
+       [
+        0.58,
+        0.6
+       ],
+       [
+        0.28,
+        0.6
+       ]
+      ],
+      "entry": false,
+      "loiter_s": null,
+      "hours": [
+       [
+        "00:00",
+        "00:01"
+       ]
+      ]
+     }
+    ],
+    "movers": true
+   },
+   "known_false_alarms": [
+    "Distress",
+    "Suspicious activity"
+   ]
+  },
+  {
+   "file": "mode/fall.mp4",
+   "title": "A fall at home (acted)",
+   "credit": "GMDCSA24 (Alam et al.), CC BY 4.0",
+   "expect": [
+    "Distress"
+   ]
+  },
+  {
+   "file": "mode/home.mp4",
+   "title": "More ordinary activity at home",
+   "credit": "GMDCSA24 (Alam et al.), CC BY 4.0",
+   "expect": []
+  },
+  {
+   "file": "mode/left.mp4",
+   "title": "A bag is left behind",
+   "credit": "made with Blender, MPFB, CMU motion capture",
+   "simulated": true,
+   "expect": [
+    "Object left"
+   ],
+   "rules": {
+    "left_object_s": 10
+   }
+  },
+  {
+   "file": "mode/fight.mp4",
+   "title": "A fight (UCF-Crime training video)",
+   "credit": "UCF-Crime, Sultani, Chen, Shah, CVPR 2018; research use",
+   "expect": [
+    "Violence"
+   ]
+  },
+  {
+   "file": "mode/hall.mp4",
+   "title": "The hallway again",
+   "credit": "MEVA (Kitware, IARPA), CC BY 4.0",
+   "expect": []
+  },
+  {
+   "file": "mode/shoplifting-1.mp4",
+   "title": "Honest failure: an item is hidden and no alarm is raised",
+   "credit": "MNNIT Shoplifting 2022, CC BY 4.0",
+   "expect": [],
+   "repeat": 1
+  }
+ ]
+}

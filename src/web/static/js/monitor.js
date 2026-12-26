@@ -130,6 +130,8 @@ export function update(message, sound) {
   currentId = current ? current.id : null;
   setBand(bandFor(status.state, status.level, current, status.camera));
   setPicture(status.state);
+  $("scene").hidden = !status.scene;          // demo mode says which recorded scene is playing
+  $("scene").textContent = status.scene || "";
   announce(recent, sound);
   const key = JSON.stringify([current && [current.id, current.level, current.category, current.reason, current.person,
     current.acknowledged_at], recent.map((r) => [r.id, r.level, r.category])]);

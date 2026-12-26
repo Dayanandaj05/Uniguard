@@ -127,9 +127,13 @@ def make_source(spec: str, loop: bool = False, speed: float = 1.0, read_timeout_
         return CaptureSource(index, f"webcam {index}")
     if spec.startswith(("rtsp://", "rtsps://")):
         return CaptureSource(spec, spec, read_timeout_s)
+    if spec.startswith("demo:"):
+        from src.live.playlist import PlaylistSource
+
+        return PlaylistSource(spec.split(":", 1)[1], loop, speed)
     if spec.startswith("file:"):
         path = Path(spec.split(":", 1)[1])
         if not path.is_file():
             raise FileNotFoundError(f"no such video file: {path.name}")
         return FileSource(path, loop, speed)
-    raise ValueError('source must be "webcam:N", "rtsp://..." or "file:PATH"')
+    raise ValueError('source must be "webcam:N", "rtsp://...", "file:PATH" or "demo:PLAYLIST.json"')

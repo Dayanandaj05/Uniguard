@@ -229,3 +229,23 @@ VideoMAE-Base fine-tuned on 16 frames of a wide person crop. Direction 1: train 
 train on UCF training videos (weak labels: the highest window of each shoplifting video is taken as theft), score
 MNNIT. Within MNNIT 5-fold is reported only to show whether it learns at all. Counts as working if AUC >= 0.75 on the
 unseen shop in either direction, and even then it ships as experimental: no unused real theft video set exists to lock.
+
+**S6-V result: does not transfer, not used** (`outputs/mission/theft_video.json`). Trained on MNNIT, scored on UCF shops:
+AUC 0.63, 3% caught at 5% false alarms (88 videos, 29 thefts). Trained on UCF, scored on MNNIT: AUC 0.67, 26% caught.
+Bar 0.75: missed both ways. Within MNNIT (5-fold, same shop and actors) AUC is 0.93, 78% caught: it learns the shop, not
+theft. This is the main finding of the sprint: a same-shop test would have looked like success.
+
+## S6-N. Fifth attempt: "unusual for this shop" by appearance and motion (rule written before any score)
+Question from SPRINTS 6.2: does the new shop's own normal footage fix the transfer? S6-P tried it on body pose only.
+Method (`scripts/mission_theft_normal.py`): frozen VideoMAE (Kinetics) features of 16 frames of the wide person crop, 5 s
+windows; score = mean cosine distance to the 5 nearest windows of the shop's NORMAL clips (5-fold: a clip is never
+compared with its own fold; theft clips are compared with every fold's normals and averaged). Combined score = mean of the
+ranks, against the shop's normal clips, of this distance and of the unchanged S6-C sentence score. MNNIT, development.
+Pass: combined AUC >= 0.75. Pass or fail, theft ships as experimental "Watch" at most, off by default, because there is no
+unused theft video set to prove it on. After this the sprint stops trying (5 attempts).
+
+## S7-D. Demo mode shows false alarms (found 26 Dec, nothing tuned)
+First run of demo mode. On the CAVIAR lobby clips (people about 34 px tall, seen from above) ordinary walking raised a
+false Distress alert and a false suspicious Watch in every clip; a GMDCSA home clip raised a false violence Potential
+(0.86). The scenes stay in the playlist and say so on screen. One other lobby clip was replaced. The live fall model
+should not be trusted on small people seen from above (S4-R shows the same for small people).
