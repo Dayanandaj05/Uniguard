@@ -11,3 +11,7 @@ URFD,https://fenix.ur.edu.pl/~mkepski/ds/uf.html,CC BY-NC-SA 4.0,dataset page,"f
 GMDCSA24,https://zenodo.org/records/13354453,CC BY 4.0,Zenodo record,"falls, activities",160 clips,3 homes,real (acted),Alam et al.,"subjects 2,3 train; 1,4 tune"
 CAUCAFall,https://data.mendeley.com/datasets/7w7fccy7ky,CC BY 4.0,Mendeley record,"falls, activities",100 videos,1 room,real (acted),Guerrero et al.,tune only
 Le2i,https://www.kaggle.com/datasets/tuyenldvn/falldataset-imvia,CC BY-NC-SA 3.0,third-party table,"falls, activities",190 videos,4 scenes,real (acted),Charfi et al.,train (research only)
+RWF-2000,https://www.kaggle.com/datasets/vulamnguyen/rwf2000,official release needs an author agreement; this Kaggle copy's provenance is unverified,project notes (CLAUDE.md),"fight, non-fight",2000 clips,many CCTV scenes,real,Cheng et al.,train: violence (training folder); test closed
+UCF-Crime,not recorded,not recorded,not checked,"crimes, normal",subset used,many CCTV scenes,real,Sultani et al.,train: scene and per-person models; demo fight clip; test closed
+Surveillance Camera Fight,not recorded,not recorded,not checked,"fight, no fight",300 clips,many CCTV scenes,real,not recorded,"test only, read twice (25 and 26 Dec)"
+OOPS-Fall (OmniFall labels),https://huggingface.co/datasets/simplexsigil2/omnifall,CC BY-NC-SA 4.0 (labels),dataset card,accidental falls,818 videos,"many, hand-held",real,OOPS and OmniFall authors,"test only, read twice (25 and 26 Dec)"

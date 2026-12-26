@@ -1,5 +1,21 @@
 # Things only Daya can do
 
+## Now (26 Dec, final version; the older list below is kept for its instructions)
+1. **Decide on the fall model.** Now live: 58% caught, 21% false alarms on 5,739 CCTV clips. The other one: 51% and 5%, but
+   on hand-held accident videos 84% and 27% against 64% and 25%. The build left the default alone. To try the other:
+   `scripts/live.sh --models configs/demo_falls_video.yaml --source ...`.
+2. **Try your own camera** (older items 2, 3 and 8). No footage from your camera was ever tested. Use branch `mission` or
+   tag `mission-final`, not `live-v2`.
+3. **Film your own falls and normal movement** (older item 4). This is the most useful thing left: falls are the weakest
+   part that people will rely on.
+4. **One real Telegram message** (older item 9).
+5. **Back up** weights and demo clips, which are not in git: `python scripts/pack_private.py`.
+6. **Confirm the old Kaggle token was revoked** (it was once pasted into a chat).
+7. **Check the licences** marked "not recorded" in `DATA_SOURCES.csv` (UCF-Crime, Surveillance Camera Fight) before you
+   publish clips or weights.
+8. Item 7 of the older list (6-hour test) is run by the build in the night of 26 Dec; FINAL_RESULTS.md says how it ended.
+
+## Older list
 Data access requests (Sprint 1; neither blocks the build): MSAD (theft and anomaly videos, gated on
 https://huggingface.co/datasets/Liyun1009/MSAD with a college email) and CCTV-Fights
 (https://rose1.ntu.edu.sg/dataset/cctvFights/, release agreement). Both would give locked sets now missing.

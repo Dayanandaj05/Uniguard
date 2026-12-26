@@ -1,31 +1,31 @@
 # Figures that are safe to quote, with the wording to use
 
+All in the first table come from footage kept aside until every model and threshold was fixed (`docs/build/PREREG_FINAL.md`,
+results in `docs/build/FINAL_RESULTS.md`, 26 Dec). Quote these first.
+
 | Topic | Say exactly this | Source |
 |---|---|---|
-| Violence (demo-new) | "96.0% accuracy, 96.5% of fights caught, 4.5% false alarms on the 400 RWF-2000 test clips, at the demo's threshold; one pre-registered run on a test set we had used before. 95.8% without clips that share content with training." | configs/demo_results_new.json; outputs/verify/VERIFY.md |
-| Violence (paper 1 reproduction) | "Our reproduction of paper 1's design scores 75.2% on the same clips." | same |
-| Falls | "In 5-second windows, as the system runs, 66% of falls are caught with 28% false alarms on CAUCAFall (100 clips), a set it was not trained on." | docs/build/fall_stage6.json |
-| Suspicious | "About half of crime videos: 52% recall with 2.5% false alarms on 111 validation videos. It only says watch." | configs/demo_results_new.json |
-| Scene model (review only) | "93.4% accuracy, 88.4% balanced accuracy, 78.7% recall, normal against anomalous, on a UCF-Crime test list that had been used before. Not used live." | configs/demo_results_new.json |
-| Speed | "For one 720p camera with a few people, a decision 0.7 s after each 5-second window ends (95th percentile, 32 minutes, MacBook Air M4 on mains)." | docs/build/RESULTS.md |
-| False alarms | "On 0.67 hours of normal surveillance footage: no violence or fall alarms, 3 posture alerts and 3 suspicious marks an hour. Too little footage to promise a rate." | docs/build/false_alarms_demo_new.json |
-| Stability | "1.5 hours on battery with injected faults: no crash, every staged event caught, every fault recovered. Not yet tested overnight." | docs/build/soak_rehearsal.json |
+| Violence | "On 300 CCTV clips from another source, 86% of fights raise at least a possible-violence alert, with 2% false alarms. The top level is reached for 60% of fights, with no false alarms." If asked: it is the second use of that set, the first by this model. | outputs/mission/regression_scfd.json |
+| Falls, CCTV | "On 5,739 clips from four CCTV cameras, 58% of falls are caught with 21% false alarms. My target was 85% and 10%, so falls are not solved." | outputs/mission/locked_hare.json |
+| Falls, real accidents | "On 818 videos of real accidents, filmed by hand: 64% caught, 25% false alarms." (second read of that set, same model) | outputs/mission/locked_oops.json |
+| Fall model not in use | "A second fall model, off by default, gives 51% and 5% on the CCTV clips, and 84% and 27% on the accident videos." | same two files |
+| False alarms an hour | "In 10.8 hours of normal footage from three cameras, the whole app raised 1.9 false alerts an hour: 1.85 for falls, 0.09 for violence." The footage was not hand-checked. | outputs/mission/locked_meva_live.json |
+| Zones | "In a shopping centre it had never seen, 87% of 432 zone entries and 81% of 74 long stays were caught, with 69 and 40 false alerts an hour. Useful in quiet places, too noisy in busy ones." | outputs/mission/locked_lisbon.json |
+| Objects | "2 of 4 bags left behind and the 1 removed bag were caught, with 4 other alerts in 4 minutes. Too few events for a percentage." | outputs/mission/locked_bags.json |
+| Theft | "It does not work in a new shop. The per-person model caught none of 182 staged clips, and five other attempts did not carry over. It is experimental and off." | outputs/experiments/2026-12-25_locked/shop.json; EXPERIMENTS.md S6 |
 | What it is | "A single-camera live prototype." | |
 
-## Added 25 Dec: footage never used before (each set scored once, models and thresholds fixed)
+## Older figures, still correct with their wording
 | Topic | Say exactly this | Source |
 |---|---|---|
-| Violence | "On 300 CCTV clips from a source we had never used: 88% of fights caught, 2% false alarms, 93% accuracy." | outputs/experiments/2026-12-25_locked/violence.json |
-| Falls (live model) | "On 818 videos of real accidents: 64% of falls flagged and 25% false alarms. They are handheld home videos, not a fixed camera." | .../falls_oops.json |
-| Suspicious | "On 182 staged shoplifting clips from another shop it caught none. It does not carry over to a new place." | .../shop.json |
-| Fall false alarms | "On 2 hours of footage from six cameras never used before: 1.5 false fall alarms an hour (footage not hand-checked)." | .../fall_alarms_meva.json |
-| Stability | "1.5 hours on mains with injected faults: no crash, every staged event caught, every fault recovered. Not tested overnight." | outputs/experiments/2026-12-25_soak/soak.json |
-
-The older rows above about false alarms on 0.67 h and stability on battery are replaced by these.
+| Paper 1 reproduction | "Our reproduction of paper 1's design scores 75.2% on the 400 RWF-2000 test clips." | configs/demo_results_new.json |
+| Violence, earlier version (demo-new) | "96.0% accuracy on the same clips; a test set that had been used before." The version now in use was not scored on it. | same; outputs/verify/VERIFY.md |
+| Speed | "For one 720p camera with a few people, a decision 0.65 s after each window ends (95th percentile, two looped clips)." | EXPERIMENTS.md S7-S |
 
 ## Do not quote
-- 60% / 6% for falls without saying "whole clips"; 96% for falls (a model not in use).
-- 93.4% as the live suspicious figure.
-- "Unseen" or "used once" for any TEST set of the older rows (the three sets of 25 Dec above are the exception). "State of the art". "Better than the published 94%".
-- 99.2% (RLVS) as a comparison with paper 1's 97%. 0.991 (a validation figure) as a test figure.
-- Staged events caught in the stability test as accuracy (several clips were training or validation data).
+- 96% as the figure of the system in use, or as "unseen".
+- 66% / 28% or 60% / 6% for falls (CAUCAFall) as the main figure: a development set. 96% for falls: a model not in use.
+- 51% / 4% for the theft watch: its threshold was set on the clips it was measured on.
+- Percentages from simulated clips, from demo mode, or from staged events in the stability test as accuracy.
+- "State of the art", "better than the published 94%", 99.2% on RLVS as a comparison with paper 1.
+- Anything as tested on your own camera: nothing was.
