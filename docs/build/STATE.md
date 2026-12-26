@@ -7,8 +7,8 @@
 - Sprint 5 part: Blender generator scripts/synth/, logic test on 80 clips. Sprint 6 attempt 1: pose anomaly AUC 0.61.
 - Sprint 7 part: review export, webcam/Telegram scripts, status table on the Performance screen.
 
-## PAUSED by Daya (26 Dec ~06:45). Nothing runs on this Mac. Sprint 4 done (tag sprint-4).
-The /loop job was cancelled. No locked set has been scored or looked at.
+## RESUMED 26 Dec ~07:15 (goal: finish Sprint 9). Sprint 4 done (tag sprint-4). pytest 271 passed.
+Locked MEVA download restarted (log cache/mission/get_meva_locked.log). No locked set scored or looked at.
 
 **Kaggle GPU job `dayanandaj/uniguard-m-theft-video` (S6-V): still running on Kaggle** (its local poller is stopped).
 First direction seen in the log: MNNIT -> UCF shops AUC 0.63 (under the 0.75 bar); the other direction and the 5-fold
