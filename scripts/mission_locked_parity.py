@@ -76,7 +76,7 @@ def main() -> None:
     zones = json.loads((ROOT / "configs/cameras/caviar_lisbon_locked.json").read_text())
     offline = {r["video"]: r["found"] for r in
                json.loads((ROOT / "outputs/mission/locked_lisbon.json").read_text())["per_video"]}
-    models, rows = LiveModels(CONFIG), []
+    models, rows = None, []
     for name, video in pick():
         work = a.work / video.stem
         work.mkdir(parents=True, exist_ok=True)
@@ -86,6 +86,7 @@ def main() -> None:
                             "--config", CONFIG], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
             result = json.loads(next((work / "file").rglob("alerts.json")).read_text())
             rules = next((r for k, r in zones.items() if video.stem.endswith(k)), None) if name == "lisbon" else None
+            models = models or LiveModels(CONFIG)
             live = play(video, rules, work, models)
             by_model = [i for i in live["incidents"] if i["module"] in ("Violence", "Distress")]
             pairs = list(zip(live["windows"], result["windows"]))
@@ -99,10 +100,18 @@ def main() -> None:
                 row["zone_events_file"] = {k: sum(e["kind"] == k for e in offline[video.stem]) for k in RULES.values()}
                 row["zone_incidents_live"] = {v: sum(i["module"] == k for i in live["incidents"]) for k, v in RULES.items()}
             saved.write_text(json.dumps(row))
-        rows.append(json.loads(saved.read_text()))
+        row = json.loads(saved.read_text())
+        # "possible fall, uncertain" is a silent note that only live mode writes; it is listed, not compared
+        alerts = [i for i in row["live"]["incidents"] if i["module"] in ("Violence", "Distress")]
+        row["silent_notes_live"] = sum(i["level"] == "Watch" for i in alerts)
+        row["same_with_silent_notes"] = row["same_alerts"]
+        row["live_alerts"] = [list(x) for x in categories([i for i in alerts if i["level"] != "Watch"])]
+        row["same_alerts"] = row["live_alerts"] == [list(x) for x in row["file_alerts"]]
+        rows.append(row)
         print(json.dumps({k: v for k, v in rows[-1].items() if k != "live"}), flush=True)
     out = {"data_source": "CAVIAR Lisbon (6) and MEVA G329/G638/G639 (4), seed 42; live at real speed against file analysis",
-           "same_alerts": sum(r["same_alerts"] for r in rows), "videos": len(rows),
+           "same_alerts": sum(r["same_alerts"] for r in rows),
+           "same_counting_silent_notes": sum(r["same_with_silent_notes"] for r in rows), "videos": len(rows),
            "violence_within_0.02": sum(r["max_difference"]["violence_score"] <= 0.02 for r in rows), "rows": rows}
     a.out.write_text(json.dumps(out, indent=1))
     print({k: v for k, v in out.items() if k != "rows"})
