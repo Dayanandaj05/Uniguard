@@ -31,6 +31,21 @@ def person_heat(person: Mapping[str, Any], times: Sequence[float], shape: tuple[
     return Heat(np.asarray([times[p] for p in picks]), cams)
 
 
+def _mark(frame: np.ndarray, at: float, alert: Mapping[str, Any], scale: float) -> np.ndarray:
+    """What a behaviour rule reacted to: the object, or the zone and (at that moment) whoever was in it."""
+    mark = alert.get("mark")
+    if mark is None:
+        return frame
+    out, (h, w) = frame.copy(), frame.shape[:2]
+    if mark["zone"]:
+        points = np.array([[x * w, y * h] for x, y in mark["zone"]], np.int32)
+        cv2.polylines(out, [points], True, (255, 180, 125), 2, cv2.LINE_AA)
+    if not mark["zone"] or abs(at - mark["t"]) <= 0.5:  # an object stays; a person moves on
+        x1, y1, x2, y2 = (int(round(v * scale)) for v in mark["box"])
+        cv2.rectangle(out, (x1 - 4, y1 - 4), (x2 + 4, y2 + 4), COLOURS[alert["level"]], 2, cv2.LINE_AA)
+    return out
+
+
 def write_evidence(folder: Path, alert: dict[str, Any], clip: Sequence[tuple[float, np.ndarray]],
                    records: Sequence[Tracked], scale: float, fps: float, heat: Heat | None) -> dict[str, str]:
     """Write clip.mp4, key.jpg, person.jpg and heatmap.jpg as far as possible; returns their file names.
@@ -44,6 +59,7 @@ def write_evidence(folder: Path, alert: dict[str, Any], clip: Sequence[tuple[flo
     times = np.asarray([t for t, _ in clip])
     frames = [cv2.imdecode(np.frombuffer(j, np.uint8), cv2.IMREAD_COLOR) for _, j in clip]
     ids = [t for t in str(alert.get("track_id") or "").split(",") if t and t != "None"]
+    frames = [_mark(f, float(t), alert, scale) for f, t in zip(frames, times)]
     # for each clip frame, the tracker output closest in time (if it is close enough to be the same moment)
     stamps = np.asarray([r.ts for r in records])
     everyone = list(dict.fromkeys(t for r in records for t in r.people))
@@ -74,7 +90,8 @@ def write_evidence(folder: Path, alert: dict[str, Any], clip: Sequence[tuple[flo
     seen = [i for i in inside if any(t in boxes and boxes[t][i] is not None for t in ids)]
     main = next((t for t in ids if t in boxes and any(boxes[t][i] is not None for i in seen)), None)
     if main is None:
-        key = inside[int(len(inside) * 0.75)]
+        key = inside[int(len(inside) * 0.75)] if alert.get("mark") is None else \
+            int(np.argmin(np.abs(times - alert["mark"]["t"])))
     else:
         visible = [i for i in seen if boxes[main][i] is not None]
         area = lambda i: (boxes[main][i][2] - boxes[main][i][0]) * (boxes[main][i][3] - boxes[main][i][1])

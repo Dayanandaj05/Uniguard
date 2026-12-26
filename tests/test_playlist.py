@@ -73,3 +73,16 @@ def test_an_alert_of_one_scene_does_not_reach_the_next(tmp_path: Path) -> None:
     assert engine.stop()
     assert ("LIVE", "Normal") in states and not any(level == "Critical" for _, level in states)
     assert not any(state == "DELAYED" for state, _ in states)
+
+
+def test_evidence_marks_the_object_a_rule_reacted_to(tmp_path: Path) -> None:
+    from src.live.evidence import write_evidence
+
+    grey = np.full((360, 640, 3), 90, np.uint8)
+    frames = [(i / 10, cv2.imencode(".jpg", grey)[1].tobytes()) for i in range(20)]
+    alert = {"module": "Object left", "level": "Potential", "category": "left", "track_id": "", "stream_s": 1.5,
+             "rule_fired": "An unattended object has appeared", "mark": {"t": 1.2, "zone": None, "box": [200, 100, 260, 150]}}
+    files = write_evidence(tmp_path / "e", alert, frames, [], 1.0, 10.0, None)
+    key = cv2.imread(str(tmp_path / "e" / files["key_frame"]))
+    picture = key[-360:].astype(int)  # below the caption
+    assert np.abs(picture[96:99, 200:260] - 90).max() > 40 and np.abs(picture[200:300] - 90).max() < 10

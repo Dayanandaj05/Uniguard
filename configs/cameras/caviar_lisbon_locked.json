@@ -1,0 +1,8 @@
+{
+ "cor": {"movers": true, "zones": [
+  {"name": "corridor", "polygon": [[0.22, 0.40], [0.60, 0.40], [0.74, 0.56], [0.22, 0.56]], "entry": true, "loiter_s": 8},
+  {"name": "near", "polygon": [[0.22, 0.57], [0.75, 0.57], [0.78, 0.88], [0.22, 0.88]], "entry": true, "loiter_s": 8}]},
+ "front": {"movers": true, "zones": [
+  {"name": "shop door", "polygon": [[0.55, 0.38], [0.86, 0.38], [0.86, 0.53], [0.55, 0.53]], "entry": true, "loiter_s": 8},
+  {"name": "walkway", "polygon": [[0.13, 0.53], [0.50, 0.53], [0.50, 0.73], [0.10, 0.73]], "entry": true, "loiter_s": 8}]}
+}

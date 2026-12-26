@@ -365,7 +365,9 @@ class Engine:
             event = self.rule_events.popleft()
             reports[event.kind] = {"level": "Potential", "category": event.kind, "reason": event.reason,
                                    "person": event.person, "score": None, "threshold": None, "event_s": event.t,
-                                   "attribution": "zone rule" if event.zone else "scene change rule"}
+                                   "attribution": "zone rule" if event.zone else "scene change rule",
+                                   "mark": {"t": event.t, "box": list(event.box), "zone": next(
+                                       (z.polygon for z in self.rules.rules.zones if z.name == event.zone), None)}}
         for change in self.incidents.update(job.end, reports):
             self._apply(change, job, times)
         self._busy.discard("scoring")
@@ -411,7 +413,7 @@ class Engine:
                  "track_id": change.info.get("person"), "rule_fired": incident.reason, "stream_s": job.end,
                  "cue": incident.category if incident.module == "distress" else "",
                  "event_s": change.info.get("event_s") if incident.module == "distress" else None,
-                 "expert_scores": {}, "timestamp": now, "attribution": {"attribution_label": incident.attribution}}
+                 "mark": change.info.get("mark"), "expert_scores": {}, "timestamp": now, "attribution": {"attribution_label": incident.attribution}}
         self.to_notify.put((incident.row, dict(alert)))
         if incident.module == "suspicious" and self.decider.heat is not None:
             alert["heat"] = self.decider.heat

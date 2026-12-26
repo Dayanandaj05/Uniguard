@@ -12,3 +12,8 @@ seen clips 1, 5 and 6.
 | 4 normal at home | GMDCSA24 subject 2, normal 01 | fall-model training data | GMDCSA24; MIT / CC BY 4.0 |
 | 5 normal street at night | RWF-2000 `train/NonFight/HVSv9sgz2ZI_2.avi` | our validation split | RWF-2000; academic use |
 | 6 fight that demo-safe misses (demo-new catches it) | RWF-2000 `train/Fight/OTVE3eLAuUM_1.avi` | our validation split | RWF-2000; academic use |
+
+## Demo mode (`scripts/demo_mode.sh`, clips in demo/mode/, not in git)
+Eleven scenes played as a live camera; titles, credits and settings are in `demo/demo_mode.json`. None trained the live
+models. CAVIAR lobby, GMDCSA24 subjects 1 and 4 and MNNIT are development sets; the fight is a UCF-Crime training video
+that was scored, not trained on. The scenes were chosen to show each function, so they say nothing about accuracy.

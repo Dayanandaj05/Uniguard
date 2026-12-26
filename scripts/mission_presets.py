@@ -3,7 +3,7 @@
     python scripts/mission_presets.py
 
 Balanced is the model config as shipped. Violence: thresholds at 2% and 15% false alarms of the out-of-fold non-fight
-scores. Falls: the live classifier on CAUCAFall, whole clips. Suspicious: rows of outputs/results/alarm_budget_sweep.json.
+scores. Falls: the live classifier on CAUCAFall, in 5 s windows as the app runs it. Suspicious: rows of outputs/results/alarm_budget_sweep.json.
 All are development sets: the figures describe the trade-off and are not test results.
 """
 from __future__ import annotations
@@ -21,7 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from budget_sweep import threshold_for  # noqa: E402
 from fall_more_data import CAUCA, load  # noqa: E402
 
-from src.person.fall_classifier import clip_score, load_fall_model  # noqa: E402
+from src.features.windows import window_bounds  # noqa: E402
+from src.person.fall_classifier import load_fall_model, video_fall_score  # noqa: E402
 from src.person.pose_rules import load_pose_rules_config  # noqa: E402
 
 CONFIG = Path("configs/demo_mission.yaml")
@@ -41,7 +42,9 @@ def main() -> None:
              json.loads(Path("outputs/results/alarm_budget_sweep.json").read_text())["rows"]}
     model, cfg = load_fall_model(pinned["weights"]["fall"])["model"], load_pose_rules_config()
     clips = load([CAUCA])
-    fy, fs = np.array([c["label"] for c in clips]), np.array([clip_score(model, c, cfg) for c in clips])
+    fy, fs = np.array([c["label"] for c in clips]), np.array([
+        video_fall_score(c, window_bounds(len(c["tracks"][0]) if c["tracks"] else 0, float(c["fps"])), cfg,
+                         {"model": model, "threshold": 0.0}) if c["tracks"] else 0.0 for c in clips])
 
     values = {"quiet": {"violence_potential": threshold_for(vs[vy == 0], 0.02), "fall": 0.80,
                         "suspicious": sweep[0.05]["threshold"]},
@@ -54,7 +57,7 @@ def main() -> None:
         presets[name] = {"thresholds": th, "measured": {
             "violence": rate(vy, vs, th["violence_potential"]), "fall": rate(fy, fs, th["fall"]),
             "suspicious": {"caught": sweep[budget]["recall"], "false_alarms": sweep[budget]["false_alarm_rate"]}}}
-    out = {"data_source": "violence: out-of-fold, RWF-2000 training folder (1600); falls: CAUCAFall whole clips (100); "
+    out = {"data_source": "violence: out-of-fold, RWF-2000 training folder (1600); falls: CAUCAFall in 5 s windows (100); "
                           "suspicious: UCF-Crime validation (111). Development sets.",
            "model_config": str(CONFIG), "presets": presets}
     Path("configs/presets_live.json").write_text(json.dumps(out, indent=1))

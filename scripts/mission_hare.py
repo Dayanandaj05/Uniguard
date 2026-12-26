@@ -26,6 +26,40 @@ from src.person.pose_rules import load_pose_rules_config  # noqa: E402
 RECORD = "https://zenodo.org/api/records/24432867/files/{}/content"
 
 
+def video_model(work: Path):
+    """The optional fall video model, from the attached output of the training job."""
+    from src.experts.fall_videomae import VideoFall
+
+    found = next((p for p in Path("/kaggle/input").rglob("final_full/config.json")), None)
+    if found is None:
+        with zipfile.ZipFile(next(Path("/kaggle/input").rglob("out.zip"))) as z:
+            z.extractall(work, [m for m in z.namelist() if m.startswith(("final_full/", "final_crop/"))])
+        found = work / "final_full" / "config.json"
+    return VideoFall(found.parents[1] / "final_full", found.parents[1] / "final_crop", "cuda")
+
+
+def score_clip(path: Path, detector, video, cfg) -> tuple[float, list]:
+    """(highest video-model probability, fall-classifier inputs of every person and window), as the app does it."""
+    from src.frontend.tracks import deepsort_tracker, to_json, track_video
+
+    tracked = to_json(track_video(path, detector, deepsort_tracker()))
+    cap, frames = cv2.VideoCapture(str(path)), []
+    while (got := cap.read())[0]:
+        f = got[1]
+        scale = min(1.0, 960 / max(f.shape[:2]))  # the video model shrinks to 960 itself
+        frames.append(cv2.resize(f, (round(f.shape[1] * scale), round(f.shape[0] * scale)),
+                                 interpolation=cv2.INTER_AREA) if scale < 1 else f)
+    cap.release()
+    wide = tracked["width"] / frames[0].shape[1] if "width" in tracked else 1.0
+    probs, rows = [], []
+    for s, e in window_bounds(len(frames), float(tracked["fps"])):
+        boxes = np.array([b for t in tracked["boxes"] for b in t[s:e] if b is not None]).reshape(-1, 4)
+        probs.append(video(frames[s:e], boxes / wide))
+        rows += [x.tolist() for t in tracked["tracks"]
+                 if (x := track_features(np.asarray(t)[s:e], float(tracked["fps"]), cfg)) is not None]
+    return max(probs, default=0.0), rows
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
@@ -51,16 +85,9 @@ def main() -> None:
         print("shards finished", codes, flush=True)
         sys.exit(0 if not any(codes) else 1)
 
-    from src.experts.fall_videomae import VideoFall
-    from src.frontend.tracks import deepsort_tracker, to_json, track_video, yolo_pose_detector
+    from src.frontend.tracks import yolo_pose_detector
 
-    found = next((p for p in Path("/kaggle/input").rglob("final_full/config.json")), None)
-    if found is None:
-        with zipfile.ZipFile(next(Path("/kaggle/input").rglob("out.zip"))) as z:
-            z.extractall(work / f"models{a.shard[0]}",
-                         [m for m in z.namelist() if m.startswith(("final_full/", "final_crop/"))])
-        found = work / f"models{a.shard[0]}" / "final_full" / "config.json"
-    video = VideoFall(found.parents[1] / "final_full", found.parents[1] / "final_crop", "cuda")
+    video = video_model(work / f"models{a.shard[0]}")
     detector = yolo_pose_detector("yolov8n-pose.pt", "cuda")
     cfg = load_pose_rules_config()
     k, n = (int(v) for v in a.shard.split("/"))
@@ -78,22 +105,8 @@ def main() -> None:
             path = work / f"clip{k}{Path(member).suffix.lower()}"
             path.write_bytes(archives[i].read(member))
             try:
-                tracked = to_json(track_video(path, detector, deepsort_tracker()))
-                cap, frames = cv2.VideoCapture(str(path)), []
-                while (got := cap.read())[0]:
-                    f = got[1]
-                    scale = min(1.0, 960 / max(f.shape[:2]))  # the video model shrinks to 960 itself
-                    frames.append(cv2.resize(f, (round(f.shape[1] * scale), round(f.shape[0] * scale)),
-                                             interpolation=cv2.INTER_AREA) if scale < 1 else f)
-                cap.release()
-                wide = tracked["width"] / frames[0].shape[1] if "width" in tracked else 1.0
-                probs, rows = [], []
-                for s, e in window_bounds(len(frames), float(tracked["fps"])):
-                    boxes = np.array([b for t in tracked["boxes"] for b in t[s:e] if b is not None]).reshape(-1, 4)
-                    probs.append(video(frames[s:e], boxes / wide))
-                    rows += [x.tolist() for t in tracked["tracks"]
-                             if (x := track_features(np.asarray(t)[s:e], float(tracked["fps"]), cfg)) is not None]
-                fh.write(json.dumps({"clip": member, "video": max(probs, default=0.0), "features": rows}) + "\n")
+                best, rows = score_clip(path, detector, video, cfg)
+                fh.write(json.dumps({"clip": member, "video": best, "features": rows}) + "\n")
                 fh.flush()
             except Exception as err:  # one unreadable clip must not lose the run
                 failed.append(f"{member}: {type(err).__name__}: {err}")

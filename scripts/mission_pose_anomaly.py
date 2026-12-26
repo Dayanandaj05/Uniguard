@@ -143,7 +143,7 @@ def poselift(data: Path, out: Path) -> None:
     step = int(round(30 / RATE))
     for path in sorted((data / "pose/test").glob("*.json")):
         stem = "_".join(path.stem.split("_")[:2])
-        truth = data / "gt" / f"{stem}.npy"  # one label file per test video, same camera and clip numbers
+        truth = data / "gt/test_frame_mask" / f"{stem}.npy"  # one label file per test video, same camera and clip numbers
         gt = np.load(truth, allow_pickle=False).astype(int).ravel()
         frame = np.zeros(len(gt))
         for series, first in poselift_tracks(path).values():
@@ -156,7 +156,8 @@ def poselift(data: Path, out: Path) -> None:
         scores.append(frame)
     y, s = np.concatenate(labels), np.concatenate(scores)
     result = {"data_source": "PoseLift test (LOCKED; staged thefts, one US store, pose only)", "videos": len(labels),
-              "frame_auc": float(roc_auc_score(y, s))}
+              "frames": int(len(y)), "theft_frames": int(y.sum()), "frame_auc": float(roc_auc_score(y, s)),
+              "frames_caught_at_5pct_false": float((s[y == 1] > np.quantile(s[y == 0], 0.95)).mean())}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1))
     print(json.dumps(result, indent=1))

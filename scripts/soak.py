@@ -33,8 +33,7 @@ SIZE = (1280, 720)  # a camera does not change resolution, so every clip is fitt
 # Staged clips and the module that should answer. None is from a test set (demo/CLIPS.md). Several were training or
 # validation data, so catching them shows that the system keeps working, not how accurate it is.
 EVENTS = [("demo/clips/2_fall_in_a_coffee_room.mp4", "Distress"),
-          ("demo/clips/1_violence_in_a_cafe.avi", "Violence"),
-          ("demo/clips/3_suspicious_activity_in_a_shop.mp4", "Suspicious activity")]
+          ("demo/clips/1_violence_in_a_cafe.avi", "Violence")]  # suspicious activity is off by default (S6)
 FAULTS = ("camera_lost", "frozen", "worker_crash", "storage_full")
 FAULT_SECONDS = {"camera_lost": 60, "frozen": 30, "worker_crash": 0, "storage_full": 300}
 
