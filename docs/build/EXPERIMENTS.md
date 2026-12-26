@@ -222,3 +222,10 @@ Live model unchanged (forest) with the silent "uncertain" entry; video model opt
 fast drop, stays low) was tried as candidates in F1 and lowered recall, so it is not added. Cues: crouching SIMULATED
 ONLY, hands over face partial, arm motion partial (S5-A and `posture_cues.json`); facial emotion stays unused.
 Target (85% caught, 10% false alarms, new places; 1 false alarm an hour) is not met. Locked HARE score: Sprint 8.
+
+## S6-V. A video model on person crops, judged across shops (rule written before any score)
+VideoMAE-Base fine-tuned on 16 frames of a wide person crop. Direction 1: train on MNNIT, score unseen shops
+(UCF-Crime TRAINING shoplifting against training normal videos; a video's score is its highest 5 s window). Direction 2:
+train on UCF training videos (weak labels: the highest window of each shoplifting video is taken as theft), score
+MNNIT. Within MNNIT 5-fold is reported only to show whether it learns at all. Counts as working if AUC >= 0.75 on the
+unseen shop in either direction, and even then it ships as experimental: no unused real theft video set exists to lock.
