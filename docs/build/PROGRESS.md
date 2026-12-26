@@ -1,8 +1,7 @@
 # Progress (mission, branch `mission`)
-Updated: 25 Dec 18:10
+Updated: 26 Dec 06:45. PAUSED by Daya; resume steps in `STATE.md`.
 
-- **Sprint:** 4 (falls, training on Kaggle); parts of 5, 6 and 7 done alongside
-- **Last result:** violence retrained: 77% of fights Critical at 1% false alarms (was 53%), cross-validation
-- **Running:** fall video-model training (Kaggle GPU); simulated fall rendering
-- **Problems:** theft detection stays weak (AUC 0.61); object rules give about 22 false alerts an hour
-- **Next:** score the fall models, then the remaining sprints
+- **Sprint:** 4 done; 6 (theft) in progress; 7 partly done; 8 and 9 to do
+- **Last result:** video fall model: 80% caught, 0% false alarms on development clips; not adopted (rule), optional
+- **Running:** theft training on Kaggle only; nothing on this Mac
+- **Problems:** theft stays weak across shops; fall target not met
