@@ -4,7 +4,8 @@
 | Violence, potential | Surveillance Camera Fight (CCTV) | 300 | final | 86.0% [80, 91] | 2.0% [0, 4] |
 | Violence, critical | Surveillance Camera Fight (CCTV) | 300 | before | 36.0% [29, 44] | 0.0% [0, 0] |
 | Violence, critical | Surveillance Camera Fight (CCTV) | 300 | final | 60.0% [52, 68] | 0.0% [0, 0] |
-| Falls | OOPS-Fall (home accidents, hand-held) | pending | final | pending | pending |
+| Falls | OOPS-Fall (home accidents, hand-held) | 818 | final (live) | 64.2% [61, 68] | 24.7% [16, 34] |
+| Falls | OOPS-Fall (home accidents, hand-held) | 818 | optional, off | 84.3% [82, 87] | 27.3% [17, 38] |
 | Falls | HARE (staged, 4 CCTV cameras) | pending | final | pending | pending |
 | Zone entry | CAVIAR shopping centre (0.81 h) | 432 events | final (new) | 87.3% [84, 90] | 69 an hour |
 | Loitering | CAVIAR shopping centre (0.81 h) | 74 events | final (new) | 81.1% [71, 88] | 40 an hour |

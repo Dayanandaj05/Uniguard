@@ -11,6 +11,15 @@
    "threshold": 0.5
   },
   {
+   "category": "Falls",
+   "set": "real accidents filmed by hand (OOPS-Fall)",
+   "clips": 818,
+   "recall": 0.6423751686909581,
+   "false_alarm_rate": 0.24675324675324675,
+   "threshold_key": "fall",
+   "threshold": 0.649966
+  },
+  {
    "category": "Zone entry",
    "set": "a shopping centre corridor and shop front (CAVIAR)",
    "events": 432,

@@ -23,6 +23,11 @@ that link a video to its annotations had not been written for them. That output 
 (`locked_lisbon_37of52.json`). The links were added, each checked against the frame count, and all 52 pre-registered
 videos scored from the same saved tracks. The full set is the result; it is the lower of the two.
 
+**L2 OOPS-Fall** (`outputs/mission/locked_oops.json`; second read, 818 hand-held accident videos: 741 falls, 77 without).
+Live model: 64.2% caught [61, 68], 24.7% false alarms [16, 34]. The first read gave 64.0% and 24.7%; the model is the same.
+Optional video model (off, first read here): 84.3% caught [82, 87], 27.3% false alarms [17, 38]. It catches 20 points
+more; false alarms look alike, but 77 clips are too few to separate them. It stays off, as fixed beforehand.
+
 **Running notes.** The first Kaggle runs of L1 and L2 (`m-hare`, `m-oops`) stop before the first clip: the detector's
 weights were not fetched. Fixed with a check that the file is the frozen one; relaunched as `m-hare2` and `m-oops2`.
 L7 starts while its last files are still downloading; the runner now ignores half-written files. Order of play and

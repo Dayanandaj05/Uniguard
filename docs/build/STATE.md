@@ -9,8 +9,8 @@
 
 ## Sprint 6 and 7 done (tags sprint-6, sprint-7). Sprint 8 running since 26 Dec (frozen: tag prereg-final)
 Do not change models, thresholds or scoring code. Results go to docs/build/FINAL_RESULTS.md. State on 26 Dec 08:14:
-- L3, L4, L5, L6 scored.
-- L1, L2: Kaggle `uniguard-m-hare2`, `uniguard-m-oops2` (logs cache/mission/kg_hare2.log, kg_oops2.log; output lands in
+- L2 to L6 scored (L2: outputs/mission/locked_oops.json).
+- L1: Kaggle `uniguard-m-hare2`; m-oops2 is done and fetched (logs cache/mission/kg_hare2.log, kg_oops2.log; output lands in
   cache/kaggle_runs/m-hare2, m-oops2; unzip out.zip to .../out; then scripts/mission_locked_falls.py, see its docstring).
   The runs without "2" failed at start; ignore them. m-hare2 is launched by a waiting shell when m-hare ends.
 - L7: running, `nohup sh scripts/mission_meva_loop.sh > cache/mission/meva_live.log 2>&1 &` (resumable; ends with
