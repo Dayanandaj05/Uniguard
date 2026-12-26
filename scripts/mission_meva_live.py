@@ -39,7 +39,7 @@ def run(videos: Path, work: Path) -> None:
     from src.live.playlist import PlaylistSource
     from src.live.store import IncidentStore
 
-    left = [p for p in sorted(videos.glob("*.mp4")) if p.stem not in finished(work)]
+    left = [p for p in sorted(videos.glob("[!.]*.mp4")) if p.stem not in finished(work)]
     if not left:
         print("ALL PLAYED", flush=True)
         return

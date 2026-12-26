@@ -14,3 +14,16 @@ nothing was re-run (first output kept: `locked_bags_truth_misread.json`).
 **L6 PoseLift** (`outputs/mission/locked_poselift.json`). "Unusual for this camera" on poses: frame AUC 0.61, 16% of theft
 frames at 5% of normal frames. The same as on the development shop (0.61). Weak in a real store too. The set runs at 15
 frames a second and the script assumed 30, so its windows span 3.2 s instead of 2 s, in training and test alike.
+
+**L4 CAVIAR Lisbon** (`outputs/mission/locked_lisbon.json`; 52 videos, 0.81 h, zones drawn before scoring). Entries: 377 of
+432 caught (87%), 56 false (69 an hour). Staying 8 s: 60 of 74 caught (81%), 32 false (40 an hour). Corridor view: 243/264
+and 47/55; front view: 134/168 and 13/19. Close to the tuning place on catches, far from 1 false alert an hour.
+Fault, disclosed: the first scoring silently left out 15 videos (alphabetically the last ones), because the small files
+that link a video to its annotations had not been written for them. That output read 90% and 87%
+(`locked_lisbon_37of52.json`). The links were added, each checked against the frame count, and all 52 pre-registered
+videos scored from the same saved tracks. The full set is the result; it is the lower of the two.
+
+**Running notes.** The first Kaggle runs of L1 and L2 (`m-hare`, `m-oops`) stop before the first clip: the detector's
+weights were not fetched. Fixed with a check that the file is the frozen one; relaunched as `m-hare2` and `m-oops2`.
+L7 starts while its last files are still downloading; the runner now ignores half-written files. Order of play and
+scoring are unaffected.

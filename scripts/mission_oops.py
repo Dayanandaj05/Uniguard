@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mission_hare import score_clip, video_model  # noqa: E402
+from mission_hare import pose_weights, score_clip, video_model  # noqa: E402
 
 
 def main() -> None:
@@ -33,6 +33,7 @@ def main() -> None:
     work.mkdir(parents=True, exist_ok=True)
     a.out.mkdir(parents=True, exist_ok=True)
     video, cfg = video_model(work / "models"), load_pose_rules_config()
+    pose_weights()
     detector = yolo_pose_detector("yolov8n-pose.pt", "cuda")
     began, failed, done = time.time(), [], 0
     with (a.out / "oops_0.jsonl").open("w") as fh:

@@ -60,6 +60,18 @@ def score_clip(path: Path, detector, video, cfg) -> tuple[float, list]:
     return max(probs, default=0.0), rows
 
 
+def pose_weights() -> None:
+    """Fetch the detector the app ships with and refuse any other file (hash frozen in PREREG_FINAL.md)."""
+    import hashlib
+
+    from ultralytics import YOLO
+
+    YOLO("yolov8n-pose.pt")
+    found = hashlib.sha256(Path("yolov8n-pose.pt").read_bytes()).hexdigest()
+    if not found.startswith("c6fa93dd1ee4a2c1"):
+        sys.exit(f"pose weights differ from the frozen ones: {found}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
@@ -74,6 +86,7 @@ def main() -> None:
     if a.shard is None:  # fetch once, then one process per GPU
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "deep-sort-realtime", "ultralytics",
                         "transformers"], check=True)
+        pose_weights()
         for name in ("HARE_DAY.zip", "HARE_NIGHT.zip"):
             subprocess.run(["curl", "-sSfL", "--retry", "10", "--retry-all-errors", "-C", "-", "-o",
                             str(work / name), RECORD.format(name)], check=True)
