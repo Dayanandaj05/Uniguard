@@ -15,7 +15,8 @@ Do not change models, thresholds or scoring code. Results go to docs/build/FINAL
   The runs without "2" failed at start; ignore them. m-hare2 is launched by a waiting shell when m-hare ends.
 - L7 scored: outputs/mission/locked_meva_live.json.
 - Now, one at a time: `scripts/mission_locked_parity.py --out outputs/mission/locked_parity.json` (log
-  cache/mission/parity.log, resumable), then `scripts/soak.sh --hours 6 --out outputs/mission/soak_6h.json`, control
+  cache/mission/parity.log, resumable), then
+  `scripts/soak.sh --hours 6 --out outputs/mission/soak_6h.json` (a waiting shell starts it; log cache/mission/soak_6h.log), control
   tests, pytest, tag sprint-8, Sprint 9.
 
 ## Notes
