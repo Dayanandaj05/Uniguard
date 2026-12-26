@@ -116,12 +116,12 @@ class PeopleRules:
         make = lambda kind, reason: out.append(Event(kind, zone.name, v.track, t, reason, v.box))
         if zone.entry and not stay.entered:
             stay.entered = True
-            make("entry", f"ID {v.track} came into {zone.name}")
+            make("entry", f"ID {v.track} came into the zone '{zone.name}'")
         if zone.loiter_s is not None and not expected and not stay.loitered and here >= zone.loiter_s:
             stay.loitered = True
-            make("loitering", f"ID {v.track} has been in {zone.name} for {here:.0f} s (limit {zone.loiter_s:.0f} s)")
+            make("loitering", f"ID {v.track} has been in the zone '{zone.name}' for {here:.0f} s (limit {zone.loiter_s:.0f} s)")
         if zone.hours and clock is not None and not stay.after_hours and not allowed_now(zone.hours, clock):
             stay.after_hours = True
             spans = ", ".join(f"{a} to {b}" for a, b in zone.hours)
-            make("after_hours", f"ID {v.track} is in {zone.name} at {clock:%H:%M}; allowed {spans}")
+            make("after_hours", f"ID {v.track} is in the zone '{zone.name}' at {clock:%H:%M}; allowed {spans}")
         return out

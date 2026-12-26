@@ -1,0 +1,17 @@
+{
+ "data_source": "MNNIT Shoplifting 2022, one staged lab shop (development, in-sample)",
+ "threshold": 0.9797166585922242,
+ "clips": 182,
+ "caught": 0.5108695652173914,
+ "false_alarms": 0.044444444444444446,
+ "theft_sentences": [
+  "a security camera view of a person stealing from a shop",
+  "a person hiding an item inside their clothes in a shop",
+  "a person secretly putting an item into their bag in a shop"
+ ],
+ "ordinary_sentences": [
+  "a security camera view of a person shopping normally",
+  "a person looking at items on a shelf in a shop",
+  "a person holding an item in their hand in a shop"
+ ]
+}

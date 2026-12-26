@@ -17,6 +17,7 @@ from src.live.engine import Engine
 from src.live.sources import CaptureSource, Source, make_source, mask_url
 from src.live.store import IncidentStore
 from src.live.windows import WindowClock
+from src.rules.zones import CameraRules
 
 
 class Camera(Source):
@@ -60,10 +61,15 @@ class Models:
             threshold = 0.9
 
             def window(self, tracked, frames):
-                return {}
+                outer.watched += 1
+                return {"scene": {"class": "Suspicious", "p": 0.95, "whole_view": True}}
 
         self.suspicious = Suspicious()
         self.detect = lambda frame: []
+        self.watched = 0
+
+    def suspicious_for(self, mode):
+        return self.suspicious if mode == "person" else None
 
     def new_tracker(self):
         class Tracker:
@@ -236,3 +242,13 @@ def test_old_and_excess_evidence_is_deleted_but_the_record_stays(tmp_path: Path)
     assert store.clean(max_age_days=1e9, max_total_mb=2.5) == [f"incident_{ids[0]}"]
     assert store.clean(max_age_days=1.0, max_total_mb=100) == [f"incident_{i}" for i in ids[1:]]
     assert len(store.recent()) == 3
+
+
+def test_suspicious_activity_runs_only_when_the_camera_asks_for_it(running) -> None:
+    engine, _, models = running
+    windows = engine.counts["windows"]
+    assert wait(lambda: engine.counts["windows"] >= windows + 3)
+    assert models.watched == 0 and "suspicious" not in engine.incidents.open
+    engine.set_rules(CameraRules(suspicious="person"))
+    assert wait(lambda: "suspicious" in engine.incidents.open)
+    assert engine.incidents.open["suspicious"].level == "Watch"  # never an alarm

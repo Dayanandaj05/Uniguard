@@ -80,13 +80,15 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
         for j in hot:
             if k[j, 2] >= 0.3:
                 cv2.circle(img, (int(k[j, 0]), int(k[j, 1])), 5, (0, 255, 255), -1, cv2.LINE_AA)
-    note = "heatmap: model focus" if heat is not None else "yellow: trigger joints"
+    note = "heatmap: model focus" if heat is not None else \
+        "yellow: trigger joints" if JOINTS.get(alert.get("cue", "")) else ""
     if not any(t in tracked["track_ids"] and tracked["boxes"][tracked["track_ids"].index(t)][i] is not None
                for t in ids) and ids:
         note = f"ID {', '.join(ids) or '-'} not tracked in this frame"
     head = f"{alert.get('module', '')} module: {alert['level']} - {alert.get('rule_fired', '')}"
     lines = ["before the event" if early else head,
-             f"person chosen: {alert.get('attribution', {}).get('attribution_label', 'n/a')}; {note}"]
+             f"{'person chosen' if ids else 'found by'}: {alert.get('attribution', {}).get('attribution_label', 'n/a')}"
+             + (f"; {note}" if note else "")]
     banner = np.full((44, img.shape[1], 3), 25, np.uint8)
     for n, text in enumerate(lines):
         fit = (img.shape[1] - 12) / (len(text) * 20.0)  # Hershey simplex is about 20 px a character at scale 1

@@ -32,6 +32,8 @@ def settings(a: argparse.Namespace) -> dict:
         cfg["models"] = a.models
     if a.out:
         cfg["storage"]["folder"] = a.out
+    if (a.source or "").startswith("demo:"):  # settings changed during a demo must not touch the real camera's
+        cfg["camera"].update(name="Demo camera", rules=str(Path(cfg["storage"]["folder"]) / "demo_camera.json"))
     return cfg
 
 

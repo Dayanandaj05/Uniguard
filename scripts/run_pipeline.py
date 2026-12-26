@@ -192,6 +192,7 @@ def main() -> None:
                     help="yolov8m-pose detector + its own fall classifier and thresholds (E10); about 2x slower tracking")
     ap.add_argument("--high-accuracy", action="store_true", dest="high",
                     help="violence score = CATA + fine-tuned VideoMAE ensemble (slower, much more accurate; see README)")
+    ap.add_argument("--suspicious", action="store_true", help="with --config: also run the experimental suspicious-activity module")
     ap.add_argument("--preset", choices=["strict", "standard"], help="alert thresholds; default is what the config files hold")
     ap.add_argument("--violence-model", choices=["cata", "ensemble", "vit"], default="cata", dest="vmodel",
                     help="cata = paper-1 reproduction (default); ensemble = CATA + frozen CLIP features under our CATA head (E11); vit = fine-tuned ViT + our CATA head (E15)")
@@ -280,6 +281,8 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     else:
         violence = confirmed(violence, device, t1)
     try:
+        if a.demo and a.demo.get("suspicious_default") == "off" and not a.suspicious:
+            raise FileNotFoundError("experimental, off by default; add --suspicious")
         if a.demo and a.demo.get("suspicious_model") == "scene":
             from src.experts.scene_live import FileScene
 

@@ -11,6 +11,7 @@ sha256:
   suspicious: 7816dfcbae6f9766642ec00f8c545cde70313e9d791d836e7dee9b83f598f417
   fall: c7992a8c699bfc3390f0ea620ec34882d688b027ea462764d90007e9463cfce7
 violence_model: videomae
+suspicious_default: "off"   # experimental since 26 Dec (EXPERIMENTS.md S6): switched on per camera, or --suspicious for files
 window_seconds: 5.0
 stride_seconds: 2.5
 thresholds:

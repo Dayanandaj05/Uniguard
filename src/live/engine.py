@@ -107,7 +107,8 @@ class Engine:
         self.input_ended = False
         self.generation = 0  # raised after a gap in the input; the tracker then starts afresh
         self._tracker_generation = 0
-        self._scored_generation = 0
+        self._scored_generation = 0  # stretch of the window being scored
+        self._decided_generation = 0  # and of the newest finished decision
         self._scene_rules = -1  # generation whose demo-scene settings are in force
         self._processed_ts = -1.0
         self._next_jpeg = 0.0
@@ -327,8 +328,9 @@ class Engine:
         began = time.perf_counter()
         times = [ts for ts, _ in job.frames]
         dense = on_every_frame(tracked, records, times, job.end - job.start)
+        suspicious = self.models.suspicious_for(self.rules.rules.suspicious)  # None when this camera has it off
         with self.models.gpu:
-            people = self.models.suspicious.window(dense, frames)
+            people = {} if suspicious is None else suspicious.window(dense, frames)
         self.timings["suspicious"].append(time.perf_counter() - began)
         fall_video = None
         if getattr(self.models, "fall_video", None) is not None:
@@ -344,7 +346,7 @@ class Engine:
         n = tracked["num_frames"]
         window, alerts = self.decider.step(
             self.counts["windows"], tracked, 0, n, job.end, score, attention, self.models.violence_name,
-            people=people, suspicious_threshold=self.models.suspicious.threshold,
+            people=people, suspicious_threshold=1.0 if suspicious is None else suspicious.threshold,
             **({} if fall_video is None else {"fall_video": fall_video}))
         self.counts["windows"] += 1
         now = time.monotonic()
@@ -355,6 +357,7 @@ class Engine:
             "track_id": window["track_id"], "why": window["why"], "violence_score": score,
             "fall_score": window["fall_score"], "suspicious_score": window.get("suspicious_score", 0.0),
             "people": len(tracked["track_ids"]), "frames": len(frames), "tracked_frames": n, "delay_s": now - job.ready})
+        self._decided_generation = job.generation
         self.history.append({"wall": now, "time": self.decisions[-1]["time"], "violence": score,
                              "fall": window["fall_score"], "suspicious": window.get("suspicious_score", 0.0)})
         reports = {name: dict(info, threshold=self._threshold(name, info)) for name, info in window["modules"].items()}
@@ -379,7 +382,8 @@ class Engine:
         if module == "violence":
             return th["violence_critical" if info["level"] == "Critical" else "violence_potential"]
         if module == "suspicious":
-            return th["suspicious"]
+            expert = self.models.suspicious_for(self.rules.rules.suspicious)
+            return th["suspicious"] if expert is None else expert.threshold
         if info.get("level") == "Watch":
             return None
         return th["fall"] if info.get("category") == "fall" else None
@@ -515,6 +519,8 @@ class Engine:
             return "OFFLINE"
         if self.picture.problem:
             return self.picture.problem.upper()
+        if hasattr(self.source, "rules_at") and self._decided_generation != self.generation:
+            return "STARTING"  # demo mode: the next scene is on, its first window is not complete yet
         if not self.decisions:
             late = self._first_frame is not None and now - self._first_frame > self.size + delayed
             return "DELAYED" if late else "STARTING"

@@ -2,6 +2,8 @@
 import { api, chip, clockTime, dayTime, h, person, toast } from "./dom.js";
 import { action, headline } from "./words.js";
 
+// two decimals, but never round a score just under 1 up to 1.00
+const exact = (v) => v.toFixed(v > 0.99 && v < 1 ? 4 : 2);
 const screen = () => document.getElementById("screen-incidents");
 const filters = { module: "", level: "", review: "" };
 
@@ -69,7 +71,7 @@ export async function showOne(id) {
   }
   const waiting = Object.keys(row.evidence).length === 0;
   const score = row.peak_score === null ? "Rule, no score"
-    : `${row.peak_score.toFixed(2)}${row.threshold === null ? "" : ` (alert from ${row.threshold.toFixed(2)})`}`;
+    : `${exact(row.peak_score)}${row.threshold === null ? "" : ` (alert from ${exact(row.threshold)})`}`;
   screen().replaceChildren(
     h("p", {}, h("a", { href: "#incidents" }, "Back to incidents")),
     h("h1", {}, `${headline(row)}, ${clockTime(row.started)}`),

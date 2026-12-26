@@ -55,6 +55,10 @@ class Operator:
         status.pop("workers", None)
         return status
 
+    def suspicious(self) -> str:
+        """The experimental suspicious-activity mode of the camera: off, person or shop."""
+        return "off" if self.engine is None else self.engine.rules.rules.suspicious
+
     def snapshot(self) -> dict[str, Any]:
         """One message for the Monitor screen."""
         status = self.status()
@@ -67,7 +71,8 @@ class Operator:
                 "open": [] if self.engine is None else status.get("open_incidents", []),
                 "history": [{"ago": round(newest - h["wall"], 1), "violence": h["violence"], "fall": h["fall"],
                              "suspicious": h["suspicious"]} for h in history if newest - h["wall"] <= 300],
-                "thresholds": self.thresholds, "review_job": None if self.jobs.running() is None
+                "thresholds": {k: v for k, v in self.thresholds.items() if k != "suspicious" or self.suspicious() != "off"},
+                "review_job": None if self.jobs.running() is None
                 else self.jobs.running().view()}
 
     def frame(self, skeleton: bool, heat: bool, faces: bool) -> bytes | None:
@@ -106,7 +111,7 @@ class Operator:
         return {"camera": self.cfg["camera"]["name"], "source": None if status is None else status["source"],
                 "state": "NO CAMERA" if status is None else status["state"],
                 "models": {"Person detector": "YOLOv8n-pose with DeepSORT", "Violence": self.violence_name,
-                           **data.module_names(self.model_name), "Model set": self.model_name},
+                           **data.module_names(self.model_name, self.suspicious()), "Model set": self.model_name},
                 "workers": {} if status is None else status["workers"],
                 "counts": {} if status is None else status["counts"],
                 "dropped": {} if status is None else status["dropped"], "speed": speed,

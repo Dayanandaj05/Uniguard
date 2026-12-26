@@ -23,10 +23,11 @@ PAPERS = [
 ]
 
 
-def module_names(model_set: str) -> dict[str, str]:
+def module_names(model_set: str, mode: str = "person") -> dict[str, str]:
     """What the System screen calls the fall and suspicious-activity models of a model set."""
     falls = "Temporal network" if model_set == "demo-falls" else "Random forest"
     suspicious = "Scene model (CLIP + VideoMAE), whole view" if model_set == "demo-scene" else "Per-person CNN-LSTM"
+    suspicious = {"off": "Off (experimental; see Camera setup)", "shop": "CLIP with fixed sentences (experimental)"}.get(mode, suspicious)
     return {"Falls": f"{falls} on body keypoints, and posture rules", "Suspicious activity": suspicious}
 
 

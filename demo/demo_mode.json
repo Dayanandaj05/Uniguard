@@ -18,7 +18,7 @@
   },
   {
    "file": "mode/browse.mp4",
-   "title": "Restricted zones and loitering (seen from above: false fall and suspicious alerts are expected here)",
+   "title": "Restricted zones and loitering (seen from above: false fall alerts are expected here)",
    "credit": "CAVIAR (EC project IST 2001 37540), CC BY-SA",
    "expect": [
     "Zone entry",
@@ -99,13 +99,12 @@
     "movers": true
    },
    "known_false_alarms": [
-    "Distress",
-    "Suspicious activity"
+    "Distress"
    ]
   },
   {
    "file": "mode/after_hours.mp4",
-   "title": "Presence outside allowed hours (seen from above: false fall and suspicious alerts are expected here)",
+   "title": "Presence outside allowed hours (seen from above: false fall alerts are expected here)",
    "credit": "CAVIAR (EC project IST 2001 37540), CC BY-SA",
    "expect": [
     "After hours"
@@ -145,8 +144,7 @@
     "movers": true
    },
    "known_false_alarms": [
-    "Distress",
-    "Suspicious activity"
+    "Distress"
    ]
   },
   {
@@ -190,11 +188,25 @@
    "expect": []
   },
   {
+   "file": "mode/shoplifting-12.mp4",
+   "title": "Experimental theft watch (off by default)",
+   "credit": "MNNIT Shoplifting 2022, CC BY 4.0",
+   "expect": [
+    "Suspicious activity"
+   ],
+   "rules": {
+    "suspicious": "shop"
+   }
+  },
+  {
    "file": "mode/shoplifting-1.mp4",
-   "title": "Honest failure: an item is hidden and no alarm is raised",
+   "title": "Honest failure: an item is hidden and the experimental theft watch misses it",
    "credit": "MNNIT Shoplifting 2022, CC BY 4.0",
    "expect": [],
-   "repeat": 1
+   "repeat": 1,
+   "rules": {
+    "suspicious": "shop"
+   }
   }
  ]
 }

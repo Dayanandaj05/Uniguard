@@ -249,3 +249,15 @@ First run of demo mode. On the CAVIAR lobby clips (people about 34 px tall, seen
 false Distress alert and a false suspicious Watch in every clip; a GMDCSA home clip raised a false violence Potential
 (0.86). The scenes stay in the playlist and say so on screen. One other lobby clip was replaced. The live fall model
 should not be trusted on small people seen from above (S4-R shows the same for small people).
+
+**S6-N result: passes its AUC bar by a hair, useless as an alarm** (`outputs/mission/theft_normal_mnnit.json`). Combined
+AUC 0.763 (distance alone 0.69, sentences alone 0.72 on the 178 clips with a person), but only 20% of thefts caught at 5%
+false alarms, against 45% for the sentences alone. The shop's own normal footage does not fix the transfer.
+
+## S6 outcome (5 attempts: S6-P, S6-C, S6-V twice, S6-N)
+Target (70% caught, 5% false alarms, unseen shop) not met by anything. Decision: suspicious activity is EXPERIMENTAL and
+**off by default** from now on, per camera, always at the silent level Watch. Two options in Camera setup: each person's
+behaviour (paper 3; 0% caught in the unseen shop) and "hiding goods in a shop" (the S6-C sentences, `src/experts/
+shop_words.py`; 51% caught at 4% false alarms in 5 s windows, threshold set on the same 182 clips). SPRINTS 6.3 (till, shelf
+context) and 6.4 (a language model that checks flagged clips) were not built: no footage with timed labels to test
+either, and nothing reliable to check. No crime is named: the words are "Behaviour to watch".

@@ -94,12 +94,14 @@ export function incidentLine(row) {
 
 function drawChart(history, thresholds) {
   const chart = $("chart");
+  $("key-suspicious").hidden = thresholds.suspicious === undefined;
   const x = (ago) => 600 * (1 - ago / 300);
   const y = (score) => 116 - 112 * score;
   const parts = [];
   for (const [name, key] of [["violence", "violence_potential"], ["fall", "fall"], ["suspicious", "suspicious"]]) {
     const t = thresholds[key];
-    if (t !== undefined) parts.push(svg("path", { class: `threshold ${name}`, d: `M0 ${y(t)}H600` }));
+    if (t === undefined) continue;     // this module is off for the camera
+    parts.push(svg("path", { class: `threshold ${name}`, d: `M0 ${y(t)}H600` }));
     let d = "";
     let previous = null;
     for (const point of history) {

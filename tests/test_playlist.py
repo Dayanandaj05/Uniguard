@@ -47,3 +47,29 @@ def test_scenes_play_in_order_with_a_gap_and_their_own_rules(tmp_path: Path) -> 
 def test_a_missing_clip_is_refused_at_the_start(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="nothing.mp4"):
         make_source(playlist(tmp_path, [{"file": "nothing.mp4", "title": "x"}]))
+
+
+def test_an_alert_of_one_scene_does_not_reach_the_next(tmp_path: Path) -> None:
+    from src.live.engine import Engine
+    from src.live.store import IncidentStore
+    from tests.test_live import Models, config, wait
+
+    clip(tmp_path / "a.mp4", 40)
+    clip(tmp_path / "b.mp4", 40)
+    source = make_source(playlist(tmp_path, [{"file": "a.mp4", "title": "one"}, {"file": "b.mp4", "title": "two"}]))
+    models, cfg = Models(), config(tmp_path)
+    cfg["health"].update(black_after_s=99, frozen_after_s=99)
+    models.score = 0.95
+    engine = Engine(source, cfg, models, IncidentStore(tmp_path))
+    engine.start()
+    assert wait(lambda: engine.status()["level"] == "Critical")
+    models.score = 0.0
+    assert wait(lambda: "two" in engine.source.label)
+    states = set()
+    while engine.camera_state() != "ENDED":
+        s = engine.status()
+        if "two" in s["scene"]:
+            states.add((s["state"], s["level"]))
+    assert engine.stop()
+    assert ("LIVE", "Normal") in states and not any(level == "Critical" for _, level in states)
+    assert not any(state == "DELAYED" for state, _ in states)

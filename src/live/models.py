@@ -84,6 +84,7 @@ class LiveModels:
         else:
             self.suspicious = LiveSuspicious(ROOT / weights["suspicious"], self.device)
         self.suspicious.threshold = th["suspicious"]
+        self._shop: Any = None
         fall = load_fall_model(ROOT / weights["fall"])
         self.fall_model = None if fall is None else dict(fall, threshold=th["fall"])
         self.fall_video = None
@@ -95,6 +96,16 @@ class LiveModels:
                                  t1_potential=th["violence_potential"], t2_critical=th["violence_critical"],
                                  release_threshold=th["violence_potential"] * 2 / 3)
         self.thresholds = dict(th)
+
+    def suspicious_for(self, mode: str) -> Any:
+        """The experimental module a camera asked for, or None. The shop model is loaded when first wanted."""
+        if mode == "shop":
+            if self._shop is None:
+                from src.experts.shop_words import ShopWords
+
+                self._shop = ShopWords(self.device)
+            return self._shop
+        return self.suspicious if mode == "person" else None
 
     def new_tracker(self) -> Any:
         return deepsort_tracker()

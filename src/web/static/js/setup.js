@@ -54,7 +54,7 @@ function addZone(event) {
 }
 
 const pct = (v) => `${Math.round(v * 100)}%`;
-const cost = (name) => Object.entries((measured[name] || {}).measured || {}).map(([kind, m]) =>
+const cost = (name) => Object.entries((measured[name] || {}).measured || {}).filter(([kind]) => kind !== "suspicious" || rules.suspicious === "person").map(([kind, m]) =>
   h("li", {}, `${{ violence: "Violence", fall: "Falls", suspicious: "Suspicious activity" }[kind]}: ${pct(m.caught)} caught, ${pct(m.false_alarms)} false alarms`));
 
 function sensitivity() {
@@ -97,6 +97,12 @@ function render() {
           h("button", { type: "submit", class: "primary" }, "Save zone")),
         h("label", {}, h("input", { type: "checkbox", checked: rules.movers, onchange: (e) => save({ ...rules, movers: e.target.checked }, "Saved.") }), " High or distant camera: also count anything that moves as a person"),
         sensitivity(),
+        h("div", { class: "stack" }, h("h2", {}, "Suspicious activity (experimental)"),
+          h("label", { for: "suspicious" }, "Watch for it ",
+            h("select", { id: "suspicious", onchange: (e) => save({ ...rules, suspicious: e.target.value }, "Saved.") },
+              [["off", "Off"], ["person", "Each person's behaviour"], ["shop", "Hiding goods in a shop"]]
+                .map(([value, label]) => h("option", { value, selected: value === (rules.suspicious || "off") }, label)))),
+          h("p", { class: "note" }, "Not proven: in a shop it had never seen, watching each person caught no thefts, and the shop option missed about half. It only adds quiet Watch entries.")),
         h("h2", {}, "Zones"),
         rules.zones.length ? h("ul", { class: "list" }, rules.zones.map((z, i) => h("li", {}, h("strong", {}, z.name), ` ${describe(z)} `,
           h("button", { type: "button", onclick: () => save({ ...rules, zones: rules.zones.filter((_, k) => k !== i) }, "Zone removed.") }, "Remove"))))
