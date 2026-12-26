@@ -46,6 +46,14 @@ violence limit is met. The footage was not hand-checked. No worker restarted; me
 and 2.7 GB in the last (the app was restarted once, between the two parts); slowest decision 2.6 s. 49 of 15,364 windows
 (about 2 minutes) were not scored; those looked into were an almost motionless scene taken for a frozen picture.
 
+**Live against file analysis** (`outputs/mission/locked_parity.json`; 6 Lisbon and 4 MEVA videos, seed 42). Same violence
+and fall alerts on 10 of 10, and violence scores within 0.004 (limit 0.02). This is weak evidence about alerts: none of
+the ten videos raised one in either mode, and no fall score reached its threshold, so fall scores were not compared.
+Live-only silent notes ("possible fall, uncertain") were first counted as alerts, which gave 9 of 10; the saved results
+were re-counted without them. Earlier replays of demo clips with alerts matched on 12 of 12 (`docs/build/live_parity.json`).
+Zones: live mode joins repeated entries into one incident (one video: 21 rule events, 1 incident), so a watcher sees fewer
+alerts than the hourly rates of L4 suggest. In one video live reported a long stay that the file check did not.
+
 **MPEG fault (file analysis only).** The live-against-file check crashed on its first CAVIAR `.mpg`: OpenCV reports a
 wrong length for MPEG files, so too few windows were planned. Fixed in `src/common/video.py` for MPEG files only. The
 six demo clips give the same scores and alerts as before with both model sets (0 differences). No scored set used this path.
