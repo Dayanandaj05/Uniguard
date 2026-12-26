@@ -16,4 +16,12 @@
 | Theft by body pose | PoseLift, real store (47 videos) | 4846 frames | tried, not used | 15.8% of theft frames | 5% by design; AUC 0.61 |
 
 False alarms on normal footage, whole live app (MEVA, locked):
-pending
+
+10.81 hours, 132 files, 3 cameras.
+
+| Alert | Count and rate [95%] |
+|---|---|
+| All | 21 alerts, 1.94 an hour [1.2, 2.97] |
+| Critical level | 20 alerts, 1.85 an hour [1.13, 2.86] |
+| Distress: fall | 20 alerts, 1.85 an hour [1.13, 2.86] |
+| Violence: violence | 1 alerts, 0.09 an hour [0.0, 0.52] |

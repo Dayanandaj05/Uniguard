@@ -43,6 +43,12 @@
    "hours": 0.8057555555555557,
    "recall": 0.8108108108108109,
    "false_per_hour": 39.714277834468675
+  },
+  {
+   "category": "All alerts, default settings",
+   "set": "normal footage from three cameras (MEVA)",
+   "hours": 10.81,
+   "false_per_hour": 1.94
   }
  ]
 }

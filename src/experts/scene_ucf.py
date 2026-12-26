@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "overnight"))
 from ucf_extract import segment_features  # noqa: E402
 from ucf_features import SEGMENTS, read_frames  # noqa: E402
 from ucf_mil import MIL  # noqa: E402
+from src.common.video import frame_count
 
 PREREG = ROOT / "configs" / "prereg_ucf.json"
 MIN_SECONDS = 5.0  # below one window, 32 "segments" would repeat the same few frames
@@ -71,7 +72,7 @@ class SceneModel:
     def review(self, video: str | Path, progress: Callable[[float], None] | None = None) -> dict[str, Any]:
         """Score a whole recording. Raises ValueError when it cannot be read or is too short."""
         cap = cv2.VideoCapture(str(video))
-        frames, fps = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0
+        frames, fps = frame_count(video), cap.get(cv2.CAP_PROP_FPS) or 30.0
         cap.release()
         if frames / fps < MIN_SECONDS:
             raise ValueError(f"the recording is shorter than {MIN_SECONDS:.0f} seconds")

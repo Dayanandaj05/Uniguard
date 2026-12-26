@@ -38,6 +38,18 @@ Live model: 64.2% caught [61, 68], 24.7% false alarms [16, 34]. The first read g
 Optional video model (off, first read here): 84.3% caught [82, 87], 27.3% false alarms [17, 38]. It catches 20 points
 more; false alarms look alike, but 77 clips are too few to separate them. It stays off, as fixed beforehand.
 
+**L7 MEVA, whole live app** (`outputs/mission/locked_meva_live.json`; 132 files, 10.81 h, 3 cameras, real speed, 720p,
+default settings). 21 alerts, 1.94 an hour [1.20, 2.97]: 20 falls (1.85 an hour [1.13, 2.86], all Critical) and 1 possible
+violence (0.09 an hour [0, 0.52], score 0.55). 14 of the 21 come from one camera (G639). A further 24 fall entries
+stayed at the silent Watch level and are counted apart, as fixed beforehand. The fall limit of 1 an hour is missed, the
+violence limit is met. The footage was not hand-checked. No worker restarted; memory peaked at 2.6 GB in the first hour
+and 2.7 GB in the last (the app was restarted once, between the two parts); slowest decision 2.6 s. 49 of 15,364 windows
+(about 2 minutes) were not scored; those looked into were an almost motionless scene taken for a frozen picture.
+
+**MPEG fault (file analysis only).** The live-against-file check crashed on its first CAVIAR `.mpg`: OpenCV reports a
+wrong length for MPEG files, so too few windows were planned. Fixed in `src/common/video.py` for MPEG files only. The
+six demo clips give the same scores and alerts as before with both model sets (0 differences). No scored set used this path.
+
 **Running notes.** The first Kaggle runs of L1 and L2 (`m-hare`, `m-oops`) stop before the first clip: the detector's
 weights were not fetched. Fixed with a check that the file is the frozen one; relaunched as `m-hare2` and `m-oops2`.
 L7 starts while its last files are still downloading; the runner now ignores half-written files. Order of play and

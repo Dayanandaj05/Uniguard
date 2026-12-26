@@ -12,6 +12,7 @@ from typing import Any, Callable, Mapping
 import cv2
 import numpy as np
 
+from src.common.video import seek
 from src.experts.distress import JOINTS
 from src.fusion.suspect import rank_suspects
 from src.xai.gradcam import overlay
@@ -120,7 +121,7 @@ def save_evidence(video: Path, tracked: Mapping[str, Any], result: Mapping[str, 
         w = alert_window(alert, result)
         out.mkdir(parents=True, exist_ok=True)
         cap = cv2.VideoCapture(str(video))
-        cap.set(cv2.CAP_PROP_POS_FRAMES, w["start_frame"])
+        seek(cap, video, w["start_frame"])
         frames = []
         for _ in range(w["start_frame"], w["end_frame"]):
             ok, f = cap.read()

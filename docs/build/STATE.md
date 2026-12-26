@@ -13,11 +13,10 @@ Do not change models, thresholds or scoring code. Results go to docs/build/FINAL
 - No Kaggle job is left; m-hare2 and m-oops2 are done and fetched (logs cache/mission/kg_hare2.log, kg_oops2.log; output lands in
   cache/kaggle_runs/m-hare2, m-oops2; unzip out.zip to .../out; then scripts/mission_locked_falls.py, see its docstring).
   The runs without "2" failed at start; ignore them. m-hare2 is launched by a waiting shell when m-hare ends.
-- L7: running, `nohup sh scripts/mission_meva_loop.sh > cache/mission/meva_live.log 2>&1 &` (resumable; ends with
-  "LOOP DONE"), then `scripts/mission_meva_live.py report --work cache/mission/meva_live --out outputs/mission/locked_meva_live.json`.
-  Downloads: `nohup sh scripts/mission_get_locked_meva.sh > cache/mission/get_meva_locked.log 2>&1 &` until 132 files.
-- After L7, one at a time: `scripts/mission_locked_parity.py --out outputs/mission/locked_parity.json` (about 45 min),
-  `scripts/soak.sh --hours 6`, control tests, pytest, Sprint 9.
+- L7 scored: outputs/mission/locked_meva_live.json.
+- Now, one at a time: `scripts/mission_locked_parity.py --out outputs/mission/locked_parity.json` (log
+  cache/mission/parity.log, resumable), then `scripts/soak.sh --hours 6 --out outputs/mission/soak_6h.json`, control
+  tests, pytest, tag sprint-8, Sprint 9.
 
 ## Notes
 - One torch-MPS job at a time (two together hung at 0% CPU). Kaggle: keep 3 h in reserve.

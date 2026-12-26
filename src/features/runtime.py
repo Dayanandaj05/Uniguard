@@ -16,6 +16,7 @@ import torchvision
 
 from scripts.preprocess_rwf import SIZE, T, embed, motion_energy
 from scripts.train_violence_kaggle import Head
+from src.common.video import indexed
 from src.features.windows import sample_indices, window_bounds
 
 
@@ -25,7 +26,7 @@ def read_frames(path: str | Path, indices: Sequence[int], seek_gap: int = 48) ->
     out: dict[int, np.ndarray] = {}
     cap, pos = cv2.VideoCapture(str(path)), 0  # pos: the index the next read() returns
     for i in sorted({int(i) for i in indices}):
-        if i < pos or i - pos > seek_gap:
+        if indexed(path) and (i < pos or i - pos > seek_gap):
             cap.set(cv2.CAP_PROP_POS_FRAMES, i)
             pos = i
         while pos < i and cap.grab():

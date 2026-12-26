@@ -18,6 +18,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts.overnight.violence import ViolenceVideoMAE, tensors  # noqa: E402
+from src.common.video import frame_count, seek  # noqa: E402
 from src.features.windows import window_bounds  # noqa: E402
 
 
@@ -121,7 +122,7 @@ class VideoMAEScorer:
 def read_frames(video: Path, start: int, end: int) -> list[np.ndarray]:
     """The 16 BGR frames of one window (see window_indices), full size."""
     cap = cv2.VideoCapture(str(video))
-    cap.set(cv2.CAP_PROP_POS_FRAMES, start)
+    seek(cap, video, start)
     want = (start + window_indices(end - start)).tolist()
     got: dict[int, np.ndarray] = {}
     for i in range(start, want[-1] + 1):
@@ -141,7 +142,7 @@ def videomae_violence(video: Path, folder: str | Path, device: str) -> Callable:
     """The pipeline scorer for one video; raises FileNotFoundError when the weights are not there."""
     model = VideoMAEScorer(folder, device)
     cap = cv2.VideoCapture(str(video))
-    bounds = window_bounds(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0)
+    bounds = window_bounds(frame_count(video), cap.get(cv2.CAP_PROP_FPS) or 30.0)
     cap.release()
 
     def violence(i: int):

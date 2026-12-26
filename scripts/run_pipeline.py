@@ -20,6 +20,7 @@ from src.actions.evidence import save_evidence
 from scripts.preprocess_rwf import motion_energy
 from src.app.pipeline import analyse
 from src.common.paths import redact_paths
+from src.common.video import frame_count
 from src.experts.suspicious import SuspiciousExpert
 from src.features.runtime import read_windows
 from src.features.windows import sample_indices, window_bounds
@@ -51,7 +52,7 @@ def load_violence(video: Path, weights: str = "weights/cata_rwf.pt", device: str
         return start + sample_indices(end - start), gradcam(model.backbone, [(model.head, 0.0, 1.0)], *read(start, end))
 
     cap = cv2.VideoCapture(str(video))
-    bounds = window_bounds(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0)
+    bounds = window_bounds(frame_count(video), cap.get(cv2.CAP_PROP_FPS) or 30.0)
     cap.release()
     violence.heat, violence.name, violence.bounds = heat, "CATA CNN-LSTM", bounds
     violence.frames = lambda i: read(*bounds[i])[0]
@@ -93,7 +94,7 @@ def vit_violence(video: Path, device: str, preset: str | None):
     except FileNotFoundError as exc:
         sys.exit(redact_paths(f"error: fine-tuned ViT weights missing: {exc}"))
     cap = cv2.VideoCapture(str(video))
-    bounds = window_bounds(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0)
+    bounds = window_bounds(frame_count(video), cap.get(cv2.CAP_PROP_FPS) or 30.0)
     cap.release()
 
     def read(start: int, end: int):
