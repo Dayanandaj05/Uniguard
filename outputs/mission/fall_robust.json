@@ -1,0 +1,58 @@
+{
+ "data_source": "GMDCSA24 subjects 1 and 4 (development), 5 s windows, degraded by this script",
+ "clips": 69,
+ "forest_threshold": 0.649966,
+ "video_threshold": 0.8404227002109349,
+ "conditions": {
+  "as recorded": {
+   "forest": {
+    "caught": 0.9090909090909091,
+    "false_alarms": 0.1388888888888889
+   },
+   "video": {
+    "caught": 0.7878787878787878,
+    "false_alarms": 0.0
+   }
+  },
+  "compressed": {
+   "forest": {
+    "caught": 0.7272727272727273,
+    "false_alarms": 0.16666666666666666
+   },
+   "video": {
+    "caught": 0.7575757575757576,
+    "false_alarms": 0.0
+   }
+  },
+  "5fps": {
+   "forest": {
+    "caught": 0.36363636363636365,
+    "false_alarms": 0.05555555555555555
+   },
+   "video": {
+    "caught": 0.7575757575757576,
+    "false_alarms": 0.0
+   }
+  },
+  "small": {
+   "forest": {
+    "caught": 0.7272727272727273,
+    "false_alarms": 0.16666666666666666
+   },
+   "video": {
+    "caught": 0.5454545454545454,
+    "false_alarms": 0.0
+   }
+  },
+  "dark": {
+   "forest": {
+    "caught": 0.696969696969697,
+    "false_alarms": 0.1388888888888889
+   },
+   "video": {
+    "caught": 0.8181818181818182,
+    "false_alarms": 0.0
+   }
+  }
+ }
+}

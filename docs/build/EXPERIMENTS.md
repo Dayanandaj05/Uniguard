@@ -204,3 +204,21 @@ classifier still names the person; if nobody is tracked the fall is reported wit
 ## S4-U. Show an unclear fall as "uncertain" (rule written before the count)
 A fall score from 0.5 up to the alert threshold becomes a silent Watch entry, "possible fall, uncertain". Add it if on
 CAUCAFall it covers at least a quarter of the falls the alert misses and appears on at most 20% of normal clips.
+
+## S4-R. Robustness of both fall models (`outputs/mission/fall_robust.json`; measurement, nothing tuned)
+GMDCSA24 subjects 1 and 4, 69 clips, 5 s windows, tracking redone on each damaged copy. Caught / false alarms:
+| picture | live forest | video model |
+|---|---|---|
+| as recorded | 91% / 14% | 79% / 0% |
+| JPEG quality 15 | 73% / 17% | 76% / 0% |
+| 5 frames a second | **36%** / 6% | 76% / 0% |
+| people three times smaller | 73% / 17% | **55%** / 0% |
+| darkened to under a third | 70% / 14% | 82% / 0% |
+The live forest should not be used on a camera below about 10 frames a second (not measured in between). "as recorded"
+differs from S4-V (97% / 11%) because tracking was redone from re-encoded files: on 33 falls two clips are 6 points.
+
+## S4 outcome
+Live model unchanged (forest) with the silent "uncertain" entry; video model optional. Confirmation over time (upright,
+fast drop, stays low) was tried as candidates in F1 and lowered recall, so it is not added. Cues: crouching SIMULATED
+ONLY, hands over face partial, arm motion partial (S5-A and `posture_cues.json`); facial emotion stays unused.
+Target (85% caught, 10% false alarms, new places; 1 false alarm an hour) is not met. Locked HARE score: Sprint 8.
