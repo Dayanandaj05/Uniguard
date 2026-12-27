@@ -50,7 +50,7 @@ export const performance = () => load("screen-performance", "Performance", "/api
 ]);
 
 // Settings are named as in the config files; here they are read by a person.
-const NAMES = { close_after_s: "close after quiet (seconds)", watch_modules: "only watched, never an alarm",
+const NAMES = { fall_video: "falls, video model (decides)", fall: "falls, body-point model", close_after_s: "close after quiet (seconds)", watch_modules: "only watched, never an alarm",
   send: "messages really sent", min_level: "lowest level messaged", max_per_hour: "most messages an hour",
   stride_seconds: "new window every (seconds)", seconds: "window length (seconds)", min_frames: "fewest frames in a window",
   before_s: "clip before alert (seconds)", after_s: "clip after alert (seconds)", fps: "clip frames per second",

@@ -88,7 +88,7 @@ class LiveModels:
         fall = load_fall_model(ROOT / weights["fall"])
         self.fall_model = None if fall is None else dict(fall, threshold=th["fall"])
         self.fall_video = None
-        if "fall_video_full" in weights:  # optional: scripts/mission_fall_train.py, rule S4-V
+        if "fall_video_full" in weights:  # the default since 27 Dec (EXPERIMENTS.md S10-F)
             from src.experts.fall_videomae import VideoFall
 
             self.fall_video = VideoFall(ROOT / weights["fall_video_full"], ROOT / weights["fall_video_crop"], self.device)

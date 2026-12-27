@@ -1,6 +1,9 @@
 """Final figures, read from the locked-set result files: the Performance screen's rows and the old-against-new table.
 
-    python scripts/mission_final_results.py  ->  configs/unseen_results_mission.json, docs/build/final_table.md
+    python scripts/mission_final_results.py  ->  configs/unseen_results_{mission,final}.json, docs/build/final_table.md
+
+Two versions of the screen's rows: `mission` has the earlier fall model, `final` the video fall model, which is the
+default since 27 Dec by Daya's choice after these results were known (EXPERIMENTS.md S10-F).
 
 No number is typed here. A set that has not been scored yet is written as "pending" and left off the screen.
 """
@@ -33,7 +36,8 @@ def pct(x: float, ci: list[float] | None = None) -> str:
 
 def main() -> None:
     table = [("Function", "Set", "Clips", "Version", "Caught [95%]", "False alarms [95%]")]
-    screen: list[dict] = []
+    screen: list[dict] = []  # with the earlier fall model
+    final: list[dict] = []  # with the video fall model
 
     def clips(name: str, where: str, version: str, r: dict) -> None:
         table.append((name, where, str(r["clips"]), version, pct(r["recall"], r["recall_ci95"]),
@@ -55,11 +59,15 @@ def main() -> None:
         if d is None:
             table.append(("Falls", label, "pending", "final", "pending", "pending"))
             continue
-        for model, version in (("live (keypoint forest)", "final (live)"), ("optional (video model)", "optional, off")):
+        for model, version in (("optional (video model)", "**video model (default since 27 Dec)**"), ("live (keypoint forest)", "earlier model (switch)")):
             clips("Falls", label, version, d["models"][model])
-        r = d["models"]["live (keypoint forest)"]
-        screen.append({"category": "Falls", "set": said, "clips": r["clips"], "recall": r["recall"],
-                       "false_alarm_rate": r["false_alarm_rate"], "threshold_key": "fall", "threshold": r["threshold"]})
+        for rows, model, key, where in (
+                (screen, "live (keypoint forest)", "fall", said),
+                (final, "optional (video model)", "fall_video", said.replace("; second use of this set, same model", "; first use by this model")
+                 + ". This fall model was made the default after this result was known")):
+            r = d["models"][model]
+            rows.append({"category": "Falls", "set": where, "clips": r["clips"], "recall": r["recall"],
+                         "false_alarm_rate": r["false_alarm_rate"], "threshold_key": key, "threshold": r["threshold"]})
     zones = read(NEW / "locked_lisbon.json")
     for kind, name in (("entry", "Zone entry"), ("loitering", "Loitering")):
         r = zones["results"][kind]
@@ -80,21 +88,27 @@ def main() -> None:
 
     lines = ["| " + " | ".join(row) + " |" for row in table]
     lines.insert(1, "|" + "---|" * len(table[0]))
-    meva = read(NEW / "locked_meva_live.json")
-    lines += ["", "False alarms on normal footage, whole live app (MEVA, locked):"]
-    if meva is None:
-        lines.append("pending")
-    else:
+    lines += ["", "False alarms on normal footage, whole live app (MEVA; the same footage for both, so its second use for the video model):"]
+    for meva, rows, title in ((read(NEW / "meva_video_fall.json"), final, "Video fall model (default since 27 Dec)"),
+                              (read(NEW / "locked_meva_live.json"), screen, "Earlier fall model (switch)")):
+        lines += ["", f"**{title}**"]
+        if meva is None:
+            lines.append("pending")
+            continue
         rate = lambda r: f"{r['alerts']} alerts, {r['per_hour']} an hour [{r['ci95'][0]}, {r['ci95'][1]}]"
         lines += ["", f"{meva['hours']} hours, {meva['videos']} files, 3 cameras.", "", "| Alert | Count and rate [95%] |", "|---|---|",
                   f"| All | {rate(meva['all_alerts'])} |", f"| Critical level | {rate(meva['critical'])} |"]
         lines += [f"| {k} | {rate(r)} |" for k, r in meva["by_category"].items()]
-        screen.append({"category": "All alerts, default settings", "set": "normal footage from three cameras (MEVA)",
+        rows.append({"category": "All alerts, default settings", "set": "normal footage from three cameras (MEVA)" + ("" if rows is screen else ", used once before with the earlier fall model"),
                        "hours": meva["hours"], "false_per_hour": meva["all_alerts"]["per_hour"]})
     (ROOT / "docs/build/final_table.md").write_text("\n".join(lines) + "\n")
-    (ROOT / "configs/unseen_results_mission.json").write_text(json.dumps(
-        {"data_source": "outputs/mission/{regression_scfd,locked_*}.json, by scripts/mission_final_results.py",
-         "rows": screen}, indent=1))
+    final[:0] = [r for r in screen if r["category"] == "Violence"]
+    at = len(final) - (final[-1]["category"] == "All alerts, default settings")
+    final[at:at] = [r for r in screen if r["category"] in ("Zone entry", "Loitering")]
+    for name, rows, files in (("mission", screen, "outputs/mission/{regression_scfd,locked_*}.json"),
+                              ("final", final, "outputs/mission/{regression_scfd,locked_*,meva_video_fall}.json")):
+        (ROOT / f"configs/unseen_results_{name}.json").write_text(json.dumps(
+            {"data_source": f"{files}, by scripts/mission_final_results.py", "rows": rows}, indent=1))
     print("\n".join(lines))
 
 

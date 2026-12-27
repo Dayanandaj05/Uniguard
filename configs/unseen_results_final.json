@@ -1,0 +1,48 @@
+{
+ "data_source": "outputs/mission/{regression_scfd,locked_*,meva_video_fall}.json, by scripts/mission_final_results.py",
+ "rows": [
+  {
+   "category": "Violence",
+   "set": "CCTV fight clips of about 2 seconds from another source, each judged alone; a live alert needs two windows in a row (set used twice, this model once)",
+   "clips": 300,
+   "recall": 0.86,
+   "false_alarm_rate": 0.02,
+   "threshold_key": "violence_potential",
+   "threshold": 0.5
+  },
+  {
+   "category": "Falls",
+   "set": "real accidents filmed by hand (OOPS-Fall; first use by this model). This fall model was made the default after this result was known",
+   "clips": 818,
+   "recall": 0.8434547908232118,
+   "false_alarm_rate": 0.2727272727272727,
+   "threshold_key": "fall_video",
+   "threshold": 0.8404227002109349
+  },
+  {
+   "category": "Falls",
+   "set": "staged falls and normal movement on four CCTV cameras (HARE). This fall model was made the default after this result was known",
+   "clips": 5739,
+   "recall": 0.5134874759152216,
+   "false_alarm_rate": 0.04658583280153159,
+   "threshold_key": "fall_video",
+   "threshold": 0.8404227002109349
+  },
+  {
+   "category": "Zone entry",
+   "set": "a shopping centre corridor and shop front (CAVIAR)",
+   "events": 432,
+   "hours": 0.8057555555555557,
+   "recall": 0.8726851851851852,
+   "false_per_hour": 69.49998621032019
+  },
+  {
+   "category": "Loitering",
+   "set": "a shopping centre corridor and shop front (CAVIAR)",
+   "events": 74,
+   "hours": 0.8057555555555557,
+   "recall": 0.8108108108108109,
+   "false_per_hour": 39.714277834468675
+  }
+ ]
+}

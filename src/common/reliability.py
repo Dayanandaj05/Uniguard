@@ -10,7 +10,8 @@ MEASURED_FOR = ("demo-new", "demo-falls", "demo-scene")  # model sets whose viol
 SURE, UNSURE = 0.8, 0.2
 
 
-OTHER = {"demo-mission": ROOT / "configs" / "reliability_violence_mission.json"}  # the retrained model has its own table
+MISSION = ROOT / "configs" / "reliability_violence_mission.json"  # the retrained violence model has its own table
+OTHER = {"demo-mission": MISSION, "demo-final": MISSION, "demo-falls-video": MISSION}
 
 
 def _show(x: float) -> str:

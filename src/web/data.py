@@ -16,7 +16,7 @@ PAPERS = [
      "use": "Violence over each 5-second window. The paper's MobileNetV2-LSTM is reproduced; the default build "
             "replaces it with a fine-tuned VideoMAE video transformer, a stated change."},
     {"paper": "Paper 2: multi-modal distress detection",
-     "use": "Falls (a learned classifier on body keypoints) and held postures, with optional Telegram messages. "
+     "use": "Falls (a video model by default; a classifier on body keypoints can be chosen instead) and held postures, with optional Telegram messages. "
             "Face emotion is not used in alerts; gender is not built."},
     {"paper": "Paper 3: explainable suspicious-activity recognition",
      "use": "YOLOv8 and DeepSORT find and follow people; a CNN-LSTM scores each person, with a heatmap."},
@@ -26,9 +26,11 @@ PAPERS = [
 def module_names(model_set: str, mode: str = "person") -> dict[str, str]:
     """What the System screen calls the fall and suspicious-activity models of a model set."""
     falls = "Temporal network" if model_set == "demo-falls" else "Random forest"
+    falls = "Two fine-tuned VideoMAE models (whole picture, and around the people); person named" \
+        if model_set in ("demo-final", "demo-falls-video") else falls
     suspicious = "Scene model (CLIP + VideoMAE), whole view" if model_set == "demo-scene" else "Per-person CNN-LSTM"
     suspicious = {"off": "Off (experimental; see Camera setup)", "shop": "CLIP with fixed sentences (experimental)"}.get(mode, suspicious)
-    return {"Falls": f"{falls} on body keypoints, and posture rules", "Suspicious activity": suspicious}
+    return {"Falls": f"{falls} {'from' if 'VideoMAE' in falls else 'on'} body keypoints, and posture rules", "Suspicious activity": suspicious}
 
 
 def _as_live(want: Mapping[str, Any]) -> dict[str, Any] | None:

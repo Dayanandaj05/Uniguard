@@ -1,7 +1,7 @@
 # Settings of the live engine (src/live/). Model weights and alert thresholds are NOT here: they come from
 # the pinned model file below, so live mode and file analysis use the same ones.
 
-models: configs/demo_mission.yaml   # pinned weights, checksums and thresholds (demo_new.yaml = the model before S3-V)
+models: configs/demo_final.yaml     # pinned weights, checksums and thresholds (demo_mission.yaml = the earlier fall model)
 
 camera:
   name: Camera 1                # shown on screen and stored with incidents

@@ -92,7 +92,7 @@ class WindowDecider:
             fired = [r for r in ("aggressive_motion",) if getattr(res, r).state == "yes"]
             if fired:
                 other[tid] = fired
-        if fall_video is not None:  # optional video model: it judges the window, the classifier only says who
+        if fall_video is not None:  # video model: it judges the window, the classifier only says who
             prob, threshold = fall_video
             who = max(falls, key=falls.get) if falls else _longest(tracked, s, e)
             falls = {who: prob} if prob >= threshold else {}
@@ -248,8 +248,11 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             pose_cfg: Mapping[str, Any] | None = None, alert_cfg: Any = None,
             extras: Callable[[int], "tuple[float, float]"] | None = None, fusion: Any = None,
             fall_model: Mapping[str, Any] | None = None, suspicious: Any = None,
-            arbitration: ArbitrationConfig | None = None) -> dict[str, Any]:
-    """Score every window of a `track_video` result and run the alert state machine."""
+            arbitration: ArbitrationConfig | None = None,
+            fall_video: "Callable[[int, int], tuple[float, float]] | None" = None) -> dict[str, Any]:
+    """Score every window of a `track_video` result and run the alert state machine.
+
+    `fall_video(start, end)` gives (score, threshold) of the video fall model, which then decides instead of `fall_model`."""
     fps, n = float(tracked["fps"]), int(tracked["num_frames"])
     bounds = window_bounds(n, fps)
     decider = WindowDecider(pose_cfg, alert_cfg, fall_model, fusion, single_window=len(bounds) == 1)
@@ -260,7 +263,8 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             i, tracked, s, e, e / fps, v_score, attn, getattr(violence, "name", None),
             people=None if suspicious is None else suspicious(s, e),
             suspicious_threshold=1.0 if suspicious is None else suspicious.threshold,
-            extras=extras(i) if fusion is not None and extras is not None and v_score is not None else None)
+            extras=extras(i) if fusion is not None and extras is not None and v_score is not None else None,
+            fall_video=None if fall_video is None else fall_video(s, e))
         windows.append(window)
         alerts.extend(new)
     if arbitration is not None:  # optional cross-category rules (src/fusion/arbitration.py); only removes alerts

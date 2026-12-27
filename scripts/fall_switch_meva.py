@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import queue
 import random
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -23,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 WORK, VIDEOS, BEFORE = ROOT / "cache/mission/meva_video_fall", ROOT / "cache/locked/meva_normal", ROOT / "outputs/mission/locked_meva_live.json"
-CONFIG, NEAR = "configs/demo_falls_video.yaml", 0.5
+CONFIG, NEAR, BATCH = "configs/demo_final.yaml", 0.5, 8
 
 
 def windows_of(path: Path):
@@ -50,12 +52,37 @@ def windows_of(path: Path):
     cap.release()
 
 
+def score(model, people, pool, batch: list, device: str) -> list[list]:
+    """[start, fall score, boxes seen] per window: VideoFall's own steps, several windows at a time."""
+    import torch
+
+    from src.experts.fall_videomae import people_box, prepare
+
+    views = [[], []]
+    counts = []
+    for _, clip in batch:
+        found = people.predict(clip[::2], device=device, verbose=False, conf=0.4, classes=[0])
+        boxes = np.concatenate([r.boxes.xyxy.cpu().numpy() for r in found]).reshape(-1, 4).astype(np.float64)
+        box = people_box(boxes, *clip[0].shape[:2])
+        views[0].append(clip)
+        views[1].append(clip if box is None else [f[box[1]:box[3], box[0]:box[2]] for f in clip])
+        counts.append(len(boxes))
+    logits = []
+    for net, clips in zip(model.models, views):
+        x = torch.from_numpy(np.stack(list(pool.map(prepare, clips)))).to(device)
+        with torch.no_grad():
+            out = net(pixel_values=x).logits.float().cpu().numpy()
+        logits.append(out[:, 1] - out[:, 0])
+    p = 1.0 / (1.0 + np.exp(-np.mean(logits, axis=0)))
+    return [[start, round(float(v), 6), n] for (start, _), v, n in zip(batch, p, counts)]
+
+
 def screen() -> None:
     import torch
     import yaml
     from ultralytics import YOLO
 
-    from src.experts.fall_videomae import VideoFall
+    from src.experts.fall_videomae import VideoFall, _shrink
 
     WORK.mkdir(parents=True, exist_ok=True)
     log = WORK / "windows.jsonl"
@@ -64,19 +91,37 @@ def screen() -> None:
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     model, people = VideoFall(ROOT / w["fall_video_full"], ROOT / w["fall_video_crop"], device), YOLO(str(ROOT / w["pose"]))
     todo = [p for p in sorted(VIDEOS.glob("[!.]*.mp4")) if p.stem not in done]
-    with ThreadPoolExecutor(1) as ahead:  # the next video is decoded while this one is scored
-        following = ahead.submit(lambda p: list(windows_of(p)), todo[0]) if todo else None
-        for n, path in enumerate(todo):
-            wins = following.result()
-            following = ahead.submit(lambda p: list(windows_of(p)), todo[n + 1]) if n + 1 < len(todo) else None
-            rows = []
-            for (s, e), fps, frames in wins:
-                found = people.predict(frames[::2], device=device, verbose=False, conf=0.4, classes=[0])
-                boxes = np.concatenate([r.boxes.xyxy.cpu().numpy() for r in found]).reshape(-1, 4)
-                rows.append([round(s / fps, 2), round(model(frames, boxes), 6), len(boxes)])
-            with log.open("a") as fh:
-                fh.write(json.dumps({"video": path.stem, "windows": rows}) + "\n")
-            print(n + 1, len(todo), path.stem, max(r[1] for r in rows), flush=True)
+    batches: queue.Queue = queue.Queue(maxsize=3)  # small, so a few seconds of frames are in memory, not a whole video
+
+    def decode() -> None:
+        try:
+            for path in todo:
+                batch = []
+                for bounds, fps, frames in windows_of(path):
+                    batch.append((round(bounds[0] / fps, 2), [_shrink(f, 960) for f in frames]))
+                    if len(batch) == BATCH:
+                        batches.put((path.stem, batch, False))
+                        batch = []
+                batches.put((path.stem, batch, True))
+            batches.put(None)
+        except BaseException as exc:  # shown by the main thread
+            batches.put(exc)
+
+    threading.Thread(target=decode, daemon=True).start()
+    rows, count = [], 0
+    with ThreadPoolExecutor(4) as pool:
+        while (item := batches.get()) is not None:
+            if isinstance(item, BaseException):
+                raise item
+            name, batch, last = item
+            if batch:
+                rows += score(model, people, pool, batch, device)
+            if last:
+                with log.open("a") as fh:
+                    fh.write(json.dumps({"video": name, "windows": rows}) + "\n")
+                count += 1
+                print(count, len(todo), name, max(r[1] for r in rows), flush=True)
+                rows = []
     print("SCREENED", flush=True)
 
 

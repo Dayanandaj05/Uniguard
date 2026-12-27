@@ -1,9 +1,8 @@
 # Things only Daya can do
 
 ## Now (27 Dec, final version; the older list below is kept for its instructions)
-1. **Decide on the fall model.** Now live: 58% caught, 21% false alarms on 5,739 CCTV clips. The other one: 51% and 5%, but
-   on hand-held accident videos 84% and 27% against 64% and 25%. The build left the default alone. To try the other:
-   `scripts/live.sh --models configs/demo_falls_video.yaml --source ...`.
+1. ~~Decide on the fall model.~~ Decided by Daya on 27 December, after seeing the test results: the video model is the
+   default. The earlier one stays as a switch: `scripts/live.sh --fall-model keypoints --source ...`.
 2. **Try your own camera** (older items 2, 3 and 8). No footage from your camera was ever tested. Use branch `mission` or
    tag `mission-final`, not `live-v2`. Use good light and a clean picture: a dark, noisy one halved fall detection.
 3. **Film your own falls and normal movement** (older item 4). This is the most useful thing left: falls are the weakest
@@ -58,7 +57,7 @@ sets on this Mac have all been looked at.
        source .venv/bin/activate && python scripts/scene_parity.py cache/demo_candidates/*_x264.mp4 --out docs/build/scene_parity.json
    The script refuses any video that is not in the training split.
 
-6. Before quoting fall figures (report, slides, viva): use the windowed ones, 66% of falls caught with 28% false alarms
+6. (Earlier fall model only; for the default quote NUMBERS.md.) Before quoting fall figures: use the windowed ones, 66% of falls caught with 28% false alarms
    on CAUCAFall normal clips. The older 60% / 6% judges whole clips and is not how the system runs. The Streamlit
    dashboard still shows only the whole-clip figure (it reads configs/demo_results*.json, which the build does not
    overwrite); say if you want it changed.

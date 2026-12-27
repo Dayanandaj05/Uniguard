@@ -388,7 +388,7 @@ class Engine:
             return th["suspicious"] if expert is None else expert.threshold
         if info.get("level") == "Watch":
             return None
-        return th["fall"] if info.get("category") == "fall" else None
+        return th.get("fall_video", th["fall"]) if info.get("category") == "fall" else None
 
     def _apply(self, change: Change, job: Job, times: list[float]) -> None:
         """Write one incident change to the log and ask for evidence and a message when it opens or gets worse."""

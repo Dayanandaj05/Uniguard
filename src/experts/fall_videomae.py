@@ -1,7 +1,7 @@
-"""Optional fall score from two fine-tuned VideoMAE models: the whole picture and a crop around the people.
+"""Fall score from two fine-tuned VideoMAE models: the whole picture and a crop around the people.
 
 Trained by scripts/mission_fall_train.py on the windows of scripts/mission_fall_windows.py; the preparation here repeats
-that (16 frames, long side 320, JPEG 85, then 224). Not the default: rule S4-V did not adopt it.
+that (16 frames, long side 320, JPEG 85, then 224). The default since 27 Dec by Daya's choice, not by rule S4-V (EXPERIMENTS.md S10-F).
 """
 from __future__ import annotations
 

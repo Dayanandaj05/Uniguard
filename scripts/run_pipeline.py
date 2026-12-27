@@ -75,6 +75,26 @@ def demo_violence(video: Path, demo: dict, device: str, log: dict):
     return load_violence(video, demo["weights"]["violence"], device)
 
 
+def demo_fall_video(video: Path, demo: dict, tracked: dict, device: str):
+    """(score, threshold) per window from the video fall model a pinned config names; None if it names none."""
+    weights = demo["weights"]
+    if "fall_video_full" not in weights:
+        return None
+    from src.experts.fall_videomae import VideoFall
+    from src.features.runtime import read_frames
+
+    model = VideoFall(weights["fall_video_full"], weights["fall_video_crop"], device)
+
+    def score_window(start: int, end: int) -> tuple[float, float]:
+        picks = [start + int(i) for i in sample_indices(end - start)]
+        got = read_frames(video, picks)
+        frames = [got[i] for i in picks if i in got]
+        boxes = [b for track in tracked["boxes"] for b in track[start:end] if b is not None]
+        return (model(frames, np.array(boxes)) if frames else 0.0), demo["thresholds"]["fall_video"]
+
+    return score_window
+
+
 VIT_CONFIG = Path("configs/vit_cata.json")
 
 
@@ -316,17 +336,21 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
         if suspicious is not None:
             suspicious.threshold = th["suspicious"]
         log["preset"] = a.demo["name"]
+    fall_video = None if a.demo is None else demo_fall_video(video, a.demo, tracked, device)
+    if fall_video is not None:
+        log["modules"]["fall"] = "video model; the body-point classifier names the person"
     if high_t is not None:
         cfg = replace(cfg, t1_potential=high_t["t1_potential"], t2_critical=high_t["t2_critical"],
                       release_threshold=high_t["t1_potential"] * 2 / 3)
     log["thresholds"] = {"violence_potential": cfg.t1_potential, "violence_critical": cfg.t2_critical,
-                         "fall": None if fall_model is None else fall_model["threshold"],
+                         "fall": a.demo["thresholds"]["fall_video"] if fall_video is not None else
+                         None if fall_model is None else fall_model["threshold"],
                          "suspicious": None if suspicious is None else suspicious.threshold}
     t = stage("models_loaded", t)
     arbitration = load_arbitration()
     log["modules"]["arbitration"] = "off" if arbitration is None else str(arbitration)
     result = analyse(tracked, violence, alert_cfg=cfg, fall_model=fall_model, suspicious=suspicious,
-                     arbitration=arbitration)
+                     arbitration=arbitration, fall_video=fall_video)
     t = stage("scoring", t)
     render(video, tracked, result, out / "annotated.mp4")
     t = stage("annotated_video", t)

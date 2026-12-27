@@ -2,6 +2,7 @@
 
     scripts/live.sh --source webcam:0 | rtsp://USER:PASSWORD@HOST/STREAM | file:PATH [--loop]
     scripts/live.sh                      review recordings only, no camera
+    scripts/live.sh --fall-model keypoints ...    the earlier fall model
 
 Then open http://127.0.0.1:8700. --no-ui prints status lines instead. Telegram is a dry run unless
 configs/live.yaml says otherwise. Incidents and evidence are written under outputs/live/.
@@ -26,8 +27,14 @@ from src.live.sources import make_source
 from src.live.store import IncidentStore
 
 
+# the same violence model and thresholds; only the fall model differs
+FALL_MODELS = {"video": "configs/demo_final.yaml", "keypoints": "configs/demo_mission.yaml"}
+
+
 def settings(a: argparse.Namespace) -> dict:
     cfg = load_live_config(a.config)
+    if a.fall_model:
+        cfg["models"] = FALL_MODELS[a.fall_model]
     if a.models:
         cfg["models"] = a.models
     if a.out:
@@ -98,7 +105,9 @@ def main() -> None:
     ap.add_argument("--loop", action="store_true", help="replay a file again and again")
     ap.add_argument("--speed", type=float, default=1.0, help="replay speed of a file (1 = real time)")
     ap.add_argument("--config", help="live settings (default configs/live.yaml)")
-    ap.add_argument("--models", help="pinned model file, e.g. configs/demo.yaml for the CATA violence model")
+    pick = ap.add_mutually_exclusive_group()
+    pick.add_argument("--fall-model", choices=sorted(FALL_MODELS), help="video (default since 27 Dec) or keypoints, the earlier one")
+    pick.add_argument("--models", help="pinned model file, e.g. configs/demo.yaml for the CATA violence model")
     ap.add_argument("--out", help="folder for incidents and evidence (default outputs/live)")
     ap.add_argument("--seconds", type=float, help="stop after this long")
     ap.add_argument("--summary", help="write the decisions, incidents and timings to this JSON file")

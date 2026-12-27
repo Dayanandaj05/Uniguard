@@ -1,0 +1,45 @@
+{
+ "windows": [
+  {
+   "start_frame": 0,
+   "end_frame": 125,
+   "level": "Normal",
+   "violence_score": 5.502416752278805e-05,
+   "fall_score": 0.0,
+   "suspicious_score": 0.008908450603485107
+  },
+  {
+   "start_frame": 56,
+   "end_frame": 181,
+   "level": "Critical",
+   "violence_score": 0.003002746496349573,
+   "fall_score": 0.9956426973327407,
+   "suspicious_score": 0.022451460361480713
+  }
+ ],
+ "alerts": [
+  {
+   "module": "Distress",
+   "category": "fall",
+   "level": "Critical",
+   "timestamp": "video+7.24s",
+   "track_id": "6"
+  }
+ ],
+ "data_source": "demo/clips/2_fall_in_a_coffee_room.mp4",
+ "config": "configs/demo_final.yaml",
+ "thresholds": {
+  "violence_potential": 0.5,
+  "violence_critical": 0.9994725584983827,
+  "fall": 0.8404227002109349,
+  "suspicious": 0.965309500694275
+ },
+ "total_s": 9.2,
+ "stages_s": {
+  "tracking": 3.4,
+  "models_loaded": 3.5,
+  "scoring": 1.8,
+  "annotated_video": 0.3,
+  "evidence": 0.3
+ }
+}

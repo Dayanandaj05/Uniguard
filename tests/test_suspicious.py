@@ -40,6 +40,7 @@ def test_expert_scores_and_explains_one_person(tmp_path) -> None:
     backbone = torch.nn.Conv2d(3, 1280, 32, 32)
     tracked = {"fps": 10.0, "num_frames": 40, "track_ids": ["3"], "boxes": [[[8, 8, 40, 56]] * 40]}
     out = SuspiciousExpert(video, tracked, weights, backbone)(0, 40)
-    assert out["3"]["class"] in classes[1:] and 0 <= out["3"]["p"] <= 1
+    # violent classes are shown as "Unusual behaviour"; the random weights can pick any
+    assert out["3"]["class"] in (*classes[1:], "Unusual behaviour") and 0 <= out["3"]["p"] <= 1
     picks, cams = _in_frame(out["3"], (64, 64))
     assert cams.shape == (16, 64, 64) and len(picks) == 16

@@ -5,9 +5,16 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
-PRESETS = Path(__file__).resolve().parents[2] / "configs" / "presets_live.json"
+CONFIGS = Path(__file__).resolve().parents[2] / "configs"
+PRESETS = CONFIGS / "presets_live.json"
+VIDEO_PRESETS = CONFIGS / "presets_final.json"  # with the video fall model (scripts/fall_switch_results.py)
+
+
+def file_for(thresholds: Mapping[str, float]) -> Path:
+    """The table measured with the fall model in use."""
+    return VIDEO_PRESETS if "fall_video" in thresholds else PRESETS
 
 
 def table(path: Path = PRESETS) -> dict[str, Any]:
@@ -15,11 +22,12 @@ def table(path: Path = PRESETS) -> dict[str, Any]:
     return json.loads(path.read_text())["presets"] if path.is_file() else {}
 
 
-def apply(models: Any, decider: Any, name: str, path: Path = PRESETS) -> None:
+def apply(models: Any, decider: Any, name: str, path: Path | None = None) -> None:
     """Set the thresholds of `name` on the loaded models and the window decider. Critical is never changed."""
     base = getattr(models, "base_thresholds", None)
     if base is None:
         base = models.base_thresholds = dict(models.thresholds)
+    path = file_for(base) if path is None else path
     values = dict(base) if name == "balanced" else dict(base, **table(path).get(name, {}).get("thresholds", {}))
     models.thresholds.update(values)
     if getattr(models, "suspicious", None) is not None:

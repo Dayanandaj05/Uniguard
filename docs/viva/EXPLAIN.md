@@ -9,7 +9,8 @@ A single-camera live prototype on one MacBook. Three papers, one person tracker,
 3. **Tracking** (`tracklog.py`, `src/frontend/tracks.py`): YOLOv8n-pose finds people and their 17 body points;
    DeepSORT gives each a number that follows them.
 4. **Windows** (`windows.py`): every 2.5 s, the last 5 s.
-5. **Scoring** (`models.py`): violence over the whole picture; a fall probability and held postures per person.
+5. **Scoring** (`models.py`): violence over the whole picture; a fall score for the picture and for a crop
+   around the people (the average decides), and held postures per person.
    Suspicious behaviour only if somebody switches the experiment on for that camera.
    **Rules** (`src/rules/`) run beside the models: someone enters a drawn zone, stays too long, is there outside hours,
    or an object appears or disappears. They need a zone or a switch in Camera setup; none is on by default.
@@ -30,8 +31,8 @@ A single-camera live prototype on one MacBook. Three papers, one person tracker,
 ## The models and rules, and where they come from
 | Module | Paper | What runs |
 |---|---|---|
-| Violence | 1 | Default (demo-mission): VideoMAE-Base fine-tuned on the RWF-2000 training folder, retrained on 25 Dec so that the Critical level is reached more often. demo-new: the version before. demo-safe: paper 1's MobileNetV2-BiLSTM with temporal attention (our reading of the abstract; no code was published) |
-| Distress | 2 | A random forest on body-point features for falls; rules for lying, covering the face, raising hands. Telegram optional. Face emotion not used; gender not built |
+| Violence | 1 | Default (demo-final, and demo-mission with the earlier fall model): VideoMAE-Base fine-tuned on the RWF-2000 training folder, retrained on 25 Dec so that the Critical level is reached more often. demo-new: the version before. demo-safe: paper 1's MobileNetV2-BiLSTM with temporal attention (our reading of the abstract; no code was published) |
+| Distress | 2 | Falls, default since 27 Dec: two fine-tuned VideoMAE-Base models, one on the whole picture, one around the people; body points only say who. Earlier model, still a switch (`--fall-model keypoints`): a random forest on body-point features. Rules for lying, covering the face, raising hands. Telegram optional. Face emotion not used; gender not built |
 | Suspicious | 3 | Experimental, off by default. A CNN-LSTM over one person's crops, or fixed sentences compared with the picture (CLIP) |
 | Zones, time, objects | none | Our own rules on tracked people and on lasting changes in the picture. No learning |
 

@@ -71,7 +71,8 @@ class Operator:
                 "open": [] if self.engine is None else status.get("open_incidents", []),
                 "history": [{"ago": round(newest - h["wall"], 1), "violence": h["violence"], "fall": h["fall"],
                              "suspicious": h["suspicious"]} for h in history if newest - h["wall"] <= 300],
-                "thresholds": {k: v for k, v in self.thresholds.items() if k != "suspicious" or self.suspicious() != "off"},
+                "thresholds": {k: v for k, v in (self.thresholds | {"fall": self.thresholds.get("fall_video", self.thresholds.get("fall"))}).items()
+                               if k != "suspicious" or self.suspicious() != "off"},
                 "review_job": None if self.jobs.running() is None
                 else self.jobs.running().view()}
 
@@ -102,9 +103,10 @@ class Operator:
         speed = {}
         if engine is not None:
             for key, label in (("track", "Finding and following people, per frame"), ("violence", "Violence, per window"),
+                               ("fall_video", "Falls (video model), per window"),
                                ("suspicious", "Suspicious activity, per window"), ("delay", "Window end to decision"),
                                ("explain", "Heatmap, per alert")):
-                values = list(engine.timings[key])[-200:]
+                values = list(engine.timings.get(key, ()))[-200:]
                 if values:
                     speed[label] = {"typical_s": round(float(np.median(values)), 3),
                                     "slow_s": round(float(np.percentile(values, 95)), 3)}
@@ -192,7 +194,7 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
 
     @app.get("/api/camera/presets")
     def camera_presets() -> dict[str, Any]:
-        return presets.table()
+        return presets.table(presets.file_for(op.thresholds))
 
     @app.get("/api/camera/rules")
     def camera_rules() -> dict[str, Any]:

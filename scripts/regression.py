@@ -50,9 +50,9 @@ def compare(old: dict, new: dict, tolerance: float = TOLERANCE) -> list[str]:
     return out
 
 
-def run(out: Path, work: Path) -> None:
+def run(out: Path, work: Path, configs: dict[str, str]) -> None:
     clips = sorted(p for p in (ROOT / "demo" / "clips").iterdir() if p.suffix in (".mp4", ".avi"))
-    for name, config in CONFIGS.items():
+    for name, config in configs.items():
         for clip in clips:
             folder = work / name / clip.stem
             folder.mkdir(parents=True, exist_ok=True)
@@ -75,12 +75,13 @@ def main() -> None:
     r = sub.add_parser("run")
     r.add_argument("--out", required=True, type=Path)
     r.add_argument("--work", type=Path, default=ROOT / "cache" / "build" / "regression")
+    r.add_argument("--configs", nargs="+", type=Path, help="model files to run instead of demo_new and demo")
     c = sub.add_parser("compare")
     c.add_argument("old", type=Path)
     c.add_argument("new", type=Path)
     a = ap.parse_args()
     if a.cmd == "run":
-        run(a.out, a.work)
+        run(a.out, a.work, {p.stem: str(p) for p in a.configs} if a.configs else CONFIGS)
         return
     total = 0
     for old in sorted(a.old.glob("*/*.json")):
