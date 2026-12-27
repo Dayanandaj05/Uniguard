@@ -51,6 +51,11 @@ def fired(path: Path) -> dict:
             "fired": seen, "events": [{"signs": sorted(e["signs"]), "alert": e["alert"], "from": e["from"]} for e in events]}
 
 
+def wanted(path: Path) -> bool:
+    """The takes named in DISTRESS_LOCKED.md: both of waving, the first of every other MCAD action."""
+    return path.suffix in (".mp4", ".avi") and (path.parent.name != "mcad" or "_A02_" in path.name or path.name.endswith("_S01.mp4"))
+
+
 def interval(hits: int, n: int) -> list[float]:
     """Wilson 95% interval."""
     if not n:
@@ -80,7 +85,8 @@ def summary(rows: dict[str, list[dict]], pose: dict[str, str]) -> dict:
                  "kth_waving_alert": share(kth["handwaving"], "help", "alert"), "mcad_other_alert": share(rest, "help", "alert"),
                  "mcad_other_by_action": {a: share([r for r in rest if f"_A{a:02d}_" in r["clip"]], "help") for a in range(1, 19)
                                           if a != 2}},
-        "down": {"humols_lying_caught": share(lying, "down"), "humols_sitting_standing_false": share(upright, "down"),
+        "down": {"humols_lying_12s_or_longer_caught": share([r for r in lying if r["seconds"] >= 12.0], "down"),
+                 "humols_all_lying_caught": share(lying, "down"), "humols_sitting_standing_false": share(upright, "down"),
                  "mcad_false": share(rows["mcad"], "down"), "kth_false": share(rows["kth"], "down")},
         "protective": {"real_recall": "no real labelled clips", "mcad_false": share(rows["mcad"], "protective"),
                        "kth_false": share(rows["kth"], "protective"), "humols_false": share(rows["humols"], "protective")},
@@ -100,6 +106,9 @@ def main() -> None:
     with (ROOT / "docs/build/humols_labels.csv").open(newline="") as fh:
         pose = {r["video"]: r["pose"] for r in csv.DictReader(fh)}
     files = {k: sorted((LOCKED / k).glob("*.npz")) for k in ("kth", "mcad", "humols")} | {"normal": sorted(NORMAL.glob("*.npz"))}
+    missing = {k: sum(wanted(p) for p in (LOCKED.parent / "raw/locked" / k).iterdir()) - len(files[k]) for k in ("kth", "mcad", "humols")}
+    if any(missing.values()) or len(files["normal"]) != 24:
+        sys.exit(f"Not every locked clip is processed yet: {missing}, normal {len(files['normal'])} of 24.")
     with ProcessPoolExecutor(6) as pool:
         rows = {k: list(pool.map(fired, v, chunksize=4)) for k, v in files.items()}
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()

@@ -377,7 +377,7 @@ class DistressMonitor:
 def follow(clip: Mapping[str, Any], cfg: Settings, look: "Callable[[DistressMonitor, float], None] | None" = None,
            every: int = 1) -> DistressMonitor:
     """Run saved tracks (scripts/distress_keypoints.py) through a monitor; `look` is called after every frame."""
-    monitor = DistressMonitor(cfg)
+    monitor = DistressMonitor(cfg, crowd=CrowdSettings(on=False))  # as the app: sudden running is off by default
     fps, boxes, tracks, motion = float(clip["fps"]), clip["boxes"], clip["tracks"], clip["motion"]
     shape = (int(clip["size"][1]), int(clip["size"][0]))
     for i in range(0, boxes.shape[1], every):
