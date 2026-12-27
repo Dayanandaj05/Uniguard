@@ -69,7 +69,7 @@ function sensitivity() {
     h("p", { class: "note" }, "For comparing the settings only: measured on clips used during development. In new places expect worse, above all for falls (see Performance)."));
 }
 
-const SIGNS = [["help", "Calling for help", "a raised hand waving, or both hands held up", 2, 60],
+const SIGNS = [["help", "Calling for help", "a raised hand waving, both hands held up, or arms raised and lowered again and again", 2, 60],
   ["down", "Down and not moving", "lying and hardly moving, also after a fall", 3, 600],
   ["protective", "Protective posture", "both hands held at the face or head", 2, 120],
   ["running", "Sudden running", "several people break into a run at the same time", 1, 30]];

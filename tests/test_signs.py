@@ -175,3 +175,13 @@ def test_somebody_lying_whom_the_detector_loses_still_counts_while_the_picture_s
     for i in range(200, 280):  # the person has gone
         m.step(i / FPS, {}, SHAPE, frame=empty)
     assert not m.report()
+
+
+def test_arms_raised_and_lowered_again_and_again_are_a_call_for_help_but_reaching_once_is_not():
+    def signal(t):
+        y = 25 - 65 * np.sin(2 * np.pi * t / 1.6)
+        return body(wrists=((-50, y), (50, y)))
+
+    found = play(7.0, signal).report()
+    assert found and found[0]["signs"]["help"]["how"].startswith("arms raised and lowered")
+    assert not play(8.0, lambda t: signal(t) if t < 1.6 else body()).report()

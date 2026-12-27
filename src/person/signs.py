@@ -45,6 +45,9 @@ class Settings:
     clear: float = 0.3  # and this far from the nose, or it is a phone, a drink or a scratch
     swing: float = 0.05  # torso lengths the hand must come back sideways to count as a change of direction
     turns: float = 1.0  # changes of direction a second, over the last 3 s at most
+    lift: float = 0.9  # arms raised and lowered: height of one swing, in torso lengths
+    peak: float = 0.15  # and it must end at least this far above the shoulder
+    lifts: int = 5  # swings (up or down) before it counts; reaching for something once takes two
     # down
     level_deg: float = 50.0  # torso further than this from upright
     legs_under: float = 0.9  # ankles this many torso lengths below the hips: standing and bending, not lying
@@ -149,6 +152,7 @@ class Person:
     box: np.ndarray
     seen: float
     hands: "tuple[Hand, Hand]" = field(default_factory=lambda: (Hand(), Hand()))
+    lifts: "tuple[Lifts, Lifts]" = field(default_factory=lambda: (Lifts(), Lifts()))
     motion: deque = field(default_factory=deque)  # (t, share of the box that changed)
     timers: dict[str, Timer] = field(default_factory=dict)
     number: int = 0  # stays the same when the tracker renames the person
@@ -193,6 +197,39 @@ class Hand:
         width = max(1, round(self.SMOOTH_S * (len(x) - 1) / max(span, 1e-6))) | 1  # one noisy frame is not a movement
         x = np.convolve(np.pad(x, width // 2, mode="edge"), np.ones(width) / width, "valid")
         return seconds, span >= 1.0 and direction_changes(x, cfg.swing) >= cfg.turns * span
+
+
+class Lifts:
+    """One arm being raised and lowered again and again, the usual signal for help at a distance."""
+
+    PAUSE_S = 2.0
+
+    def __init__(self) -> None:
+        self.extreme: float | None = None
+        self.way, self.count, self.first, self.last, self.top = 0, 0, 0.0, -9.0, -9.0
+
+    def update(self, t: float, place: "tuple[float, ...] | None", upright: bool, cfg: Settings) -> float:
+        """Seconds of repeated raising and lowering so far, 0 until there were `cfg.lifts` swings."""
+        if self.count and t - self.last > self.PAUSE_S:
+            self.count, self.top = 0, -9.0
+        if place is None or place[2] < cfg.sure or not upright:
+            return self._seconds(cfg)
+        y = place[1]
+        if self.extreme is None:
+            self.extreme = y
+        elif (y - self.extreme) * self.way > 0 or self.way == 0 and abs(y - self.extreme) >= cfg.lift:
+            self.way = self.way or (1 if y > self.extreme else -1)
+            self.extreme = y
+        elif self.way and abs(y - self.extreme) >= cfg.lift:  # turned round, and a whole swing back
+            self.count += 1
+            if self.count == 1:
+                self.first, self.top = t, -9.0
+            self.last, self.way, self.extreme = t, -self.way, y
+        self.top = max(self.top, y)
+        return self._seconds(cfg)
+
+    def _seconds(self, cfg: Settings) -> float:
+        return self.last - self.first if self.count >= cfg.lifts and self.top >= cfg.peak else 0.0
 
 
 def direction_changes(x: np.ndarray, swing: float) -> int:
@@ -297,12 +334,15 @@ class DistressMonitor:
 
     def _signs(self, p: Person, t: float, f: Mapping[str, Any], shape: tuple[int, int]) -> None:
         cfg, status = self.cfg, p.status
-        best = 0.0
-        for hand, place, up in zip(p.hands, f["hands"], f["up"]):
+        best = signalling = 0.0
+        for hand, lifts, place, up in zip(p.hands, p.lifts, f["hands"], f["up"]):
             seconds, moving = hand.update(t, place, up, cfg)
             best = max(best, seconds if moving else 0.0)
+            signalling = max(signalling, lifts.update(t, place, not f["lying"], cfg))
         both = p.timers["both_up"].update(t, f["both_up"])
-        status["help"] = {"seconds": max(best, both), "how": "both hands held up" if both >= best else "one hand raised and waving"}
+        seconds, how = max((both, "both hands held up"), (best, "one hand raised and waving"),
+                           (signalling, "arms raised and lowered again and again"))
+        status["help"] = {"seconds": seconds, "how": how}
         quiet = None if not p.motion else float(np.median([m for _, m in p.motion])) < cfg.still
         lying = f["lying"] if not self.resting(p.box, shape) else False
         self._status_down(p, t, False if lying is False else None if lying is None or quiet is None else quiet)
