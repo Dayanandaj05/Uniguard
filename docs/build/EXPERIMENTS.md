@@ -331,3 +331,8 @@ simulated clips caught; on a tie the smaller limit. The simulated figure is then
 
 **D5 result: 0.8 stays** (`outputs/distress/face_grid.json`). Simulated clips caught: 2, 2, 2, 4 of 10; events an hour on MEVA: 0.7, 1.9,
 6.4, 17.6. Only 0.8 passes. Hands over the face is therefore a weak sign: 2 of 10 simulated clips, no real recall known, Watch level.
+
+## D6. Arm raising must be done with both arms (rule written 27 Dec 20:36, after one live round of demo mode, before any locked scoring)
+In the live round, "arms raised and lowered" was reported wrongly in the CAVIAR scene (seen from above) and in the fight scene: one
+wrist at a time. The signal it stands for uses both arms. **Rule:** adopt "both arms" if KTH waving caught on tuning people drops
+by at most 5 points and events on MEVA do not rise.
