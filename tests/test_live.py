@@ -340,6 +340,9 @@ def test_lying_still_after_a_fall_stays_one_incident(tmp_path):
         e._add_signs(reports, {"track_ids": []})
         assert list(reports) == ["distress"] and reports["distress"]["level"] == "Critical"
         assert reports["distress"]["reason"] == "Fall, then lying and hardly moving for 12 seconds"
+        firing = {"distress": {"level": "Critical", "category": "fall", "score": 0.99, "reason": "fall by ID 1", "person": "1"}}
+        e._add_signs(firing, {"track_ids": []})  # the fall model has not calmed down yet: still said
+        assert firing["distress"]["reason"].startswith("Fall, then lying") and firing["distress"]["score"] == 0.99
         sign["born"], sign["ids"] = -20.0, ["7"]  # somebody else, who was there before the fall
         reports = {"distress": {"level": "Normal", "category": None}}
         e._add_signs(reports, {"track_ids": []})

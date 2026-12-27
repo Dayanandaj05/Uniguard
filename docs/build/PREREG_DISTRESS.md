@@ -21,7 +21,11 @@ The MEVA tracks were used once before, for falls, and hold no movement data: eve
 
 ## What I expect
 MCAD waves will miss the target clearly: they are greetings of about 2 s, and the tuning clips gave 18%. KTH should come
-near the tuning figure (94%). With 8 lying videos the interval for "down" will be very wide whatever the result.
+near the tuning figure (91%). With 8 lying videos the interval for "down" will be very wide whatever the result.
+
+## Changed after this file was first committed (19:07), still before any locked clip was scored
+20:36: arm raising needs both arms (EXPERIMENTS.md D6), after a live round of demo clips. 20:30: the face limit was tested and kept (D5).
+Simulated clips for protective posture were seen before D5, so that figure (2 of 10) is a tuning figure.
 
 ## Rule for switching off
 - False alarms above 5% on either comparison set, or a sign alone causing more than 1 alert an hour: that sign becomes Watch

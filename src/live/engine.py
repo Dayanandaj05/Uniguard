@@ -394,11 +394,12 @@ class Engine:
                     "person": ",".join(r["ids"]), "reason": r["reason"], "attribution": "scored individually",
                     "event_s": max(0.0, r["at"] - r["seconds"])}
             same = fall is not None and (set(r["ids"]) & set(fall.people) or r["born"] >= fall.started - 1.0)
-            if "down" in r["signs"] and same and reports["distress"]["level"] == "Normal":
-                # fell, and has not got up: the same event for the operator, now urgent
-                reports["distress"] = dict(info, level="Critical", category=fall.category, follow_up=True,
+            if "down" in r["signs"] and same:
+                # fell, and has not got up: the same event for the operator, now urgent. The fall model may still be firing
+                now = reports["distress"]
+                reports["distress"] = dict(info if now["level"] == "Normal" else now, level="Critical", category=fall.category, follow_up=True,
                                            reason=f"{fall.category.capitalize()}, then {r['reason'][0].lower()}{r['reason'][1:]}")
-            elif not ("down" in r["signs"] and same):
+            else:
                 reports[f"{SIGN}{r['number']}"] = info
 
     def set_rules(self, rules: CameraRules) -> None:

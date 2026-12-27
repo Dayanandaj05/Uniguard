@@ -336,3 +336,6 @@ simulated clips caught; on a tie the smaller limit. The simulated figure is then
 In the live round, "arms raised and lowered" was reported wrongly in the CAVIAR scene (seen from above) and in the fight scene: one
 wrist at a time. The signal it stands for uses both arms. **Rule:** adopt "both arms" if KTH waving caught on tuning people drops
 by at most 5 points and events on MEVA do not rise.
+
+**D6 result: adopted** (`outputs/distress/help_whole.json`). KTH waving 94% to 91%, MEVA 0.75 to 0.37 events an hour, MCAD unchanged. Of the two
+wrong reports, the fight scene is clean; the scene from above still gives one Watch entry (one hand raised) in 36 s.

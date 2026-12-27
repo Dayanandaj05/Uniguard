@@ -45,7 +45,7 @@ Each sign is a sentence about body points that must stay true for a set time. Th
 
 | Sign | What must be true | Time |
 |---|---|---|
-| Calling for help | one hand clearly above the shoulder, away from the face, and moving; or both hands held up; or the arms raised and lowered at least 5 times | 2 s |
+| Calling for help | one hand clearly above the shoulder, away from the face, and moving; or both hands held up; or both arms raised and lowered again and again | 2 s |
 | Person down, not moving | the body lies flat (more than 50 degrees from upright; if the torso is hidden, a box clearly wider than tall) and almost no picture points inside its box change | 10 s |
 | Protective posture | both hands at the face or head; or crouched low with a hand there | 5 s |
 | Sudden running | at least 3 people followed go from slow to fast together. Experimental, off: it missed both runs in the tuning video | 1 s |

@@ -19,7 +19,7 @@ from distress_tune import MEVA, TUNE, load  # noqa: E402
 from src.person.signs import Settings, follow  # noqa: E402
 
 KEYS = ("raised", "swing", "turns", "sure", "clear")
-TOP = json.loads((ROOT / "outputs/distress/help_grid.json").read_text())["settings"][:4]
+TOP = [vars(Settings())]  # the settings in use
 
 
 def events(path: Path) -> list[int]:

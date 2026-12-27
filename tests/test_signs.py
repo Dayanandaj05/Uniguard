@@ -185,3 +185,5 @@ def test_arms_raised_and_lowered_again_and_again_are_a_call_for_help_but_reachin
     found = play(7.0, signal).report()
     assert found and found[0]["signs"]["help"]["how"].startswith("arms raised and lowered")
     assert not play(8.0, lambda t: signal(t) if t < 1.6 else body()).report()
+    one = lambda t: body(wrists=((-50, 90), (50, 25 - 65 * np.sin(2 * np.pi * t / 1.6))))
+    assert "raised and lowered" not in str(play(7.0, one).report())  # one arm swinging is no signal

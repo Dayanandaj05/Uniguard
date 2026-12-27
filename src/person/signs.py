@@ -200,7 +200,7 @@ class Hand:
 
 
 class Lifts:
-    """One arm being raised and lowered again and again, the usual signal for help at a distance."""
+    """One arm being raised and lowered again and again. Done with both arms it is the usual signal for help at a distance."""
 
     PAUSE_S = 2.0
 
@@ -334,14 +334,14 @@ class DistressMonitor:
 
     def _signs(self, p: Person, t: float, f: Mapping[str, Any], shape: tuple[int, int]) -> None:
         cfg, status = self.cfg, p.status
-        best = signalling = 0.0
+        best, signalling = 0.0, []
         for hand, lifts, place, up in zip(p.hands, p.lifts, f["hands"], f["up"]):
             seconds, moving = hand.update(t, place, up, cfg)
             best = max(best, seconds if moving else 0.0)
-            signalling = max(signalling, lifts.update(t, place, not f["lying"], cfg))
+            signalling.append(lifts.update(t, place, not f["lying"], cfg))
         both = p.timers["both_up"].update(t, f["both_up"])
         seconds, how = max((both, "both hands held up"), (best, "one hand raised and waving"),
-                           (signalling, "arms raised and lowered again and again"))
+                           (min(signalling), "arms raised and lowered again and again"))
         status["help"] = {"seconds": seconds, "how": how}
         quiet = None if not p.motion else float(np.median([m for _, m in p.motion])) < cfg.still
         lying = f["lying"] if not self.resting(p.box, shape) else False
