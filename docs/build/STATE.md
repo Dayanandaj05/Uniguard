@@ -41,6 +41,9 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   tuning set; settings change only by the rules in those files. (2) Commit the drafted `docs/build/PREREG_DISTRESS.md`.
   (3) `run locked` extracts by itself (752 MCAD, 271 KTH, 101 HuMoLs, 2 UMN). (4) then `distress_simulated.py`, restart the
   fall measurement, live speed check, demo clips. (5) `distress_final.py` once.
+- Demo scenes added (19:18): `demo/mode/help.mp4`, `fall_still.mp4` in the main folder, playlist `demo/demo_mode.json`. Not yet played live
+  (GPU busy): play them with scripts/demo_mode.sh and check that each raises one Distress incident with a clip and a plain reason.
+- Full pytest passed at 19:08 and 19:17 (313).
 - Clock: 01:00 freeze and PREREG_DISTRESS.md, 02:30 checks, 04:15 stop, 05:00 done.
 
 ## Resume

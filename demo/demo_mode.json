@@ -156,6 +156,30 @@
    ]
   },
   {
+   "file": "mode/help.mp4",
+   "title": "Calling for help: arms raised and lowered again and again (acted, a clip used for tuning)",
+   "credit": "KTH Action Database, Schuldt, Laptev, Caputo, ICPR 2004; non-commercial use; enlarged",
+   "expect": [
+    "Distress"
+   ]
+  },
+  {
+   "file": "mode/fall_still.mp4",
+   "title": "A fall, then lying still (acted; waiting time shortened from 10 to 3 seconds for this scene)",
+   "credit": "GMDCSA24 (Alam et al.), CC BY 4.0",
+   "expect": [
+    "Distress"
+   ],
+   "rules": {
+    "signs": {
+     "down": {
+      "on": true,
+      "seconds": 3
+     }
+    }
+   }
+  },
+  {
    "file": "mode/fall.mp4",
    "title": "Honest failure: an acted fall the default fall model misses (it only reports lying down)",
    "credit": "GMDCSA24 (Alam et al.), CC BY 4.0",
