@@ -5,7 +5,7 @@ A locked part is used for no rule, threshold or debugging and is not looked at. 
 | Set | Licence | TUNE | LOCKED |
 |---|---|---|---|
 | **MCAD** (Zenodo 884592): 20 people, 5 CCTV cameras, day and evening, 18 actions | CC BY-NC 4.0 | people 1, 3, 4, 5, 7, 8, 12, 13, 14, 15 on cameras Cam04, Cam06, PTZ04 | people 16, 17, 18, 19, 20, 23, 26, 27, 30, 32 on cameras **Cam05 and PTZ06** |
-| **KTH** waving, clapping, jogging, running | non-commercial, direct | none | all 25 people (400 clips). Other KTH actions of these people were used in December for other rules |
+| **KTH** waving, clapping, jogging, running | non-commercial, direct | people 1 to 8 (128 clips; moved to tuning on 27 Dec, 18:10, before the set was downloaded: MCAD's waves turned out to be 2 s greetings, so nothing was left to tune lasting waves on) | people 9 to 25 (272 clips). Other KTH actions of these people were used in December for other rules |
 | **HuMoLs** (Edinburgh 10283/8851): 101 videos of motionless people, 15 lying, 82 sitting, 4 standing | "can be used freely", citation asked | none | all |
 | **UMN crowd panic** (one file, 11 scenes, 3 places) | not stated: research testing only, never redistributed | place 1 | places 2 and 3 |
 

@@ -52,6 +52,22 @@ def download(url: str, to: Path) -> Path:
     return to
 
 
+def fetch_kth() -> None:
+    """KTH waving, clapping, jogging, running: people 1 to 8 for tuning, 9 to 25 locked."""
+    for part in ("tune", "locked"):
+        (WORK / "raw" / part / "kth").mkdir(parents=True, exist_ok=True)
+    for action in ("handwaving", "handclapping", "jogging", "running"):
+        if list((WORK / "raw/locked/kth").glob(f"*{action}*.avi")):
+            continue
+        archive = download(KTH.format(action), WORK / "raw" / f"{action}.zip")
+        with zipfile.ZipFile(archive) as z:
+            for name in z.namelist():
+                if name.lower().endswith(".avi"):  # person01_handwaving_d1_uncomp.avi
+                    part = "tune" if int(Path(name).name[6:8]) <= 8 else "locked"
+                    (WORK / "raw" / part / "kth" / Path(name).name).write_bytes(z.read(name))
+        archive.unlink()
+
+
 def fetch(part: str) -> None:
     """Download and keep only the clips that belong to `part`."""
     raw = WORK / "raw" / part
@@ -73,18 +89,9 @@ def fetch(part: str) -> None:
 
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(person, TUNE_PEOPLE if part == "tune" else LOCK_PEOPLE))
+    fetch_kth()
     if part == "locked":
-        for kind in ("kth", "humols"):
-            (raw / kind).mkdir(exist_ok=True)
-        for action in ("handwaving", "handclapping", "jogging", "running"):
-            if list((raw / "kth").glob(f"*{action}*.avi")):
-                continue
-            archive = download(KTH.format(action), raw / f"{action}.zip")
-            with zipfile.ZipFile(archive) as z:
-                for name in z.namelist():
-                    if name.lower().endswith(".avi"):
-                        (raw / "kth" / Path(name).name).write_bytes(z.read(name))
-            archive.unlink()
+        (raw / "humols").mkdir(exist_ok=True)
         for i in range(1, 102):
             download(HUMOLS.format(i), raw / "humols" / f"{i}.mp4")
     print("FETCHED", part, flush=True)

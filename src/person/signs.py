@@ -38,9 +38,11 @@ class Settings:
     hold_s: Mapping[str, float] = field(default_factory=lambda: {"help": 2.0, "down": 10.0, "protective": 5.0})
     conf: float = 0.30
     # help
-    raised: float = 0.0  # wrist this many torso lengths above the shoulder
-    sweep: float = 0.8  # torso lengths a second the hand travels sideways to count as waving
-    turns: int = 2  # changes of direction inside `hold_s`
+    raised: float = 0.15  # wrist this many torso lengths above the shoulder
+    sure: float = 0.7  # confidence of the wrist: a guessed hand wanders about like a waving one
+    clear: float = 0.3  # and this far from the nose, or it is a phone, a drink or a scratch
+    swing: float = 0.05  # torso lengths the hand must come back sideways to count as a change of direction
+    turns: float = 1.0  # changes of direction a second, over the last 3 s at most
     # down
     level_deg: float = 50.0  # torso further than this from upright
     legs_under: float = 0.9  # ankles this many torso lengths below the hips: standing and bending, not lying
@@ -71,6 +73,13 @@ def _middle(k: np.ndarray, pair: tuple[int, int], conf: float) -> np.ndarray | N
     return np.mean(seen, axis=0) if seen else None
 
 
+def hand_up(place: tuple[float, float, float, float], cfg: Settings) -> bool | None:
+    """Is a hand at (sideways, height, confidence, distance from the nose) held up, away from the head?"""
+    if place[1] <= cfg.raised or place[3] <= cfg.clear:
+        return False
+    return True if place[2] >= cfg.sure else None
+
+
 def frame_facts(k: np.ndarray, box: "np.ndarray | list[float]", cfg: Settings) -> dict[str, Any]:
     """What one frame shows. None means the points needed are hidden."""
     k = np.asarray(k, dtype=np.float64)
@@ -84,8 +93,9 @@ def frame_facts(k: np.ndarray, box: "np.ndarray | list[float]", cfg: Settings) -
         s, w = k[SHOULDERS[side]], k[WRISTS[side]]
         base = s[:2] if s[2] >= cfg.conf else shoulder
         if w[2] >= cfg.conf and base is not None:
-            facts["hands"][side] = ((w[0] - base[0]) / size, (base[1] - w[1]) / size)
-            facts["up"][side] = facts["hands"][side][1] > cfg.raised
+            from_nose = 9.0 if k[NOSE, 2] < cfg.conf else float(np.linalg.norm(w[:2] - k[NOSE, :2])) / size
+            facts["hands"][side] = ((w[0] - base[0]) / size, (base[1] - w[1]) / size, float(w[2]), from_nose)
+            facts["up"][side] = hand_up(facts["hands"][side], cfg)
     nose = k[NOSE, :2] if k[NOSE, 2] >= cfg.conf else None
     facts["both_up"] = None if nose is None or min(k[9, 2], k[10, 2]) < cfg.conf else bool(max(k[9, 1], k[10, 1]) < nose[1])
     tilt = None if torso is None or torso < 0.08 * max(width, height) else \
@@ -135,7 +145,7 @@ class Person:
     ids: list[str]
     box: np.ndarray
     seen: float
-    hands: deque = field(default_factory=deque)  # (t, facts["hands"], facts["up"])
+    hands: "tuple[Hand, Hand]" = field(default_factory=lambda: (Hand(), Hand()))
     motion: deque = field(default_factory=deque)  # (t, share of the box that changed)
     timers: dict[str, Timer] = field(default_factory=dict)
     number: int = 0  # stays the same when the tracker renames the person
@@ -154,27 +164,44 @@ def overlap(a: np.ndarray, b: np.ndarray) -> float:
     return float(w * h / max(min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])), 1e-6))
 
 
-def waving(hands: deque, side: int, since: float, cfg: Settings) -> tuple[bool | None, float, int]:
-    """(is this hand up and moving to and fro, sideways speed in torso lengths a second, turns) since `since`."""
-    rows = [(t, h[side], u[side]) for t, h, u in hands if t >= since - 1e-6]
-    seen = [(t, h[0]) for t, h, u in rows if h is not None and u]
-    known = sum(h is not None for _, h, _ in rows)
-    if not rows or known < 0.4 * len(rows):
-        return None, 0.0, 0
-    if len(seen) < 0.6 * known or len(seen) < 4:
-        return False, 0.0, 0
-    t, x = np.array(seen).T
-    x = np.convolve(np.pad(x, 1, mode="edge"), np.ones(3) / 3, "valid")  # one noisy frame is not a movement
-    speed = float(np.abs(np.diff(x)).sum() / max(t[-1] - t[0], 1e-6))
-    # turning points: the hand must come back by at least a fifth of a torso length
+class Hand:
+    """One hand: how long it has been up without a break, and whether it moves to and fro."""
+
+    LOOK_S, SMOOTH_S = 3.0, 0.3
+
+    def __init__(self) -> None:
+        self.up = Timer(0.4)
+        self.path: deque[tuple[float, float]] = deque()  # (time, sideways position in torso lengths) while it is up
+
+    def update(self, t: float, place: "tuple[float, ...] | None", up: "bool | None", cfg: Settings) -> tuple[float, bool]:
+        """(seconds up, waving). `place` and `up` come from `frame_facts`; None means hidden."""
+        seconds = self.up.update(t, up)
+        if self.up.since is None:
+            self.path.clear()
+            return 0.0, False
+        if up and place is not None:
+            self.path.append((t, place[0]))
+        while self.path and self.path[0][0] < t - self.LOOK_S:
+            self.path.popleft()
+        if len(self.path) < 5:
+            return seconds, False
+        times, x = np.array(self.path).T
+        span = times[-1] - times[0]
+        width = max(1, round(self.SMOOTH_S * (len(x) - 1) / max(span, 1e-6))) | 1  # one noisy frame is not a movement
+        x = np.convolve(np.pad(x, width // 2, mode="edge"), np.ones(width) / width, "valid")
+        return seconds, span >= 1.0 and direction_changes(x, cfg.swing) >= cfg.turns * span
+
+
+def direction_changes(x: np.ndarray, swing: float) -> int:
+    """How often a path turns round, counting only turns after which it comes back by at least `swing`."""
     turns, extreme, way = 0, x[0], 0
     for v in x[1:]:
         if way >= 0 and v > extreme or way <= 0 and v < extreme:
             way = way or (1 if v > extreme else -1)
             extreme = v
-        elif way and abs(v - extreme) >= 0.2:
+        elif way and abs(v - extreme) >= swing:
             turns, way, extreme = turns + 1, -way, v
-    return speed >= cfg.sweep and turns >= cfg.turns, speed, turns
+    return turns
 
 
 class DistressMonitor:
@@ -199,8 +226,7 @@ class DistressMonitor:
             best.ids.append(tid)
             return best
         self._count += 1
-        new = Person([tid], box, t, number=self._count, born=t, known=t, timers={"wave_l": Timer(self.cfg.gap_s), "wave_r": Timer(self.cfg.gap_s),
-                                            "both_up": Timer(self.cfg.gap_s), "down": Timer(self.cfg.down_gap_s),
+        new = Person([tid], box, t, number=self._count, born=t, known=t, timers={"both_up": Timer(self.cfg.gap_s), "down": Timer(self.cfg.down_gap_s),
                                             "covering": Timer(self.cfg.gap_s), "cowering": Timer(self.cfg.gap_s)})
         self.people.append(new)
         return new
@@ -230,9 +256,6 @@ class DistressMonitor:
             f = frame_facts(k, box, self.cfg)
             if f["lying"] is not None or any(h is not None for h in f["hands"]):
                 p.known = t
-            p.hands.append((t, f["hands"], f["up"]))
-            while p.hands[0][0] < t - max(self.cfg.hold_s["help"], 2.0) - 0.1:
-                p.hands.popleft()
             moved = (motion or {}).get(tid) if pair is None else changed_share(pair[0], pair[1], box, pair[2])
             if moved is not None:
                 p.motion.append((t, moved))
@@ -264,13 +287,10 @@ class DistressMonitor:
 
     def _signs(self, p: Person, t: float, f: Mapping[str, Any], shape: tuple[int, int]) -> None:
         cfg, status = self.cfg, p.status
-        window = min(cfg.hold_s["help"], 2.0)  # to-and-fro is judged over two seconds, then has to go on
         best = 0.0
-        for side, key in enumerate(("wave_l", "wave_r")):
-            long_enough = p.hands[-1][0] - p.hands[0][0] >= 0.8 * window
-            yes, _, _ = waving(p.hands, side, t - window, cfg) if long_enough else (None, 0, 0)
-            held = p.timers[key].update(t, yes)
-            best = max(best, held + window if p.timers[key].since is not None else 0.0)
+        for hand, place, up in zip(p.hands, f["hands"], f["up"]):
+            seconds, moving = hand.update(t, place, up, cfg)
+            best = max(best, seconds if moving else 0.0)
         both = p.timers["both_up"].update(t, f["both_up"])
         status["help"] = {"seconds": max(best, both), "how": "both hands held up" if both >= best else "one hand raised and waving"}
         quiet = None if not p.motion else float(np.median([m for _, m in p.motion])) < cfg.still

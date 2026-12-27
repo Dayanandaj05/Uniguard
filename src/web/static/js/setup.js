@@ -77,8 +77,8 @@ function distressSigns() {
   const change = (name, part) => save({ ...rules, signs: { ...rules.signs, [name]: { ...rules.signs[name], ...part } } }, "Saved.");
   return h("div", { class: "stack" }, h("h2", {}, "Distress signs"),
     SIGNS.map(([name, title, what, min, max]) => h("div", {},
-      h("label", {}, h("input", { id: `s-${name}`, type: "checkbox", checked: rules.signs[name].on, onchange: (e) => change(name, { on: e.target.checked }) }), ` ${title}: ${what}`),
-      field(`s-${name}-time`, "for at least (seconds)", { type: "number", min, max, step: 1, value: rules.signs[name].seconds, disabled: !rules.signs[name].on,
+      h("label", {}, h("input", { id: `s-${name}`, type: "checkbox", checked: rules.signs[name].on, onchange: (e) => change(name, { on: e.target.checked }) }), ` ${title}: ${what}`), h("br"),
+      field(`s-${name}-time`, "For at least (seconds)", { type: "number", min, max, step: 1, value: rules.signs[name].seconds, disabled: !rules.signs[name].on,
         onchange: (e) => (e.target.checkValidity() ? change(name, { seconds: Number(e.target.value) }) : e.target.reportValidity()) }))),
     h("p", { class: "note" }, "One weak sign on its own is only a quiet Watch entry. It becomes an alert when it lasts or when a second sign joins it. Mark beds and sofas as zones where lying is expected."));
 }

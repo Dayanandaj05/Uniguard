@@ -42,7 +42,7 @@ def play(seconds, person, cfg=None, motion=0.2, monitor=None, start=0.0, tid="1"
 
 
 def wave(t):
-    return body(wrists=((-25, 60), (25 + 25 * np.sin(2 * np.pi * t), -35)))
+    return body(wrists=((-25, 60), (50 + 25 * np.sin(2 * np.pi * t), -35)))
 
 
 def test_waving_counts_only_after_its_time():

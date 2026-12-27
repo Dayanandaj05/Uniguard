@@ -222,3 +222,21 @@ def test_drawing_a_zone_on_the_camera_picture(served: Served, page) -> None:
     page.click("li >> text=Remove")
     page.locator("text=No zones yet").wait_for()
     assert not served.engine.rules.rules.zones
+
+
+def test_distress_signs_can_be_switched_and_timed(served: Served, page) -> None:
+    page.goto(served.url + "/#setup")
+    expect(page.locator("#s-help")).to_be_checked()
+    page.locator("#s-protective").uncheck()
+    expect(page.locator("#s-protective-time")).to_be_disabled()
+    page.locator("#s-down-time").fill("20")
+    page.locator("#s-down-time").press("Tab")
+    expect(page.locator("#toast")).to_contain_text("Saved")
+    page.reload()
+    expect(page.locator("#s-down-time")).to_have_value("20")
+    expect(page.locator("#s-protective")).not_to_be_checked()
+    page.locator("#s-help-time").fill("1")  # below the shortest time allowed: refused by the form, nothing is sent
+    page.locator("#s-help-time").press("Tab")
+    page.reload()
+    expect(page.locator("#s-help-time")).to_have_value("2")
+    assert not page.errors
