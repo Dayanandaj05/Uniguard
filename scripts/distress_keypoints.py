@@ -125,7 +125,9 @@ def run(part: str) -> None:
         done = {p.stem for p in (WORK / part).glob("*/*.npz")} | {Path(f).stem for f in failed}
         clips = sorted(p for p in (WORK / "raw" / part).glob("*/*") if p.suffix in (".mp4", ".avi") and p.stem not in done
                        and (p.parent.name != "mcad" or (p.parents[1] / f"mcad_{int(p.name[2:6])}.done").is_file()))
+        clips = [p for p in clips if p.parent.name != "mcad" or "_A02_" in p.name or p.name.endswith("_S01.mp4")]
         random.Random(42).shuffle(clips)  # a run cut short is then still a fair sample
+        clips.sort(key=lambda p: "_A02_" not in p.name)  # waving first: there are fewest of them
         if not clips:
             if (WORK / f"fetch_{part}.log").is_file() and "FETCHED" in (WORK / f"fetch_{part}.log").read_text():
                 break

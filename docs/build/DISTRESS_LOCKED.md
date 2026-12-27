@@ -9,7 +9,8 @@ A locked part is used for no rule, threshold or debugging and is not looked at. 
 | **HuMoLs** (Edinburgh 10283/8851): 101 videos of motionless people, 15 lying, 82 sitting, 4 standing | "can be used freely", citation asked | none | all |
 | **UMN crowd panic** (one file, 11 scenes, 3 places) | not stated: research testing only, never redistributed | place 1 | places 2 and 3 |
 
-MCAD uses takes 1 and 2 of each action, day and evening (time on this Mac). Locked MCAD clips are unseen people on unseen
+MCAD uses takes 1 and 2 of waving and take 1 of the other 17 actions, day and evening, in both parts (reduced for time on
+27 Dec, 18:05, before any locked clip was processed). Locked MCAD clips are unseen people on unseen
 cameras, but the same campus as the tuning clips. The other person-and-camera pairs are not used at all, so that nobody
 and no camera is on both sides.
 
