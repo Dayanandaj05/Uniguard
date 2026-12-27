@@ -134,6 +134,9 @@ export function update(message, sound) {
   setPicture(status.state);
   $("scene").hidden = !status.scene;          // demo mode says which recorded scene is playing
   $("scene").textContent = status.scene || "";
+  const hidden = status.unknown_people || [];   // never let "nothing detected" stand for people nobody can judge
+  $("unknown").hidden = !hidden.length;
+  $("unknown").textContent = `Distress unknown for ${hidden.length === 1 ? "one person" : `${hidden.length} people`}: their body is hidden or too small.`;
   announce(recent, sound);
   const key = JSON.stringify([current && [current.id, current.level, current.category, current.reason, current.person,
     current.acknowledged_at], recent.map((r) => [r.id, r.level, r.category])]);

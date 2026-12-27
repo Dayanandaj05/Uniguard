@@ -12,6 +12,11 @@ from pathlib import Path
 from typing import Any, Mapping
 
 
+SIGN_DEFAULTS = {"help": {"on": True, "seconds": 2.0}, "down": {"on": True, "seconds": 10.0},
+                 "protective": {"on": True, "seconds": 5.0}}
+SIGN_LIMITS = {"help": (2, 60), "down": (3, 600), "protective": (2, 120)}  # seconds the operator may choose
+
+
 @dataclass
 class Zone:
     """One area of the picture and what is not allowed in it. A rule that is None or False is off."""
@@ -22,6 +27,7 @@ class Zone:
     loiter_s: float | None = None  # alert when somebody stays this long
     hours: list[list[str]] | None = None  # allowed [from, to] times, "HH:MM"; presence at other times alerts
     ignore: bool = False  # people here are expected (a till, a bench): never counted as loitering anywhere
+    rest: bool = False  # lying here is expected (a bed, a sofa): never reported as a person down
 
 
 @dataclass
@@ -31,6 +37,8 @@ class CameraRules:
     removed_object_s: float | None = None  # alert when something that was there has been gone this long
     movers: bool = False  # also treat moving regions as people: for high or distant cameras
     sensitivity: str = "balanced"  # quiet, balanced or sensitive (src/live/presets.py)
+    # distress signs (src/person/signs.py): each {"on": bool, "seconds": how long it must last}
+    signs: dict[str, dict[str, Any]] = field(default_factory=lambda: {k: dict(v) for k, v in SIGN_DEFAULTS.items()})
     suspicious: str = "off"  # experimental: off, person (per-person model) or shop (sentences, src/experts/shop_words.py)
 
 
@@ -61,6 +69,14 @@ def validate(data: Mapping[str, Any]) -> CameraRules:
     out.suspicious = str(data.get("suspicious", "off"))
     if out.suspicious not in ("off", "person", "shop"):
         raise ValueError("Suspicious activity must be off, person or shop.")
+    for name, given in dict(data.get("signs") or {}).items():
+        if name not in SIGN_LIMITS:
+            raise ValueError("Unknown distress sign.")
+        low, high = SIGN_LIMITS[name]
+        seconds = float(given.get("seconds", SIGN_DEFAULTS[name]["seconds"]))
+        if not low <= seconds <= high:
+            raise ValueError(f"Distress signs: the time must be between {low} and {high} seconds.")
+        out.signs[name] = {"on": bool(given.get("on", True)), "seconds": seconds}
     for key in ("left_object_s", "removed_object_s"):
         value = data.get(key)
         if value is not None:

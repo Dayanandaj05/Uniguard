@@ -23,11 +23,13 @@ import numpy as np
 
 from src.live import presets
 from src.app.pipeline import WindowDecider
+from src.experts.distress import HOLD_SECONDS
 from src.common.paths import redact_paths
 from src.live.buffers import DropQueue, TimedRing
 from src.live.evidence import Heat, person_heat, write_evidence
 from src.live.health import PictureHealth
-from src.live.incidents import MODULE_NAMES, Change, IncidentManager
+from src.live.incidents import SIGN, Change, IncidentManager, module_name
+from src.person.signs import for_camera
 from src.rules.engine import BehaviourRules
 from src.rules.zones import CameraRules, load as load_rules
 from src.live.notify import Notifier
@@ -91,6 +93,7 @@ class Engine:
         self.rules = BehaviourRules(CameraRules() if self.rules_path is None else load_rules(self.rules_path))
         if getattr(models, "thresholds", None) is not None:
             presets.apply(models, self.decider, self.rules.rules.sensitivity)
+        self.signs = for_camera(self.rules.rules)  # distress signs other than falls, for each person
         self.rule_events: deque = deque(maxlen=50)  # found while tracking, reported with the next window
         self.incidents = IncidentManager(cfg["incidents"]["close_after_s"], tuple(cfg["incidents"]["watch_modules"]))
         self.notifier = Notifier(cfg["telegram"])
@@ -99,7 +102,7 @@ class Engine:
         self.stopping = threading.Event()
         self.decisions: deque[dict[str, Any]] = deque(maxlen=200)  # one per scored window, newest last
         self.timings: dict[str, deque[float]] = {k: deque(maxlen=2000) for k in
-                                                ("track", "violence", "suspicious", "delay", "explain", "evidence")}
+                                                ("track", "signs", "violence", "suspicious", "delay", "explain", "evidence")}
         self.counts = {"frames": 0, "tracked": 0, "windows": 0, "skipped_windows": 0, "reconnects": 0, "alerts": 0}
         self.latest: tuple[float, np.ndarray] | None = None
         self.latest_people: dict[str, tuple[list[float], np.ndarray]] = {}
@@ -133,7 +136,9 @@ class Engine:
 
     # ---- life cycle -------------------------------------------------------
     def _new_decider(self) -> WindowDecider:
-        return WindowDecider(alert_cfg=self.models.alert_cfg, fall_model=self.models.fall_model)
+        # raised hands and covered faces are followed over time by self.signs; lying down stays part of the fall module
+        return WindowDecider(alert_cfg=self.models.alert_cfg, fall_model=self.models.fall_model,
+                             holds={"lying down": HOLD_SECONDS["lying down"]})
 
     def start(self) -> None:
         if self.tracker is None:
@@ -283,6 +288,7 @@ class Engine:
         if self._tracker_generation != self.generation:
             self._tracker_generation = self.generation
             self._new_tracker()
+            self.signs = for_camera(self.rules.rules)
         if hasattr(self.source, "rules_at") and self._scene_rules != self.generation:  # demo mode: a new scene
             self._scene_rules = self.generation
             self.set_rules(self.source.rules_at(ts))
@@ -292,6 +298,9 @@ class Engine:
         self.timings["track"].append(time.perf_counter() - began)
         self.records.add(ts, Tracked(ts, frame.shape[:2], people, confirmed))
         self.latest_people = {t: v for t, v in people.items() if t in confirmed}
+        began = time.perf_counter()
+        self.signs.step(ts, {t: v for t, v in people.items() if t in confirmed}, frame.shape[:2], frame)
+        self.timings["signs"].append(time.perf_counter() - began)
         if self.rules.active:
             boxes = {t: v[0] for t, v in people.items() if t in confirmed}
             self.rule_events.extend(self.rules.step(ts, frame, boxes, dt.datetime.now()))
@@ -360,6 +369,7 @@ class Engine:
         self.history.append({"wall": now, "time": self.decisions[-1]["time"], "violence": score,
                              "fall": window["fall_score"], "suspicious": window.get("suspicious_score", 0.0)})
         reports = {name: dict(info, threshold=self._threshold(name, info)) for name, info in window["modules"].items()}
+        self._add_signs(reports, tracked)
         while self.rule_events:
             event = self.rule_events.popleft()
             reports[event.kind] = {"level": "Potential", "category": event.kind, "reason": event.reason,
@@ -371,9 +381,30 @@ class Engine:
             self._apply(change, job, times)
         self._busy.discard("scoring")
 
+    def _add_signs(self, reports: dict[str, dict[str, Any]], tracked: Mapping[str, Any]) -> None:
+        """Distress signs of this window: one report per person, or part of the fall incident that is already open."""
+        lying = reports["distress"]
+        if lying.get("category") == "lying down" and lying.get("person") in tracked["track_ids"]:
+            seen = [b for b in tracked["boxes"][tracked["track_ids"].index(lying["person"])] if b is not None]
+            if seen and self.signs.resting(np.asarray(seen[-1]), (tracked["height"], tracked["width"])):
+                reports["distress"] = {"level": "Normal", "category": None}  # in bed, not on the floor
+        fall = self.incidents.open.get("distress")
+        for r in self.signs.take():
+            info = {"level": r["level"], "category": r["category"], "score": None, "threshold": None,
+                    "person": ",".join(r["ids"]), "reason": r["reason"], "attribution": "scored individually",
+                    "event_s": max(0.0, r["at"] - r["seconds"])}
+            same = fall is not None and (set(r["ids"]) & set(fall.people) or r["born"] >= fall.started - 1.0)
+            if "down" in r["signs"] and same and reports["distress"]["level"] == "Normal":
+                # fell, and has not got up: the same event for the operator, now urgent
+                reports["distress"] = dict(info, level="Critical", category=fall.category, follow_up=True,
+                                           reason=f"{fall.category}, then {r['reason'][0].lower()}{r['reason'][1:]}")
+            elif not ("down" in r["signs"] and same):
+                reports[f"{SIGN}{r['number']}"] = info
+
     def set_rules(self, rules: CameraRules) -> None:
         """New zones from the editor: take effect on the next frame, starting from a clean slate."""
         self.rules = BehaviourRules(rules)
+        self.signs = for_camera(rules)
         self.rule_events.clear()
         if getattr(self.models, "thresholds", None) is not None:
             presets.apply(self.models, self.decider, rules.sensitivity)
@@ -400,7 +431,7 @@ class Engine:
                   "reason": incident.reason, "status": "open"}
         if change.kind == "opened":
             incident.row = self.store.add(
-                camera=self.cfg["camera"]["name"], module=MODULE_NAMES[incident.module], started=now,
+                camera=self.cfg["camera"]["name"], module=module_name(incident.module), started=now,
                 stream_start=incident.started, attribution=incident.attribution, evidence={},
                 model_version=self.models.version, **values)
             self.counts["alerts"] += 1
@@ -408,10 +439,11 @@ class Engine:
             self.store.update(incident.row, **values)
         if change.kind == "updated":
             return
-        alert = {"module": MODULE_NAMES[incident.module], "level": incident.level, "category": incident.category,
+        distress = module_name(incident.module) == "Distress"
+        alert = {"module": module_name(incident.module), "level": incident.level, "category": incident.category,
                  "track_id": change.info.get("person"), "rule_fired": incident.reason, "stream_s": job.end,
-                 "cue": incident.category if incident.module == "distress" else "",
-                 "event_s": change.info.get("event_s") if incident.module == "distress" else None,
+                 "cue": incident.category if distress else "",
+                 "event_s": change.info.get("event_s") if distress else None,
                  "mark": change.info.get("mark"), "expert_scores": {}, "timestamp": now, "attribution": {"attribution_label": incident.attribution}}
         self.to_notify.put((incident.row, dict(alert)))
         if incident.module == "suspicious" and self.decider.heat is not None:
@@ -546,6 +578,7 @@ class Engine:
             "source": self.source.label, "state": state,
             "scene": self.source.label if hasattr(self.source, "rules_at") else None, "level": level, "decision": last,
             "delay_s": None if last is None else round(last["delay_s"], 2),
+            "unknown_people": self.signs.unknown(),  # in view, but their body points are hidden
             "current_incident": None if worst is None else worst.row,
             "open_incidents": [i.row for i in list(self.incidents.open.values())],
             "decision_age_s": None if last is None else round(now - last["wall"], 1),

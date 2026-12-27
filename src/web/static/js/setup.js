@@ -26,7 +26,7 @@ function draw(canvas) {
 }
 
 const describe = (z) => [z.entry && "tell me when someone comes in", z.loiter_s && `loitering after ${z.loiter_s} s`,
-  z.hours && `allowed ${z.hours.map((p) => p.join(" to ")).join(", ")}`, z.ignore && "people expected here"]
+  z.hours && `allowed ${z.hours.map((p) => p.join(" to ")).join(", ")}`, z.ignore && "people expected here", z.rest && "lying here is expected"]
   .filter(Boolean).join("; ") || "no rule";
 
 async function save(next, done) {
@@ -49,7 +49,8 @@ function addZone(event) {
   const to = document.getElementById("z-to").value;
   const zone = { name: document.getElementById("z-name").value, polygon: points,
     entry: document.getElementById("z-entry").checked, loiter_s: number("z-loiter"),
-    hours: from && to ? [[from, to]] : null, ignore: document.getElementById("z-ignore").checked };
+    hours: from && to ? [[from, to]] : null, ignore: document.getElementById("z-ignore").checked,
+    rest: document.getElementById("z-rest").checked };
   return save({ ...rules, zones: [...rules.zones, zone] }, "Zone saved.").then(() => { points = []; render(); });
 }
 
@@ -66,6 +67,20 @@ function sensitivity() {
           .map(([value, label]) => h("option", { value, selected: value === now }, label)))),
     cost(now).length ? h("ul", { class: "list" }, cost(now)) : null,
     h("p", { class: "note" }, "For comparing the settings only: measured on clips used during development. In new places expect worse, above all for falls (see Performance)."));
+}
+
+const SIGNS = [["help", "Calling for help", "a raised hand waving, or both hands held up", 2, 60],
+  ["down", "Down and not moving", "lying and hardly moving, also after a fall", 3, 600],
+  ["protective", "Protective posture", "both hands held at the face or head", 2, 120]];
+
+function distressSigns() {
+  const change = (name, part) => save({ ...rules, signs: { ...rules.signs, [name]: { ...rules.signs[name], ...part } } }, "Saved.");
+  return h("div", { class: "stack" }, h("h2", {}, "Distress signs"),
+    SIGNS.map(([name, title, what, min, max]) => h("div", {},
+      h("label", {}, h("input", { id: `s-${name}`, type: "checkbox", checked: rules.signs[name].on, onchange: (e) => change(name, { on: e.target.checked }) }), ` ${title}: ${what}`),
+      field(`s-${name}-time`, "for at least (seconds)", { type: "number", min, max, step: 1, value: rules.signs[name].seconds, disabled: !rules.signs[name].on,
+        onchange: (e) => (e.target.checkValidity() ? change(name, { seconds: Number(e.target.value) }) : e.target.reportValidity()) }))),
+    h("p", { class: "note" }, "One weak sign on its own is only a quiet Watch entry. It becomes an alert when it lasts or when a second sign joins it. Mark beds and sofas as zones where lying is expected."));
 }
 
 function render() {
@@ -94,9 +109,11 @@ function render() {
           field("z-from", "Allowed from", { type: "time" }),
           field("z-to", "Allowed until", { type: "time" }),
           h("label", {}, h("input", { id: "z-ignore", type: "checkbox" }), " People are expected here (till, bench)"),
+          h("label", {}, h("input", { id: "z-rest", type: "checkbox" }), " Lying here is expected (bed, sofa)"),
           h("button", { type: "submit", class: "primary" }, "Save zone")),
         h("label", {}, h("input", { type: "checkbox", checked: rules.movers, onchange: (e) => save({ ...rules, movers: e.target.checked }, "Saved.") }), " High or distant camera: also count anything that moves as a person"),
         sensitivity(),
+        distressSigns(),
         h("div", { class: "stack" }, h("h2", {}, "Suspicious activity (experimental)"),
           h("label", { for: "suspicious" }, "Watch for it ",
             h("select", { id: "suspicious", onchange: (e) => save({ ...rules, suspicious: e.target.value }, "Saved.") },

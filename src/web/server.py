@@ -102,7 +102,8 @@ class Operator:
         status = None if engine is None else engine.status()
         speed = {}
         if engine is not None:
-            for key, label in (("track", "Finding and following people, per frame"), ("violence", "Violence, per window"),
+            for key, label in (("track", "Finding and following people, per frame"),
+                               ("signs", "Distress signs, per frame"), ("violence", "Violence, per window"),
                                ("fall_video", "Falls (video model), per window"),
                                ("suspicious", "Suspicious activity, per window"), ("delay", "Window end to decision"),
                                ("explain", "Heatmap, per alert")):

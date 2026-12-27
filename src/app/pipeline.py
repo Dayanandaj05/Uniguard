@@ -17,7 +17,7 @@ from typing import Any, Callable, Mapping
 import numpy as np
 
 from src.actions.alert_record import build_alert_record
-from src.experts.distress import distress_cues, onset_frame
+from src.experts.distress import HOLD_SECONDS, distress_cues, onset_frame
 from src.features.windows import window_bounds
 from src.fusion.alerts import AlertStateMachine
 from src.fusion.arbitration import ArbitrationConfig, arbitrate
@@ -48,8 +48,9 @@ class WindowDecider:
 
     def __init__(self, pose_cfg: Mapping[str, Any] | None = None, alert_cfg: Any = None,
                  fall_model: Mapping[str, Any] | None = None, fusion: Any = None,
-                 single_window: bool = False) -> None:
+                 single_window: bool = False, holds: Mapping[str, float | None] = HOLD_SECONDS) -> None:
         self.pose_cfg = pose_cfg or load_pose_rules_config()
+        self.holds = holds  # seconds each posture must last; the live app leaves most of them to src/person/signs.py
         self.fall_model, self.fusion = fall_model, fusion
         self.scene, self.distress = AlertStateMachine(alert_cfg), AlertStateMachine(alert_cfg)  # violence; falls
         if single_window:  # a single window cannot show persistence, so it decides on its own
@@ -86,7 +87,7 @@ class WindowDecider:
                     falls[tid] = prob
                 elif prob is not None and prob >= UNCERTAIN_FALL:
                     unclear[tid] = prob
-            cues = distress_cues(np.asarray(kpts)[s:e], fps, pose_cfg)
+            cues = distress_cues(np.asarray(kpts)[s:e], fps, pose_cfg, self.holds)
             if cues:
                 postures[tid] = cues
             fired = [r for r in ("aggressive_motion",) if getattr(res, r).state == "yes"]

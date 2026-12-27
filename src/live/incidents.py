@@ -16,6 +16,11 @@ MODULE_NAMES = {"violence": "Violence", "distress": "Distress", "suspicious": "S
                 # behaviour rules (src/rules/), one incident per kind
                 "entry": "Zone entry", "loitering": "Loitering", "after_hours": "After hours",
                 "left": "Object left", "removed": "Object removed"}
+SIGN = "sign "  # "sign 3": the distress signs of the third person seen, one incident per person
+
+
+def module_name(module: str) -> str:
+    return "Distress" if module.startswith(SIGN) else MODULE_NAMES[module]
 
 
 @dataclass
@@ -81,6 +86,8 @@ class IncidentManager:
             score = info.get("score")
             if score is not None and (current.peak_score is None or score > current.peak_score):
                 current.peak_score = score
+            if module.startswith(SIGN) or info.get("follow_up"):  # "for 12 seconds" goes on counting
+                current.reason = info["reason"]
             escalated = RANK[level] > RANK[current.level]
             # a fall outranks a posture, even at the same level
             if escalated or (info["category"] == "fall" and current.category != "fall"):

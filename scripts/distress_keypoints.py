@@ -8,6 +8,7 @@ Nothing under `locked` is opened before docs/build/PREREG_DISTRESS.md is committ
 """
 from __future__ import annotations
 
+import random
 import subprocess
 import sys
 import tarfile
@@ -119,15 +120,31 @@ def run(part: str) -> None:
     from src.frontend.tracks import deepsort_tracker, yolo_pose_detector
 
     detector = yolo_pose_detector(ROOT / "weights/yolov8n-pose.pt", "mps" if torch.backends.mps.is_available() else "cpu")
-    clips = sorted(p for p in (WORK / "raw" / part).glob("*/*") if p.suffix in (".mp4", ".avi"))
-    began, failed, frames = time.time(), [], 0
+    began, failed, frames, clips = time.time(), [], 0, []
+    while True:  # clips may still be arriving: start with what is there and look again
+        done = {p.stem for p in (WORK / part).glob("*/*.npz")} | {Path(f).stem for f in failed}
+        clips = sorted(p for p in (WORK / "raw" / part).glob("*/*") if p.suffix in (".mp4", ".avi") and p.stem not in done
+                       and (p.parent.name != "mcad" or (p.parents[1] / f"mcad_{int(p.name[2:6])}.done").is_file()))
+        random.Random(42).shuffle(clips)  # a run cut short is then still a fair sample
+        if not clips:
+            if (WORK / f"fetch_{part}.log").is_file() and "FETCHED" in (WORK / f"fetch_{part}.log").read_text():
+                break
+            time.sleep(20)
+            continue
+        frames += batch(clips, part, detector, deepsort_tracker, failed, began)
+    print("EXTRACTED", part, len(list((WORK / part).glob("*/*.npz"))), "clips,", len(failed), "failed", flush=True)
+
+
+def batch(clips: list[Path], part: str, detector, new_tracker, failed: list[str], began: float) -> int:
+    """Extract these clips; returns the number of frames."""
+    frames = 0
     for count, path in enumerate(clips):
         to = WORK / part / path.parent.name / f"{path.stem}.npz"
         if to.is_file():
             continue
         to.parent.mkdir(parents=True, exist_ok=True)
         try:
-            got = extract(path, detector, deepsort_tracker())
+            got = extract(path, detector, new_tracker())
             np.savez_compressed(to.with_suffix(".tmp.npz"), **got)
             to.with_suffix(".tmp.npz").rename(to)
             frames += got["boxes"].shape[1]
@@ -136,7 +153,7 @@ def run(part: str) -> None:
             print("FAILED", path.name, type(err).__name__, err, flush=True)
         if count % 50 == 0:
             print(count, len(clips), f"{time.time() - began:.0f} s, {frames} frames", flush=True)
-    print("EXTRACTED", part, len(clips), "clips,", len(failed), "failed", flush=True)
+    return frames
 
 
 if __name__ == "__main__":

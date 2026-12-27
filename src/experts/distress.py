@@ -14,7 +14,10 @@ from src.person.pose_rules import evaluate_track_pose
 
 # posture -> COCO joints that decide it (highlighted in the evidence clip)
 JOINTS = {"lying down": (5, 6, 11, 12), "crouching": (11, 12, 13, 14, 15, 16),
-          "hands covering face": (0, 9, 10), "raising hands": (5, 6, 9, 10), "fall": (5, 6, 11, 12)}
+          "hands covering face": (0, 9, 10), "raising hands": (5, 6, 9, 10), "fall": (5, 6, 11, 12),
+          # the live signs, by the category they are shown under (src/person/signs.py)
+          "Calling for help": (5, 6, 7, 8, 9, 10), "Person down, not moving": (5, 6, 11, 12, 13, 14),
+          "Protective posture": (0, 9, 10, 11, 12, 13, 14)}
 # seconds a posture must be held before it alerts; None switches the cue off. Chosen on the tuning clips
 # so that posture alerts fire on at most 5% of normal ones (crouching never fitted within that).
 HOLD_SECONDS: dict[str, float | None] = {"lying down": 3.0, "crouching": None,

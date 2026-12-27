@@ -4,7 +4,8 @@ Three signs, each a plain rule on the tracker's body points and on movement insi
 
     help        a hand held above the shoulder and moving to and fro, or both hands held up
     down        lying (torso near level, legs not underneath) and hardly moving
-    protective  curled up or crouched, or a hand held at the face
+    protective  both hands held at the face or head, or crouched low with a hand there. Crouching alone is no sign: in
+                body points it looks like sitting down, which happened 40 times an hour on normal footage
 
 A sign has a time it must last before it counts, and an on/off switch. Time is carried across windows, and across a new
 tracker number when the new person stands where the old one was. Body points that are hidden give "unknown", never "safe":
@@ -46,8 +47,8 @@ class Settings:
     wide: float = 1.25  # box width over height, used only when the torso is hidden
     still: float = 0.03  # share of the box that changes; below this nobody is moving
     # protective
-    face: float = 0.60  # wrist to nose, in shoulder widths
-    crouch: float = 1.1  # ankle height under the hip, in torso lengths
+    face: float = 0.80  # wrist to nose, in shoulder widths
+    crouch: float = 0.6  # ankle height under the hip, in torso lengths
     # a sign survives this long without being confirmed (hidden points, a lost box)
     gap_s: float = 1.0
     down_gap_s: float = 5.0
@@ -100,7 +101,11 @@ def frame_facts(k: np.ndarray, box: "np.ndarray | list[float]", cfg: Settings) -
     apart = float(np.linalg.norm(a[:2] - b[:2])) if min(a[2], b[2]) >= cfg.conf else 0.0
     apart = max(apart, 0.45 * size)  # seen from the side the shoulders nearly coincide
     near = [float(np.linalg.norm(k[w, :2] - nose)) / apart for w in WRISTS if k[w, 2] >= cfg.conf] if nose is not None else []
-    facts["at_face"] = min(near) < cfg.face if near else None
+    hands = sum(d < cfg.face for d in near)
+    facts["covering"] = True if hands == 2 else None if nose is None or (len(near) < 2 and hands == len(near)) else False
+    facts["cowering"] = None if facts["crouched"] is None or not near else bool(facts["crouched"] and hands)
+    if facts["lying"]:  # arms of somebody falling or lying point anywhere; `down` is the sign for them
+        facts["up"], facts["both_up"] = [None if u is None else False for u in facts["up"]], False
     return facts
 
 
@@ -133,6 +138,9 @@ class Person:
     hands: deque = field(default_factory=deque)  # (t, facts["hands"], facts["up"])
     motion: deque = field(default_factory=deque)  # (t, share of the box that changed)
     timers: dict[str, Timer] = field(default_factory=dict)
+    number: int = 0  # stays the same when the tracker renames the person
+    born: float = 0.0
+    known: float = 0.0  # last time the body points said anything about hands or torso
     spot: "np.ndarray | None" = None  # small grey picture when last seen lying
     status: dict[str, dict[str, Any]] = field(default_factory=dict)
 
@@ -177,6 +185,8 @@ class DistressMonitor:
         self.rest_areas = rest_areas or []  # polygons in fractions of the picture where lying is expected
         self.people: list[Person] = []
         self.memory = PictureMemory()
+        self._count = 0
+        self.latest: dict[int, dict[str, Any]] = {}  # strongest report per person since `take`
 
     def _who(self, tid: str, t: float, box: np.ndarray, taken: set[int]) -> Person:
         for p in self.people:
@@ -188,16 +198,18 @@ class DistressMonitor:
             best = max(lost, key=lambda p: overlap(p.box, box))
             best.ids.append(tid)
             return best
-        new = Person([tid], box, t, timers={"wave_l": Timer(self.cfg.gap_s), "wave_r": Timer(self.cfg.gap_s),
+        self._count += 1
+        new = Person([tid], box, t, number=self._count, born=t, known=t, timers={"wave_l": Timer(self.cfg.gap_s), "wave_r": Timer(self.cfg.gap_s),
                                             "both_up": Timer(self.cfg.gap_s), "down": Timer(self.cfg.down_gap_s),
-                                            "crouched": Timer(self.cfg.gap_s), "at_face": Timer(self.cfg.gap_s)})
+                                            "covering": Timer(self.cfg.gap_s), "cowering": Timer(self.cfg.gap_s)})
         self.people.append(new)
         return new
 
     def _patience(self, p: Person) -> float:
         return 60.0 if p.timers["down"].since is not None else 2.0
 
-    def _resting(self, box: np.ndarray, shape: tuple[int, int]) -> bool:
+    def resting(self, box: np.ndarray, shape: tuple[int, int]) -> bool:
+        """Is the middle of this box in an area where lying is expected?"""
         from src.rules.zones import inside
 
         middle = ((box[0] + box[2]) / 2 / shape[1], (box[1] + box[3]) / 2 / shape[0])
@@ -216,6 +228,8 @@ class DistressMonitor:
             taken.add(id(p))
             p.box, p.seen = box, t
             f = frame_facts(k, box, self.cfg)
+            if f["lying"] is not None or any(h is not None for h in f["hands"]):
+                p.known = t
             p.hands.append((t, f["hands"], f["up"]))
             while p.hands[0][0] < t - max(self.cfg.hold_s["help"], 2.0) - 0.1:
                 p.hands.popleft()
@@ -233,6 +247,20 @@ class DistressMonitor:
                 here = None if share is None else share < 0.15
                 self._status_down(p, t, here if here else None)
         self.people = [p for p in self.people if t - p.seen <= self._patience(p)]
+        for r in self.report():
+            old = self.latest.get(r["number"])
+            if old is None or (r["points"], r["seconds"]) >= (old["points"], old["seconds"]):
+                self.latest[r["number"]] = dict(r, at=t)
+
+    def take(self) -> list[dict[str, Any]]:
+        """The strongest report of each person since the last call: a sign that ended between two windows still counts."""
+        found, self.latest = self.latest, {}
+        return sorted(found.values(), key=lambda r: -r["points"])
+
+    def unknown(self) -> list[str]:
+        """People in view whose body points have been hidden for 2 s: nothing can be said about them."""
+        newest = max((p.seen for p in self.people), default=0.0)
+        return [p.ids[-1] for p in self.people if p.seen == newest and newest - p.known >= 2.0]
 
     def _signs(self, p: Person, t: float, f: Mapping[str, Any], shape: tuple[int, int]) -> None:
         cfg, status = self.cfg, p.status
@@ -246,11 +274,11 @@ class DistressMonitor:
         both = p.timers["both_up"].update(t, f["both_up"])
         status["help"] = {"seconds": max(best, both), "how": "both hands held up" if both >= best else "one hand raised and waving"}
         quiet = None if not p.motion else float(np.median([m for _, m in p.motion])) < cfg.still
-        lying = f["lying"] if not self._resting(p.box, shape) else False
+        lying = f["lying"] if not self.resting(p.box, shape) else False
         self._status_down(p, t, False if lying is False else None if lying is None or quiet is None else quiet)
-        crouched, face = p.timers["crouched"].update(t, f["crouched"]), p.timers["at_face"].update(t, f["at_face"])
-        status["protective"] = {"seconds": max(crouched, face),
-                                "how": "crouched or curled up" if crouched >= face else "a hand held at the face"}
+        covering, cowering = (p.timers[n].update(t, f[n]) for n in ("covering", "cowering"))
+        status["protective"] = {"seconds": max(covering, cowering), "how": "both hands held at the face or head"
+                                if covering >= cowering else "crouched low with a hand at the face or head"}
 
     def _status_down(self, p: Person, t: float, state: "bool | None") -> None:
         p.status["down"] = {"seconds": p.timers["down"].update(t, state), "how": "lying and hardly moving"}
@@ -270,7 +298,7 @@ class DistressMonitor:
             main = max(signs, key=lambda n: (signs[n]["points"], signs[n]["seconds"]))
             text = " and ".join(f"{signs[n]['how']} for {signs[n]['seconds']:.0f} seconds" for n in
                                 sorted(signs, key=lambda n: n != main))
-            out.append({"person": p.ids[-1], "ids": list(p.ids), "box": p.box.tolist(), "level": self.cfg.level(total),
+            out.append({"number": p.number, "born": p.born, "seconds": signs[main]["seconds"], "person": p.ids[-1], "ids": list(p.ids), "box": p.box.tolist(), "level": self.cfg.level(total),
                         "points": total, "sign": main, "signs": signs, "category": NAMES[main],
                         "reason": text[0].upper() + text[1:], "joints": sorted({j for n in signs for j in JOINTS[n]})})
         return sorted(out, key=lambda r: -r["points"])
@@ -291,5 +319,8 @@ def follow(clip: Mapping[str, Any], cfg: Settings, look: "Callable[[DistressMoni
     return monitor
 
 
-def with_settings(cfg: Settings, **changes: Any) -> Settings:
-    return replace(cfg, **changes)
+def for_camera(rules: Any) -> DistressMonitor:
+    """A monitor with one camera's switches, times and rest areas (src/rules/zones.CameraRules)."""
+    chosen = rules.signs
+    cfg = replace(Settings(), on={s: chosen[s]["on"] for s in SIGNS}, hold_s={s: chosen[s]["seconds"] for s in SIGNS})
+    return DistressMonitor(cfg, [z.polygon for z in rules.zones if z.rest])

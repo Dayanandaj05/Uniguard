@@ -98,3 +98,56 @@ def test_a_sign_that_is_switched_off_stays_silent():
 
 def test_ordinary_standing_gives_nothing():
     assert not play(20.0, lambda t: body(x=100 + 10 * t)).report()
+
+
+def crouched(wrists):
+    box, k = body(wrists=wrists)
+    k[13:15, 1] -= 30
+    k[15:17, 1] -= 105  # ankles almost at hip height
+    return box, k
+
+
+def test_both_hands_over_the_face_are_a_protective_posture():
+    found = play(7.0, lambda t: body(wrists=((-8, -20), (8, -20)))).report()
+    assert found and "protective" in found[0]["signs"]
+
+
+def test_crouching_alone_is_no_sign_but_with_a_hand_at_the_head_it_is():
+    assert not play(20.0, lambda t: crouched(((-25, 60), (25, 60)))).report()
+    assert "protective" in play(7.0, lambda t: crouched(((-25, 60), (8, -20)))).report()[0]["signs"]
+
+
+def test_arms_of_somebody_lying_are_not_a_call_for_help():
+    def person(t):
+        box, k = lying()
+        k[9, :2] = 300 + 30 * np.sin(2 * np.pi * t), 230
+        return box, k
+    assert not any("help" in r["signs"] for r in play(8.0, person, motion=0.3).report())
+
+
+def test_camera_settings_reach_the_monitor_and_bad_times_are_refused():
+    import pytest
+
+    from src.person.signs import for_camera
+    from src.rules.zones import validate
+
+    rules = validate({"zones": [{"name": "bed", "polygon": [[0, 0], [1, 0], [1, 1]], "rest": True}],
+                      "signs": {"help": {"on": False}, "down": {"on": True, "seconds": 20}}})
+    m = for_camera(rules)
+    assert m.cfg.on == {"help": False, "down": True, "protective": True}
+    assert m.cfg.hold_s["down"] == 20 and len(m.rest_areas) == 1
+    with pytest.raises(ValueError):
+        validate({"signs": {"down": {"on": True, "seconds": 1}}})
+    with pytest.raises(ValueError):
+        validate({"signs": {"emotion": {"on": True}}})
+
+
+def test_a_sign_that_ended_between_two_windows_is_still_reported_once():
+    m = play(6.0, lambda t: wave(t) if t < 3.5 else body())
+    assert not m.report()
+    assert m.take() and not m.take()
+
+
+def test_people_with_hidden_points_are_listed_as_unknown():
+    assert play(4.0, lambda t: body(conf=0.1)).unknown() == ["1"]
+    assert not play(4.0, lambda t: body()).unknown()
