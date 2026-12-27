@@ -47,7 +47,7 @@ class Settings:
     level_deg: float = 50.0  # torso further than this from upright
     legs_under: float = 0.9  # ankles this many torso lengths below the hips: standing and bending, not lying
     wide: float = 1.25  # box width over height, used only when the torso is hidden
-    still: float = 0.03  # share of the box that changes; below this nobody is moving
+    still: float = 0.10  # share of the box that changes; below this nobody is moving
     # protective
     face: float = 0.80  # wrist to nose, in shoulder widths
     crouch: float = 0.6  # ankle height under the hip, in torso lengths
@@ -123,7 +123,8 @@ def frame_facts(k: np.ndarray, box: "np.ndarray | list[float]", cfg: Settings) -
 class Timer:
     """How long something has held; short gaps are bridged."""
 
-    gap_s: float
+    gap_s: float  # how long "unknown" is bridged
+    stop_s: float = 0.5  # how long a clear "no" is bridged
     since: float | None = None
     last: float | None = None
 
@@ -133,7 +134,7 @@ class Timer:
             if self.since is None:
                 self.since = t
             self.last = t
-        elif self.since is not None and t - self.last > (self.gap_s if state is None else min(self.gap_s, 0.5)):
+        elif self.since is not None and t - self.last > (self.gap_s if state is None else min(self.gap_s, self.stop_s)):
             self.since = self.last = None
         return 0.0 if self.since is None else self.last - self.since
 
@@ -226,7 +227,7 @@ class DistressMonitor:
             best.ids.append(tid)
             return best
         self._count += 1
-        new = Person([tid], box, t, number=self._count, born=t, known=t, timers={"both_up": Timer(self.cfg.gap_s), "down": Timer(self.cfg.down_gap_s),
+        new = Person([tid], box, t, number=self._count, born=t, known=t, timers={"both_up": Timer(self.cfg.gap_s), "down": Timer(self.cfg.down_gap_s, stop_s=1.5),
                                             "covering": Timer(self.cfg.gap_s), "cowering": Timer(self.cfg.gap_s)})
         self.people.append(new)
         return new

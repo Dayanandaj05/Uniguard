@@ -151,3 +151,27 @@ def test_a_sign_that_ended_between_two_windows_is_still_reported_once():
 def test_people_with_hidden_points_are_listed_as_unknown():
     assert play(4.0, lambda t: body(conf=0.1)).unknown() == ["1"]
     assert not play(4.0, lambda t: body()).unknown()
+
+
+def test_a_twitch_does_not_restart_the_clock_of_somebody_lying_but_getting_up_does():
+    m = DistressMonitor(Settings())
+    for i in range(300):
+        t = i / FPS
+        m.step(t, {"1": lying()}, SHAPE, motion={"1": 0.4 if 8.0 < t < 9.2 else 0.0})
+    assert m.report()[0]["signs"]["down"]["seconds"] > 25
+    play(4.0, lambda t: body(), monitor=m, start=30.0)
+    assert not any("down" in r["signs"] for r in m.report())
+
+
+def test_somebody_lying_whom_the_detector_loses_still_counts_while_the_picture_stays_the_same():
+    rng = np.random.default_rng(0)
+    floor = rng.integers(90, 96, (*SHAPE, 3), np.uint8)
+    floor[270:330, 260:440] = 200
+    m = DistressMonitor(Settings())
+    for i in range(200):
+        m.step(i / FPS, {"1": lying()} if i < 60 else {}, SHAPE, frame=floor)
+    assert m.report() and m.report()[0]["signs"]["down"]["seconds"] > 15
+    empty = rng.integers(90, 96, (*SHAPE, 3), np.uint8)
+    for i in range(200, 280):  # the person has gone
+        m.step(i / FPS, {}, SHAPE, frame=empty)
+    assert not m.report()
