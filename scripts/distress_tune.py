@@ -25,7 +25,8 @@ MEVA = [ROOT / f"cache/kaggle_runs/night-kp-{d}/out" for d in ("meva-train", "me
 
 
 def load(path: Path) -> dict:
-    """A clip with boxes and movement. The older MEVA files hold body points only: the box is drawn around them."""
+    """A clip with boxes and movement. The older MEVA files hold body points only: the box is drawn around them, and
+    everybody counts as motionless, the worst case for `down`."""
     z = dict(np.load(path))
     if "boxes" in z:
         return z
@@ -39,7 +40,7 @@ def load(path: Path) -> dict:
         x0, x1, y0, y1 = np.nanmin(x, 1), np.nanmax(x, 1), np.nanmin(y, 1), np.nanmax(y, 1)
         pad = 0.08 * np.maximum(x1 - x0, y1 - y0)
         boxes[enough] = np.stack([x0 - pad, y0 - 2 * pad, x1 + pad, y1 + pad], 1)
-    return {"tracks": k, "boxes": boxes, "motion": np.full(k.shape[:2], np.nan, np.float32), "fps": z["fps"],
+    return {"tracks": k, "boxes": boxes, "motion": np.zeros(k.shape[:2], np.float32), "fps": z["fps"],
             "size": np.array([1920, 1080])}
 
 

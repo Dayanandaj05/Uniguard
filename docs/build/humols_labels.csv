@@ -1,0 +1,102 @@
+video,scenario,pose,view
+1,home,lying,side
+2,home,lying,side
+3,outdoor,sitting,front
+4,indoor,sitting,front
+5,indoor,sitting,front
+6,indoor,sitting,front
+7,office,sitting,front
+8,office,sitting,front
+9,office,lying,front
+10,home,sitting,front
+11,home,sitting,front
+12,outdoor,standing,side
+13,office,sitting,side
+14,home,sitting,front
+15,home,sitting,front
+16,office,sitting,front
+17,office,sitting,front
+18,office,sitting,front
+19,indoor,sitting,front
+20,indoor,sitting,front
+21,lab,sitting,side
+22,lab,lying,side
+23,lab,sitting,front
+24,lab,sitting,front
+25,lab,sitting,front
+26,home,sitting,front
+27,home cat,lying,side
+28,home cat,lying,side
+29,home cat,lying,side
+30,home cat,lying,side
+31,home cat,lying,side
+32,home cat,lying,side
+33,home cat,lying,side
+34,home cat,sitting,front
+35,home cat,sitting,front
+36,home cat,sitting,front
+37,home cat,sitting,front
+38,home cat,sitting,front
+39,home cat,sitting,front
+40,home cat,sitting,front
+41,home tv good light,sitting,front
+42,home tv good light,sitting,front
+43,home tv good light,sitting,front
+44,home tv dim light,sitting,front
+45,home tv dim light,sitting,front
+46,home tv dim light,sitting,front
+47,home tv dark,sitting,front
+48,home tv dark,sitting,front
+49,home tv dark,sitting,front
+50,home tv dark,sitting,front
+51,home low light,sitting,top
+52,home low light,sitting,top
+53,home low light,sitting,top
+54,home low light,sitting,top
+55,home low light,sitting,top
+56,home low light,sitting,top
+57,home good light,lying,top
+58,home good light,lying,top
+59,home good light,lying,top
+60,home good light,lying,top
+61,home good light,standing,top
+62,home low light,sitting,top
+63,home low light,sitting,top
+64,home low light,sitting,top
+65,home,sitting,front
+66,home,sitting,front
+67,home,sitting,front
+68,home,sitting,front
+69,home,sitting,front
+70,home,sitting,front
+71,home,sitting,front
+72,home,sitting,front
+73,home,sitting,front
+74,home,sitting,front
+75,home,sitting,front
+76,office,sitting,side
+77,office,sitting,front
+78,office,sitting,front
+79,office,sitting,front
+80,office,standing,front
+81,office,standing,front
+82,office,sitting,front
+83,office,sitting,front
+84,office,sitting,front
+85,office,sitting,front
+86,office,sitting,side
+87,office,sitting,side
+88,office,sitting,side
+89,lab,sitting,front
+90,lab,sitting,front
+91,lab,sitting,front
+92,lab,sitting,front
+93,lab,sitting,front
+94,lab,sitting,front
+95,lab,sitting,front
+96,lab,sitting,front
+97,home,sitting,front
+98,home,sitting,front
+99,home,sitting,front
+100,home,sitting,front
+101,lab,sitting,side
