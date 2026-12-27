@@ -26,7 +26,8 @@ results in `docs/build/FINAL_RESULTS.md`, 26 Dec). Quote these first.
 |---|---|---|
 | Paper 1 reproduction | "Our reproduction of paper 1's design scores 75.2% on the 400 RWF-2000 test clips." | configs/demo_results_new.json |
 | Violence, earlier version (demo-new) | "96.0% accuracy on the same clips; a test set that had been used before." The version now in use was not scored on it. | same; outputs/verify/VERIFY.md |
-| Speed | "For one 720p camera with a few people, a decision 0.65 s after each window ends (95th percentile, two looped clips)." | EXPERIMENTS.md S7-S |
+| Speed, present version | "In a live demo round a decision came 0.9 seconds after each window ended, and 95% came within 1.1 seconds." Add: "In a crowd of 15 to 20 people it takes up to about 2 seconds and skips half of the frames." | outputs/distress/demo_round3.json; EXPERIMENTS.md D8 |
+| Speed, earlier fall model | "0.65 s, 95th percentile, two looped clips" | EXPERIMENTS.md S7-S |
 
 ## Do not quote
 - 96% as the figure of the system in use, or as "unseen".

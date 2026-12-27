@@ -1,6 +1,11 @@
 # UniGuard status
 Updated: 2026-12-27 (mission finished). Keep this short: newest results first; move finished items to DONE.
 
+DISTRESS SPRINT DONE 27 DEC (branch `distress-sprint`, tag `distress-final`; read `docs/build/DISTRESS_OUTCOME.md`). New: calling for help
+(66 of 68, plain background), person down not moving (3 of 8), protective posture (simulated only), one level per person; 0.5 false alerts
+an hour for the signs together (2 h). Sudden running off. OPEN: false alerts an hour of the video fall model (`fall_switch_meva.py`, running).
+Sets used up: KTH people 9-25, MCAD locked people, HuMoLs. Still unused: UMN places 2 and 3.
+
 FALL MODEL CHANGED 27 DEC (after the mission): the video fall model is the default by Daya's choice, made AFTER seeing the test results and against rule S4-V (`docs/build/EXPERIMENTS.md` S10-F). Default config `configs/demo_final.yaml`; earlier model: `scripts/live.sh --fall-model keypoints`. Falls now: HARE 51% / 5%, OOPS 84% / 27%. False alerts an hour: `outputs/mission/meva_video_fall.json`. Lines below that say 58% / 21%, 64% / 25% or 1.9 an hour are about the earlier model.
 
 MISSION FINISHED 27 DEC (branch `mission`, tag `mission-final`; read `docs/build/OUTCOME.md` first). NEXT: report and slides; then the list at the top of `docs/build/HUMAN_TODO.md`. This supersedes every older line below.

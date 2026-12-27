@@ -50,6 +50,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   The fall measurement is paused again (16 of 132 videos): restart `fall_switch_meva.py screen` after the stability test.
 - 21:48: first stability run showed 5 to 8 s decisions in a crowd; fixed (D8, commit 8ee85d7). Second 30-minute run started 21:48, output
   `outputs/distress/soak_30min.json`. After it: full pytest, live round of demo mode, `distress_regress.py`, outcome, tag, push.
+- 22:30: all final checks passed. Tag `distress-final`, push, DISTRESS_DONE. Then only the hourly fall measurement is left.
 - Clock: 01:00 freeze and PREREG_DISTRESS.md, 02:30 checks, 04:15 stop, 05:00 done.
 
 ## Resume
