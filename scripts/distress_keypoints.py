@@ -13,6 +13,7 @@ import sys
 import tarfile
 import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -54,10 +55,11 @@ def fetch(part: str) -> None:
     """Download and keep only the clips that belong to `part`."""
     raw = WORK / "raw" / part
     (raw / "mcad").mkdir(parents=True, exist_ok=True)
-    for n in TUNE_PEOPLE if part == "tune" else LOCK_PEOPLE:
+
+    def person(n: int) -> None:
         mark = raw / f"mcad_{n}.done"
         if mark.is_file():
-            continue
+            return
         archive = download(MCAD.format(n), raw / f"{n}.tgz")
         with tarfile.open(archive) as tar:
             for m in tar.getmembers():
@@ -67,6 +69,9 @@ def fetch(part: str) -> None:
         archive.unlink()
         mark.touch()
         print("mcad person", n, len(list((raw / "mcad").glob("*.mp4"))), "clips", flush=True)
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(person, TUNE_PEOPLE if part == "tune" else LOCK_PEOPLE))
     if part == "locked":
         for kind in ("kth", "humols"):
             (raw / kind).mkdir(exist_ok=True)

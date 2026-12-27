@@ -1,0 +1,100 @@
+"""Distress signs on made-up body points: what must count, what must not, and what happens when points are hidden."""
+from __future__ import annotations
+
+import numpy as np
+
+from src.person.signs import DistressMonitor, Settings
+
+SHAPE, FPS = (480, 640), 10
+
+
+def body(x: float = 300, y: float = 200, wrists=((-25, 60), (25, 60)), conf: float = 0.9):
+    """A standing person, torso 60 px. Wrists are given relative to the middle of the shoulders."""
+    k = np.zeros((17, 3))
+    k[:, 2] = conf
+    k[0, :2] = x, y - 25
+    k[1:5, :2] = x, y - 28
+    k[5, :2], k[6, :2] = (x + 18, y), (x - 18, y)
+    k[7, :2], k[8, :2] = (x + 22, y + 30), (x - 22, y + 30)
+    k[9, :2], k[10, :2] = (x + wrists[1][0], y + wrists[1][1]), (x + wrists[0][0], y + wrists[0][1])
+    k[11, :2], k[12, :2] = (x + 12, y + 60), (x - 12, y + 60)
+    k[13, :2], k[14, :2] = (x + 12, y + 95), (x - 12, y + 95)
+    k[15, :2], k[16, :2] = (x + 12, y + 130), (x - 12, y + 130)
+    return np.array([x - 40, y - 40, x + 40, y + 140.0]), k
+
+
+def lying(x: float = 300, y: float = 300):
+    """The same person turned on their side."""
+    _, k = body(0, 0)
+    turned = k.copy()
+    turned[:, 0], turned[:, 1] = x + k[:, 1], y + k[:, 0]
+    return np.array([x - 40, y - 40, x + 140, y + 40.0]), turned
+
+
+def play(seconds, person, cfg=None, motion=0.2, monitor=None, start=0.0, tid="1"):
+    m = monitor or DistressMonitor(cfg or Settings())
+    for i in range(int(seconds * FPS)):
+        t = start + i / FPS
+        got = person(t)
+        people = {} if got is None else {tid: got}
+        m.step(t, people, SHAPE, motion={tid: motion})
+    return m
+
+
+def wave(t):
+    return body(wrists=((-25, 60), (25 + 25 * np.sin(2 * np.pi * t), -35)))
+
+
+def test_waving_counts_only_after_its_time():
+    assert not play(1.0, wave).report()
+    found = play(4.0, wave).report()
+    assert found and found[0]["sign"] == "help" and "waving" in found[0]["reason"]
+
+
+def test_one_weak_sign_is_only_watch_and_a_lasting_one_alerts():
+    assert play(3.0, wave).report()[0]["level"] == "Watch"
+    assert play(7.0, wave).report()[0]["level"] == "Potential"
+
+
+def test_a_short_greeting_does_not_count():
+    assert not play(6.0, lambda t: wave(t) if t < 1.2 else body()).report()
+
+
+def test_a_hand_held_still_at_the_ear_is_not_a_call_for_help():
+    signs = [s for r in play(8.0, lambda t: body(wrists=((-25, 60), (14, -22)))).report() for s in r["signs"]]
+    assert "help" not in signs
+
+
+def test_both_hands_held_up_count_without_waving():
+    found = play(4.0, lambda t: body(wrists=((-30, -60), (30, -60)))).report()
+    assert found and found[0]["signs"]["help"]["how"] == "both hands held up"
+
+
+def test_lying_still_counts_and_lying_while_moving_does_not():
+    still = play(15.0, lambda t: lying(), motion=0.0).report()
+    assert still and still[0]["sign"] == "down" and still[0]["level"] == "Potential"
+    assert not any("down" in r["signs"] for r in play(15.0, lambda t: lying(), motion=0.3).report())
+
+
+def test_lying_in_a_rest_area_is_expected():
+    m = DistressMonitor(Settings(), rest_areas=[[[0, 0], [1, 0], [1, 1], [0, 1]]])
+    assert not any("down" in r["signs"] for r in play(15.0, lambda t: lying(), motion=0.0, monitor=m).report())
+
+
+def test_a_new_tracker_number_does_not_restart_the_clock():
+    m = play(7.0, lambda t: lying(), motion=0.0)
+    m = play(7.0, lambda t: lying(), motion=0.0, monitor=m, start=7.0, tid="9")
+    found = m.report()
+    assert len(found) == 1 and found[0]["ids"] == ["1", "9"] and found[0]["signs"]["down"]["seconds"] > 10
+
+
+def test_hidden_points_are_unknown_not_a_sign():
+    assert not play(12.0, lambda t: body(conf=0.1)).report()
+
+
+def test_a_sign_that_is_switched_off_stays_silent():
+    assert not play(7.0, wave, Settings(on={"help": False, "down": True, "protective": False})).report()
+
+
+def test_ordinary_standing_gives_nothing():
+    assert not play(20.0, lambda t: body(x=100 + 10 * t)).report()
