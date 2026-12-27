@@ -275,6 +275,16 @@ once before with the old model. Every window is scored offline; then the real li
 with a window at 0.5 or more, every video in which the old run raised an alert, and four others (seed 42) as a check.
 Every alert counts as false. The result is reported whatever it is and changes nothing.
 
+**S10-F, false alerts an hour** (`outputs/mission/meva_video_fall.json`, finished 28 Dec 03:03; second use of the footage).
+Falls: 0 alerts in 10.81 h (95% interval 0 to 0.34 an hour) against 20 (1.85 an hour) with the earlier model. The highest of
+15,510 window scores is 0.44, threshold 0.84. The same scoring code gives 0.99 on two known falls, so the zero is not a fault
+of the code. All kinds: 2 alerts, 0.19 an hour [0.02, 0.67], both at camera G639 and both "Potential": violence 0.55 (people on
+the stairs, the same as before) and "hands covering face" (one person on the stairs).
+**Limit found afterwards:** the hands alert came in a video where the earlier run had none. The method assumed that this cannot
+happen in the 109 videos not played, so for alerts other than falls the count is a lower bound. The four check videos gave none.
+1,235 frames skipped tracking; slowest decision 2.03 s. This changes no setting. It is no proof that the choice was right: the
+model was chosen on other results, and it still misses half of the falls on CCTV.
+
 **S10-F, demo clips** (`docs/build/fall_switch/`, both model sets). The six clips give the same alerts with either fall model,
 and identical violence scores. In demo mode the video model misses the acted fall at home (highest score 0.19; the lying-down
 rule still speaks) and raises a fall alert in the fight scene; both scenes now say so, and a fall it catches was added.

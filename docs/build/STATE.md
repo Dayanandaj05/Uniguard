@@ -19,6 +19,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 
 ## After the mission (27 Dec, Daya's instruction)
 - Video fall model is the default; the earlier one is `--fall-model keypoints` (EXPERIMENTS.md S10-F, configs/demo_final.yaml).
+- 28 Dec 03:10: hourly figure done and in the documents (0 falls in 10.81 h). The next lines are how it was made.
 - Hourly false alerts: `scripts/fall_switch_meva.py` screen, play, report (work in cache/mission/meva_video_fall; each step
   resumes). Then run `scripts/mission_final_results.py` and put the figure where the docs say "being measured".
 - Next: DISTRESS_SPRINT.md. Branch from this version, not from mission-final, or the new default is lost.

@@ -6,7 +6,8 @@
 
 `play` takes: videos with a window scoring 0.5 or more in `screen`, videos in which the earlier run (old fall model) raised
 an alert, and four others drawn with seed 42 as a check. A video outside these had no alert of any kind before, and has no
-window near the new threshold (0.84), so it counts as zero alerts. The footage was used once before, with the old model.
+window near the new threshold (0.84), so it counts as zero alerts. That is sure for falls. The replay gave a posture alert
+where the earlier run had none, so for the other kinds the count is a lower bound (`limit` in the report). The footage was used once before, with the old model.
 """
 from __future__ import annotations
 
@@ -182,6 +183,8 @@ def report(out: Path) -> None:
     result = {
         "data_source": "MEVA cameras G329, G638, G639 (CC BY 4.0; 720p); all windows scored offline, then the live app at real speed on every video that could alert",
         "note": "second use of this footage (first: the old fall model, 26 Dec); nothing was tuned on it. Everyday activity, not hand-checked: every alert counts as false",
+        "limit": "falls: every window was scored. Other kinds: only the played videos can show an alert, so all_alerts is a lower bound",
+        "highest_fall_score": round(float(peak.max()), 3),
         "models": CONFIG, "videos": len(rows), "hours": hours, "windows_screened": int(len(peak)),
         "windows_at_threshold_offline": int((peak >= 0.8404227002109349).sum()),
         "played_live": {k: len(v) for k, v in pick.items()}, "played_live_total": len(done),
