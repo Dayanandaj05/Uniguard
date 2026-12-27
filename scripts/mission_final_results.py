@@ -99,7 +99,7 @@ def main() -> None:
         lines += ["", f"{meva['hours']} hours, {meva['videos']} files, 3 cameras.", "", "| Alert | Count and rate [95%] |", "|---|---|",
                   f"| All | {rate(meva['all_alerts'])} |", f"| Critical level | {rate(meva['critical'])} |"]
         lines += [f"| {k} | {rate(r)} |" for k, r in meva["by_category"].items()]
-        rows.append({"category": "All alerts, default settings", "set": "normal footage from three cameras (MEVA)" + ("" if rows is screen else ", used once before with the earlier fall model"),
+        rows.append({"category": "All alerts, default settings", "set": "normal footage from three cameras (MEVA)" + ("" if rows is screen else ", used once before with the earlier fall model; 23 of 132 videos were replayed live, so there may be a few more; without the later distress signs"),
                        "hours": meva["hours"], "false_per_hour": meva["all_alerts"]["per_hour"]})
     (ROOT / "docs/build/final_table.md").write_text("\n".join(lines) + "\n")
     final[:0] = [r for r in screen if r["category"] == "Violence"]

@@ -18,7 +18,16 @@
 False alarms on normal footage, whole live app (MEVA; the same footage for both, so its second use for the video model):
 
 **Video fall model (default since 27 Dec)**
-pending
+
+10.81 hours, 132 files, 3 cameras.
+
+| Alert | Count and rate [95%] |
+|---|---|
+| All | 2 alerts, 0.19 an hour [0.02, 0.67] |
+| Critical level | 0 alerts, 0.0 an hour [0.0, 0.34] |
+| Distress: fall | 0 alerts, 0.0 an hour [0.0, 0.34] |
+| Distress: hands covering face | 1 alerts, 0.09 an hour [0.0, 0.52] |
+| Violence: violence | 1 alerts, 0.09 an hour [0.0, 0.52] |
 
 **Earlier fall model (switch)**
 

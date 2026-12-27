@@ -19,6 +19,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 
 ## After the mission (27 Dec, Daya's instruction)
 - Video fall model is the default; the earlier one is `--fall-model keypoints` (EXPERIMENTS.md S10-F, configs/demo_final.yaml).
+- 28 Dec 03:10: hourly figure done and in the documents (0 falls in 10.81 h). The next lines are how it was made.
 - Hourly false alerts: `scripts/fall_switch_meva.py` screen, play, report (work in cache/mission/meva_video_fall; each step
   resumes). Then run `scripts/mission_final_results.py` and put the figure where the docs say "being measured".
 - Next: DISTRESS_SPRINT.md. Branch from this version, not from mission-final, or the new default is lost.
@@ -50,7 +51,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   The fall measurement is paused again (16 of 132 videos): restart `fall_switch_meva.py screen` after the stability test.
 - 21:48: first stability run showed 5 to 8 s decisions in a crowd; fixed (D8, commit 8ee85d7). Second 30-minute run started 21:48, output
   `outputs/distress/soak_30min.json`. After it: full pytest, live round of demo mode, `distress_regress.py`, outcome, tag, push.
-- 22:30: all final checks passed. Tag `distress-final`, push, DISTRESS_DONE. Then only the hourly fall measurement is left.
+- 22:30: all final checks passed. Tag `distress-final`, push, DISTRESS_DONE. The hourly fall measurement is done as well (28 Dec 03:03). Nothing is left to run.
 - Clock: 01:00 freeze and PREREG_DISTRESS.md, 02:30 checks, 04:15 stop, 05:00 done.
 
 ## Resume
