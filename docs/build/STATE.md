@@ -45,6 +45,9 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   (GPU busy): play them with scripts/demo_mode.sh and check that each raises one Distress incident with a clip and a plain reason.
 - Full pytest passed at 19:08 and 19:17 (313).
 - DEMO.md: the times of the two new rows (DD1, DD2) and all later rows must be filled from a live round of demo mode. QUESTIONS.md, NUMBERS.md, FUNCTIONS.md wait for final.json.
+- 21:05: LOCKED SETS SCORED ONCE (`final.json`, `final_movement.json`), documents updated, code final. Running: 30-minute stability
+  test (`outputs/distress/soak_30min.json`). THEN: full pytest, browser tests, `distress_regress.py`, outcome document, tag, push.
+  The fall measurement is paused again (16 of 132 videos): restart `fall_switch_meva.py screen` after the stability test.
 - Clock: 01:00 freeze and PREREG_DISTRESS.md, 02:30 checks, 04:15 stop, 05:00 done.
 
 ## Resume
