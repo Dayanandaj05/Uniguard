@@ -322,3 +322,9 @@ The locked UMN places (2 and 3) are NOT scored, so they stay unused. Staggering:
 `distress_help_grid.py` was applied to the whole sign, because its two forms share the limit of one event an hour. The grid's first
 row goes over it (1.1); the second passes: `turns` changes from 1.0 to 0.5, everything else stays. Tuning figures: KTH waving 94%,
 MCAD short waves 18%, other clips 0% and 1%, 0.75 events an hour on MEVA. Arm raising keeps its setting on all 32 KTH clips.
+
+## D5. How close is "a hand at the face"? (rule written 27 Dec 20:30, after the first simulated check, before any locked scoring)
+At the untuned limit of 0.8 shoulder widths the sign caught 2 of 10 simulated clips: the wrists are visible but further from the
+nose. `scripts/distress_face_grid.py` tries 0.8, 1.0, 1.2, 1.4. **Rule:** at the 5 s hold, at most 1% of the MCAD and KTH tuning
+clips and at most 1 event an hour on MEVA tuning tracks for this sign, and 0 of the 30 simulated look-alikes; among those the most
+simulated clips caught; on a tie the smaller limit. The simulated figure is then a tuning figure and is reported as such.
