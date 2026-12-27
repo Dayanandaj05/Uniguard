@@ -292,3 +292,19 @@ hand, elbow and shoulder positions, trained without the person being scored (5 g
 plain rule's thresholds are both set so that at most 5% of the non-waving clips fire. The plain rule stays unless the model
 catches at least 10 points more waving clips AND raises no more events an hour on MEVA.
 Clips last 3 to 8 s, so both are judged with a 2 s hold.
+
+**D1 result: the plain rule stays** (`outputs/distress/temporal_help.json`, 865 clips, 120 of them waving). At 5% false clips the
+small temporal model catches 70% of MCAD's waves, but it fires in 60 windows an hour on normal MEVA footage: the second
+condition fails. The plain rule catches 15% with a 2 s hold, at 1.3% false clips. The reason is in the clips: these waves are
+greetings of about 2 s, often with the hand beside the chest (looked at in tuning clips). A rule that ignores short greetings
+has to miss most of them. The sprint asks for exactly that, so the 80% target cannot be met on MCAD waves.
+
+## D2. Calling for help, third form: arms raised and lowered again and again (added after seeing KTH tuning clips)
+KTH people 1 to 8 wave by lifting both arms and dropping them, the usual signal at a distance; the first rule wanted a hand
+that stays up and caught 8% of them. `scripts/distress_lifts_grid.py` chose the size and number of swings by the rule at the
+top of that file (`outputs/distress/lifts_grid.json`).
+
+## D3. Crouching and hands at the face on 2.7 h of normal MEVA tracks (tuning)
+Crouching held 5 s: 26 to 111 events by threshold (10 to 42 an hour), nearly all people sitting. Not usable alone. One hand
+at the face for 5 s: 2; both hands: 0. The protective sign is therefore both hands at the face or head, or a hand there while
+crouched low. No real labelled clips of it exist, so how many it catches is unknown.
