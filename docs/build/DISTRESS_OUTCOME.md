@@ -29,7 +29,8 @@ caught. Decisions: 0.9 s in the middle, 95% within 1.1 s. Performance, setup and
 - Lying still after a fall is added to the fall's incident and makes it Critical, instead of a second alert.
 - Hidden body points count as unknown. Beds and sofas can be marked as places where lying is expected.
 - The same signs run on recordings. Every sign has a switch and a time.
-- Decisions in a crowd (15 to 20 people) came 5 to 8 s late with the new fall model; now under 2 s (EXPERIMENTS.md D8).
+- Decisions in a crowd (15 to 20 people) came 5 to 8 s late with the new fall model; now 1.4 to
+  1.8 s, with single ones up to 2.7 s (EXPERIMENTS.md D8).
 
 ## What failed or is weak
 - **Person down** misses people filmed from above or end-on (0 of 4). From the side it caught 3 of 4.
