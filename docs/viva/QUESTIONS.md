@@ -1,4 +1,4 @@
-# 30 likely questions, with honest answers
+# 35 likely questions, with honest answers
 
 Figures marked (kept aside) come from footage not used until every model and threshold was fixed
 (`docs/build/FINAL_RESULTS.md`).
@@ -60,3 +60,15 @@ Figures marked (kept aside) come from footage not used until every model and thr
     motionless because the saved data had no movement. I wrote down how I would decide, measured the movement, and got 0.5.
 30. **Why no panic running or staggering?** For running, people in the only open video are too small to follow, so it is off.
     For staggering no open labelled video was found; NTU RGB+D 120 must be requested.
+31. **How does your distress detection differ from paper 2?** Paper 2 combines posture rules with facial emotion and sends Telegram
+    alerts. We keep the idea of posture rules, but follow every person over time, ask each sign to last, join it with the fall
+    model, and test on people and cameras the rules never saw. Emotion and gender are left out.
+32. **Why is facial emotion off?** Our emotion network reached 67% on its own face test set, but told distress from normal
+    clips no better than chance (AUC 0.43). Faces in CCTV are too small. A face also does not prove what somebody feels.
+33. **Why no gender?** It adds nothing to safety, is often wrong on CCTV, and treats people differently for a guess. Left out on purpose.
+34. **How are the signs combined?** By points per person, no learning: a sign that has just lasted its set time gives 1 (quiet Watch),
+    one that lasts gives 2 (alert), lying still gives 2 and later 3 (Critical). Points add up. Hidden body points give
+    "unknown", never "safe". The reason lists every sign with its seconds.
+35. **How were the signs tested, and what are the limits?** Whole people and cameras were set aside first; settings came from
+    other people; the plan was committed; then one scoring. Limits: acted clips, an easy waving set, 8 lying videos, no real
+    clips of covered faces, 2 hours of normal footage, and never your own camera.
