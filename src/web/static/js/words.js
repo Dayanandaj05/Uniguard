@@ -2,7 +2,7 @@
 const POSTURES = { "lying down": "Person lying down", "hands covering face": "Person covering their face",
   "raising hands": "Person with both hands raised", crouching: "Person crouching",
   "Calling for help": "Someone may be calling for help", "Person down, not moving": "Person down and not moving",
-  "Protective posture": "Person covering their face or head" };
+  "Protective posture": "Person covering their face or head", "Sudden running": "Several people suddenly running" };
 
 const RULES = {
   "Zone entry": ["Someone entered a zone", "Check who is there."],
@@ -30,6 +30,7 @@ export function action(incident) {
   }
   if (incident.category === "fall") return "Check on the person now. If they are hurt, call first aid.";
   if (incident.category === "Person down, not moving") return "Go to the person now. If they do not answer, call first aid.";
+  if (incident.category === "Sudden running") return "Look at what they are running from.";
   return "Check on the person.";
 }
 

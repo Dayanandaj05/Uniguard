@@ -29,6 +29,7 @@ from src.fusion.arbitration import load_config as load_arbitration
 from src.models.cata import load_cata, score
 from src.xai.gradcam import gradcam
 from src.person.fall_classifier import load_fall_model
+from src.app.signs import LIVE_HOLDS, add_signs
 from src.frontend.tracks import deepsort_tracker, track_video, yolo_pose_detector
 from src.xai.render import render
 
@@ -350,7 +351,11 @@ def _run(a: argparse.Namespace, out: Path, log: dict) -> None:
     arbitration = load_arbitration()
     log["modules"]["arbitration"] = "off" if arbitration is None else str(arbitration)
     result = analyse(tracked, violence, alert_cfg=cfg, fall_model=fall_model, suspicious=suspicious,
-                     arbitration=arbitration, fall_video=fall_video)
+                     arbitration=arbitration, fall_video=fall_video,
+                     **({"holds": LIVE_HOLDS} if a.demo else {}))
+    if a.demo:  # the live app's distress signs, on a recording
+        result["alerts"] = add_signs(result["alerts"], video, tracked)
+        log["modules"]["distress signs"] = "on"
     t = stage("scoring", t)
     render(video, tracked, result, out / "annotated.mp4")
     t = stage("annotated_video", t)

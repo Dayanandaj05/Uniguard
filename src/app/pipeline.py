@@ -250,13 +250,14 @@ def analyse(tracked: Mapping[str, Any], violence: ViolenceFn | None = None,
             extras: Callable[[int], "tuple[float, float]"] | None = None, fusion: Any = None,
             fall_model: Mapping[str, Any] | None = None, suspicious: Any = None,
             arbitration: ArbitrationConfig | None = None,
-            fall_video: "Callable[[int, int], tuple[float, float]] | None" = None) -> dict[str, Any]:
+            fall_video: "Callable[[int, int], tuple[float, float]] | None" = None,
+            holds: Mapping[str, float | None] = HOLD_SECONDS) -> dict[str, Any]:
     """Score every window of a `track_video` result and run the alert state machine.
 
     `fall_video(start, end)` gives (score, threshold) of the video fall model, which then decides instead of `fall_model`."""
     fps, n = float(tracked["fps"]), int(tracked["num_frames"])
     bounds = window_bounds(n, fps)
-    decider = WindowDecider(pose_cfg, alert_cfg, fall_model, fusion, single_window=len(bounds) == 1)
+    decider = WindowDecider(pose_cfg, alert_cfg, fall_model, fusion, single_window=len(bounds) == 1, holds=holds)
     windows, alerts = [], []
     for i, (s, e) in enumerate(bounds):
         v_score, attn = violence(i) if violence else (None, None)

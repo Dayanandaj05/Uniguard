@@ -23,7 +23,7 @@ import numpy as np
 
 from src.live import presets
 from src.app.pipeline import WindowDecider
-from src.experts.distress import HOLD_SECONDS
+from src.app.signs import LIVE_HOLDS
 from src.common.paths import redact_paths
 from src.live.buffers import DropQueue, TimedRing
 from src.live.evidence import Heat, person_heat, write_evidence
@@ -138,7 +138,7 @@ class Engine:
     def _new_decider(self) -> WindowDecider:
         # raised hands and covered faces are followed over time by self.signs; lying down stays part of the fall module
         return WindowDecider(alert_cfg=self.models.alert_cfg, fall_model=self.models.fall_model,
-                             holds={"lying down": HOLD_SECONDS["lying down"]})
+                             holds=LIVE_HOLDS)
 
     def start(self) -> None:
         if self.tracker is None:

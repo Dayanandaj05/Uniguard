@@ -21,10 +21,12 @@ from typing import Any, Callable, Mapping
 
 import numpy as np
 
+from src.person.crowd import CrowdSettings, SuddenRunning
 from src.person.stillness import PictureMemory, changed_share, small_gray
 
 SIGNS = ("help", "down", "protective")
-NAMES = {"help": "Calling for help", "down": "Person down, not moving", "protective": "Protective posture"}
+NAMES = {"help": "Calling for help", "down": "Person down, not moving", "protective": "Protective posture",
+         "running": "Sudden running"}
 JOINTS = {"help": (5, 6, 7, 8, 9, 10), "down": (5, 6, 11, 12, 13, 14), "protective": (0, 9, 10, 11, 12, 13, 14)}
 LEVELS = {0: "Normal", 1: "Watch", 2: "Potential", 3: "Critical"}
 NOSE, SHOULDERS, ELBOWS, WRISTS, HIPS, KNEES, ANKLES = 0, (5, 6), (7, 8), (9, 10), (11, 12), (13, 14), (15, 16)
@@ -208,7 +210,9 @@ def direction_changes(x: np.ndarray, swing: float) -> int:
 class DistressMonitor:
     """Feed it every tracked frame; `report` says how each person looks now."""
 
-    def __init__(self, cfg: Settings | None = None, rest_areas: "list[list[list[float]]] | None" = None) -> None:
+    def __init__(self, cfg: Settings | None = None, rest_areas: "list[list[list[float]]] | None" = None,
+                 crowd: CrowdSettings | None = None) -> None:
+        self.crowd = SuddenRunning(crowd)
         self.cfg = cfg or Settings()
         self.rest_areas = rest_areas or []  # polygons in fractions of the picture where lying is expected
         self.people: list[Person] = []
@@ -271,6 +275,11 @@ class DistressMonitor:
                 here = None if share is None else share < 0.15
                 self._status_down(p, t, here if here else None)
         self.people = [p for p in self.people if t - p.seen <= self._patience(p)]
+        run = self.crowd.step(t, people)
+        if run is not None:  # person number 0: the whole scene, not one person
+            self.latest[0] = {"number": 0, "born": t, "at": t, "seconds": run["seconds"], "ids": run["people"], "points": 2,
+                              "person": None, "level": "Potential", "sign": "running", "signs": {"running": {}},
+                              "category": NAMES["running"], "reason": run["reason"], "joints": []}
         for r in self.report():
             old = self.latest.get(r["number"])
             if old is None or (r["points"], r["seconds"]) >= (old["points"], old["seconds"]):
@@ -342,6 +351,9 @@ def follow(clip: Mapping[str, Any], cfg: Settings, look: "Callable[[DistressMoni
 
 def for_camera(rules: Any) -> DistressMonitor:
     """A monitor with one camera's switches, times and rest areas (src/rules/zones.CameraRules)."""
-    chosen = rules.signs
+    from src.rules.zones import SIGN_DEFAULTS
+
+    chosen = {**SIGN_DEFAULTS, **rules.signs}  # a sign the settings do not mention keeps its default
     cfg = replace(Settings(), on={s: chosen[s]["on"] for s in SIGNS}, hold_s={s: chosen[s]["seconds"] for s in SIGNS})
-    return DistressMonitor(cfg, [z.polygon for z in rules.zones if z.rest])
+    crowd = CrowdSettings(on=chosen["running"]["on"], seconds=chosen["running"]["seconds"])
+    return DistressMonitor(cfg, [z.polygon for z in rules.zones if z.rest], crowd)
