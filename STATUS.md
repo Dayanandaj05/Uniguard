@@ -1,6 +1,8 @@
 # UniGuard status
 Updated: 2026-12-27 (mission finished). Keep this short: newest results first; move finished items to DONE.
 
+FALL MODEL CHANGED 27 DEC (after the mission): the video fall model is the default by Daya's choice, made AFTER seeing the test results and against rule S4-V (`docs/build/EXPERIMENTS.md` S10-F). Default config `configs/demo_final.yaml`; earlier model: `scripts/live.sh --fall-model keypoints`. Falls now: HARE 51% / 5%, OOPS 84% / 27%. False alerts an hour: `outputs/mission/meva_video_fall.json`. Lines below that say 58% / 21%, 64% / 25% or 1.9 an hour are about the earlier model.
+
 MISSION FINISHED 27 DEC (branch `mission`, tag `mission-final`; read `docs/build/OUTCOME.md` first). NEXT: report and slides; then the list at the top of `docs/build/HUMAN_TODO.md`. This supersedes every older line below.
 - Version in use: `configs/demo_mission.yaml`; start with `scripts/demo_mode.sh --loop` or `scripts/live.sh --source ...`. Violence model retrained without label smoothing; theft detection off; zone, stay, hours and object rules added.
 - Final figures on footage kept aside (OOPS and the 300 fight clips on their second read) (`docs/build/FINAL_RESULTS.md`, `docs/build/final_table.md`): violence 86% / 2% false alarms (300 CCTV clips); falls 58% / 21% (5,739 CCTV clips) and 64% / 25% (818 accident videos), targets missed; 1.9 false alerts an hour (10.8 h, MEVA); zone entries 87% but 69 false an hour. RWF-2000 and all these sets are used up.

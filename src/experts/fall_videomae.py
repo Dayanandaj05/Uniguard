@@ -5,8 +5,9 @@ that (16 frames, long side 320, JPEG 85, then 224). The default since 27 Dec by 
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from pathlib import Path
-from typing import Sequence
+from typing import ContextManager, Sequence
 
 import cv2
 import numpy as np
@@ -53,15 +54,17 @@ class VideoFall:
         self.device = device
         self.models = [VideoMAEForVideoClassification.from_pretrained(d).float().to(device).eval() for d in (full, crop)]
 
-    def __call__(self, frames: Sequence[np.ndarray], boxes: np.ndarray) -> float:
-        """`frames`: every BGR frame of the window; `boxes`: (N, 4) person boxes seen anywhere in it."""
+    def __call__(self, frames: Sequence[np.ndarray], boxes: np.ndarray, gpu: ContextManager | None = None) -> float:
+        """`frames`: every BGR frame of the window; `boxes`: (N, 4) person boxes seen anywhere in it.
+        `gpu`: a lock taken for each view separately, so that tracking gets its turn in between."""
         clip = [_shrink(frames[i], 960) for i in sample_indices(len(frames))]
         scale = clip[0].shape[1] / frames[0].shape[1]
         box = people_box(np.asarray(boxes, dtype=np.float64).reshape(-1, 4) * scale, *clip[0].shape[:2])
         views = [clip, clip if box is None else [f[box[1]:box[3], box[0]:box[2]] for f in clip]]
         logits = []
         for model, view in zip(self.models, views):
-            with torch.no_grad():
-                out = model(pixel_values=torch.from_numpy(prepare(view))[None].to(self.device)).logits[0].float().cpu()
+            ready = torch.from_numpy(prepare(view))[None]
+            with gpu or nullcontext(), torch.no_grad():
+                out = model(pixel_values=ready.to(self.device)).logits[0].float().cpu()
             logits.append(float(out[1] - out[0]))
         return float(1.0 / (1.0 + np.exp(-np.mean(logits))))

@@ -1,21 +1,28 @@
 # Outcome of the UniGuard mission
 
 ## Start it
-    cd ~/unigaurd && git checkout mission-final && scripts/demo_mode.sh --loop        # demo, no network needed
+    cd ~/unigaurd && git checkout mission && scripts/demo_mode.sh --loop              # demo, no network needed
     scripts/live.sh --source webcam:0                                                 # your camera
 
 Then open http://127.0.0.1:8700. Weights and demo clips are not in git: `python scripts/pack_private.py` copies them.
 **No footage from your own camera was tested.** Everything below comes from public datasets.
 
 ## In one paragraph
-Violence detection works well on new CCTV clips. Fall detection works, but not well enough: it misses about four falls in
-ten and raises about two false alerts an hour. Zones, long stays and left objects work as rules, but alert too often in
+Violence detection works well on new CCTV clips. Fall detection works, but not well enough: on CCTV it misses about half of
+the falls, with few false alarms (5% of clips). Zones, long stays and left objects work as rules, but alert too often in
 busy places. Theft detection does not work in a new shop and is off. The app itself is stable, explains every alert,
 and says honestly on its Performance screen what each function can be trusted with.
 
 ## Every function
 34 functions, each with its proof, in `docs/build/FUNCTIONS.md`: 12 proven, 18 partial, 2 not working, 1 simulated only, 1 excluded.
 "Proven" for a detector means it met targets written down before the test. No detector met all of its targets.
+
+## Changed after the test: the fall model
+On 27 December, after seeing the results below, Daya made the video fall model the default. The rule written before the
+test said it would stay off, so this is a choice made on test results: the figures describe the model, which was frozen
+before the test, but do not prove the choice. It gives up 7 points of falls caught on CCTV for under a quarter of the
+false alarms. The earlier model is a switch: `scripts/live.sh --fall-model keypoints`. The tag `mission-final` still
+holds the version with the earlier model as default.
 
 ## Old against new, on footage kept aside
 Written by `scripts/mission_final_results.py` from the result files. Intervals are 95% and treat clips as independent.
@@ -26,10 +33,10 @@ Written by `scripts/mission_final_results.py` from the result files. Intervals a
 | Violence, potential | Surveillance Camera Fight (CCTV) | 300 | final | 86.0% [80, 91] | 2.0% [0, 4] |
 | Violence, critical | Surveillance Camera Fight (CCTV) | 300 | before | 36.0% [29, 44] | 0.0% [0, 0] |
 | Violence, critical | Surveillance Camera Fight (CCTV) | 300 | final | 60.0% [52, 68] | 0.0% [0, 0] |
-| Falls | OOPS-Fall (home accidents, hand-held) | 818 | final (live) | 64.2% [61, 68] | 24.7% [16, 34] |
-| Falls | OOPS-Fall (home accidents, hand-held) | 818 | optional, off | 84.3% [82, 87] | 27.3% [17, 38] |
-| Falls | HARE (staged, 4 CCTV cameras) | 5739 | final (live) | 57.9% [55, 61] | 21.4% [20, 23] |
-| Falls | HARE (staged, 4 CCTV cameras) | 5739 | optional, off | 51.3% [48, 54] | 4.7% [4, 5] |
+| Falls | OOPS-Fall (home accidents, hand-held) | 818 | **video model (default since 27 Dec)** | 84.3% [82, 87] | 27.3% [17, 38] |
+| Falls | OOPS-Fall (home accidents, hand-held) | 818 | earlier model (switch) | 64.2% [61, 68] | 24.7% [16, 34] |
+| Falls | HARE (staged, 4 CCTV cameras) | 5739 | **video model (default since 27 Dec)** | 51.3% [48, 54] | 4.7% [4, 5] |
+| Falls | HARE (staged, 4 CCTV cameras) | 5739 | earlier model (switch) | 57.9% [55, 61] | 21.4% [20, 23] |
 | Zone entry | CAVIAR shopping centre (0.81 h) | 432 events | final (new) | 87.3% [84, 90] | 69 an hour |
 | Loitering | CAVIAR shopping centre (0.81 h) | 74 events | final (new) | 81.1% [71, 88] | 40 an hour |
 | Object left | CAVIAR bags (3.9 min) | 4 events | final (new) | 2 of 4 | 4 other alerts, both kinds |
@@ -37,7 +44,12 @@ Written by `scripts/mission_final_results.py` from the result files. Intervals a
 | Suspicious | MNNIT staged theft, unseen shop (25 Dec) | 182 | before | 0.0% [0, 0] | 0.0% [0, 0] |
 | Theft by body pose | PoseLift, real store (47 videos) | 4846 frames | tried, not used | 15.8% of theft frames | 5% by design; AUC 0.61 |
 
-False alarms on normal footage, whole live app (MEVA, locked):
+False alarms on normal footage, whole live app (MEVA; the same footage for both, so its second use for the video model):
+
+**Video fall model (default since 27 Dec)**
+pending
+
+**Earlier fall model (switch)**
 
 10.81 hours, 132 files, 3 cameras.
 
@@ -48,7 +60,7 @@ False alarms on normal footage, whole live app (MEVA, locked):
 | Distress: fall | 20 alerts, 1.85 an hour [1.13, 2.86] |
 | Violence: violence | 1 alerts, 0.09 an hour [0.0, 0.52] |
 
-## Stability
+## Stability (measured with the earlier fall model)
 6.0 hours on 27 Dec, on mains power, with nothing heavy beside it (`outputs/mission/soak_6h.json`): ended cleanly. 12 faults
 were injected (camera lost, frozen picture, crashed worker, nearly full storage; three of each) and all 12 recovered, in
 9.2 s at most. Memory fell from 3.2 to 2.9 GB on average (peak 3.6 GB), so no leak shows. A decision takes 0.42 s
@@ -64,11 +76,11 @@ Every control and error message was also tried in the real app: 48 checks, 0 fai
   footage was scored (`PREREG_FINAL.md`), so the disappointing results can be believed as much as the good ones.
 
 ## What still fails, and when
-- **Falls**: getting up is taken for a fall in 41% of such clips; at night 42% of falls are caught, by day 60%. Cameras
-  looking straight down fool it. One of three test cameras gave 14 of the 21 false alerts.
-- **Poor pictures**: with noise, darkness and compression together, falls caught went from 19 to 10 of 20 development clips.
+- **Falls**: on CCTV 51% are caught, by day and by night. Getting down to the floor is taken for a fall in 12% of clips, getting
+  up in 4%. Cameras looking straight down fool it, and so does a fight in the demo.
+- **Poor pictures** (tried with the earlier fall model only): with noise, darkness and compression together, falls caught went from 19 to 10 of 20 development clips.
   Violence scores hardly moved, but few of those videos held a fight.
-- **The other fall model** (off): 5% false alarms instead of 21% on CCTV, but 51% caught instead of 58%.
+- **The earlier fall model** (a switch): 58% caught on CCTV, but 21% false alarms; it takes getting up for a fall in 41% of clips.
 - **Zones and long stays** in a busy place: 69 and 40 false alerts an hour, before live mode joins repeated ones.
 - **Left objects**: 2 of 4 bags. **Theft**: five attempts learned the shop, not the act.
 - **Very short fights**: the live app alerts only after two windows in a row, about 2.5 s later. The violence figures judge
@@ -89,8 +101,8 @@ computer-made too. Simulated results are never counted as accuracy.
 - File analysis crashed on `.mpg` videos; fixed, other results unchanged.
 
 ## Numbers to quote, and not to quote
-See `docs/viva/NUMBERS.md`. Quote: violence 86% / 2%; falls 58% / 21% on CCTV; 1.9 false alerts an hour. Do not quote:
+See `docs/viva/NUMBERS.md`. Quote: violence 86% / 2%; falls 51% / 5% on CCTV. Do not quote:
 96% as the present system, 66% / 28% as the main fall figure, or any simulated or demo figure as accuracy.
 
 ## What only you can do
-See the top of `docs/build/HUMAN_TODO.md`. First: choose the fall model, try your own camera, film your own falls.
+See the top of `docs/build/HUMAN_TODO.md`. First: try your own camera, film your own falls.

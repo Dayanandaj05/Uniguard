@@ -336,8 +336,7 @@ class Engine:
         if getattr(self.models, "fall_video", None) is not None:
             began = time.perf_counter()
             boxes = [b for track in tracked["boxes"] for b in track if b is not None]
-            with self.models.gpu:
-                p = self.models.fall_video(frames, boxes)
+            p = self.models.fall_video(frames, boxes, self.models.gpu)
             fall_video = (p, self.models.thresholds["fall_video"])
             self.timings.setdefault("fall_video", deque(maxlen=2000)).append(time.perf_counter() - began)
 

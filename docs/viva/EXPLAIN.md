@@ -47,7 +47,7 @@ logic, alert rules, fall classifier, per-person training, live engine, screens a
   a new shop: five approaches were tried and none did.
 - **Locked set**: footage kept aside, not watched or scored until every model and threshold was fixed and the rules were
   committed (`docs/build/PREREG_FINAL.md`). Scored once.
-- **Demo mode** (`scripts/demo_mode.sh`): eleven saved scenes played as a camera. It shows functions, not accuracy.
+- **Demo mode** (`scripts/demo_mode.sh`): twelve saved scenes played as a camera. It shows functions, not accuracy.
 
 ## Review of a recording
 `src/web/jobs.py` runs the file pipeline in a separate process, then `src/experts/scene_ucf.py` scores the whole

@@ -6,7 +6,7 @@
    "level": "Normal",
    "violence_score": 0.00011448151781223714,
    "fall_score": 0.0,
-   "suspicious_score": 0.0
+   "suspicious_score": null
   }
  ],
  "alerts": [],
@@ -16,12 +16,12 @@
   "violence_potential": 0.5,
   "violence_critical": 0.9994725584983827,
   "fall": 0.8404227002109349,
-  "suspicious": 0.965309500694275
+  "suspicious": null
  },
- "total_s": 7.5,
+ "total_s": 7.3,
  "stages_s": {
-  "tracking": 2.4,
-  "models_loaded": 3.5,
+  "tracking": 2.3,
+  "models_loaded": 3.4,
   "scoring": 1.1,
   "annotated_video": 0.5,
   "evidence": 0.0

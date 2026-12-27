@@ -3,10 +3,10 @@
   {
    "start_frame": 0,
    "end_frame": 150,
-   "level": "Potential",
+   "level": "Normal",
    "violence_score": 0.0005804793909192085,
    "fall_score": 0.0,
-   "suspicious_score": 0.9986417889595032
+   "suspicious_score": null
   },
   {
    "start_frame": 75,
@@ -14,7 +14,7 @@
    "level": "Normal",
    "violence_score": 0.00032860523788258433,
    "fall_score": 0.0,
-   "suspicious_score": 0.9983198046684265
+   "suspicious_score": null
   },
   {
    "start_frame": 150,
@@ -22,7 +22,7 @@
    "level": "Normal",
    "violence_score": 0.00010475943417986855,
    "fall_score": 0.0,
-   "suspicious_score": 0.9945131540298462
+   "suspicious_score": null
   },
   {
    "start_frame": 225,
@@ -30,7 +30,7 @@
    "level": "Normal",
    "violence_score": 0.00014515662041958421,
    "fall_score": 0.0,
-   "suspicious_score": 0.9641205668449402
+   "suspicious_score": null
   },
   {
    "start_frame": 300,
@@ -38,7 +38,7 @@
    "level": "Normal",
    "violence_score": 0.00010370319796493277,
    "fall_score": 0.0,
-   "suspicious_score": 0.9341378211975098
+   "suspicious_score": null
   },
   {
    "start_frame": 375,
@@ -46,7 +46,7 @@
    "level": "Normal",
    "violence_score": 0.00012079341831849888,
    "fall_score": 0.0,
-   "suspicious_score": 0.8490671515464783
+   "suspicious_score": null
   },
   {
    "start_frame": 450,
@@ -54,32 +54,24 @@
    "level": "Normal",
    "violence_score": 0.0002725355443544686,
    "fall_score": 0.0,
-   "suspicious_score": 0.957109272480011
+   "suspicious_score": null
   }
  ],
- "alerts": [
-  {
-   "module": "Suspicious activity",
-   "category": "Shoplifting",
-   "level": "Potential",
-   "timestamp": "video+5.00s",
-   "track_id": "1"
-  }
- ],
+ "alerts": [],
  "data_source": "demo/clips/3_suspicious_activity_in_a_shop.mp4",
  "config": "configs/demo_final.yaml",
  "thresholds": {
   "violence_potential": 0.5,
   "violence_critical": 0.9994725584983827,
   "fall": 0.8404227002109349,
-  "suspicious": 0.965309500694275
+  "suspicious": null
  },
- "total_s": 22.9,
+ "total_s": 21.2,
  "stages_s": {
-  "tracking": 11.5,
-  "models_loaded": 3.6,
-  "scoring": 6.6,
+  "tracking": 11.4,
+  "models_loaded": 3.5,
+  "scoring": 5.5,
   "annotated_video": 0.7,
-  "evidence": 0.4
+  "evidence": 0.0
  }
 }

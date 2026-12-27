@@ -17,5 +17,11 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - One torch-MPS job at a time (two together hung at 0% CPU). Kaggle: keep 3 h in reserve.
 - PoseLift pickle files not opened; use its JSON.
 
+## After the mission (27 Dec, Daya's instruction)
+- Video fall model is the default; the earlier one is `--fall-model keypoints` (EXPERIMENTS.md S10-F, configs/demo_final.yaml).
+- Hourly false alerts: `scripts/fall_switch_meva.py` screen, play, report (work in cache/mission/meva_video_fall; each step
+  resumes). Then run `scripts/mission_final_results.py` and put the figure where the docs say "being measured".
+- Next: DISTRESS_SPRINT.md. Branch from this version, not from mission-final, or the new default is lost.
+
 ## Resume
     cd ~/unigaurd && git checkout mission && source .venv/bin/activate && pytest -q

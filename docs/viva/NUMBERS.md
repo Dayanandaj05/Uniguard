@@ -6,11 +6,12 @@ results in `docs/build/FINAL_RESULTS.md`, 26 Dec). Quote these first.
 | Topic | Say exactly this | Source |
 |---|---|---|
 | Violence | "On 300 CCTV clips from another source, 86% of fights score above the possible-violence threshold, with 2% false alarms. 60% score above the top threshold, with no false alarms." Add: "Each two-second clip is judged alone. The live app waits for two windows in a row, so a very short fight can be missed; that share was not measured." If asked: it is the second use of that set, the first by this model. | outputs/mission/regression_scfd.json |
-| Falls, CCTV | "On 5,739 clips from four CCTV cameras, 58% of falls are caught with 21% false alarms. My target was 85% and 10%, so falls are not solved." | outputs/mission/locked_hare.json |
-| Falls, poor picture | "When I made the picture dark, noisy and compressed, falls caught dropped from 19 to 10 of 20 clips." Development clips: quote only the drop. | outputs/mission/webcam_falls.json |
-| Falls, real accidents | "On 818 videos of real accidents, filmed by hand: 64% caught, 25% false alarms." (second read of that set, same model) | outputs/mission/locked_oops.json |
-| Fall model not in use | "A second fall model, off by default, gives 51% and 5% on the CCTV clips, and 84% and 27% on the accident videos." | same two files |
-| False alarms an hour | "In 10.8 hours of normal footage from three cameras, the whole app raised 1.9 false alerts an hour: 1.85 for falls, 0.09 for violence." The footage was not hand-checked. | outputs/mission/locked_meva_live.json |
+| Falls, CCTV | "On 5,739 clips from four CCTV cameras, 51% of falls are caught with 5% false alarms. My target was 85% and 10%, so falls are not solved." Add: "I chose this model after seeing these results. It was frozen before the test, so the figures describe it, but they do not prove the choice." | outputs/mission/locked_hare.json |
+| Falls, poor picture (earlier fall model only; the present one was not run on these copies) | "When I made the picture dark, noisy and compressed, falls caught dropped from 19 to 10 of 20 clips." Development clips: quote only the drop. | outputs/mission/webcam_falls.json |
+| Falls, real accidents | "On 818 videos of real accidents, filmed by hand: 84% caught, 27% false alarms." (first read of that set by this model; the set had been used once before) | outputs/mission/locked_oops.json |
+| Earlier fall model (a switch) | "The earlier fall model gives 58% and 21% on the CCTV clips, and 64% and 25% on the accident videos." | same two files |
+| False alarms an hour, present app | BEING MEASURED: do not quote a figure yet | outputs/mission/meva_video_fall.json |
+| False alarms an hour, earlier fall model | "With the earlier fall model, in 10.8 hours of normal footage from three cameras, the whole app raised 1.9 false alerts an hour: 1.85 for falls, 0.09 for violence." The footage was not hand-checked. | outputs/mission/locked_meva_live.json |
 | Zones | "In a shopping centre it had never seen, 87% of 432 zone entries and 81% of 74 long stays were caught, with 69 and 40 false alerts an hour. Useful in quiet places, too noisy in busy ones." | outputs/mission/locked_lisbon.json |
 | Objects | "2 of 4 bags left behind and the 1 removed bag were caught, with 4 other alerts in 4 minutes. Too few events for a percentage." | outputs/mission/locked_bags.json |
 | Theft | "It does not work in a new shop. The per-person model caught none of 182 staged clips, and five other attempts did not carry over. It is experimental and off." | outputs/experiments/2026-12-25_locked/shop.json; EXPERIMENTS.md S6 |
@@ -26,6 +27,7 @@ results in `docs/build/FINAL_RESULTS.md`, 26 Dec). Quote these first.
 
 ## Do not quote
 - 96% as the figure of the system in use, or as "unseen".
+- 80% / 0% for falls (CAUCAFall, on the Performance screen) as the main figure: a development set.
 - 66% / 28% or 60% / 6% for falls (CAUCAFall) as the main figure: a development set. 96% for falls: a model not in use.
 - 51% / 4% for the theft watch: its threshold was set on the clips it was measured on.
 - Percentages from simulated clips, from demo mode, or from staged events in the stability test as accuracy.

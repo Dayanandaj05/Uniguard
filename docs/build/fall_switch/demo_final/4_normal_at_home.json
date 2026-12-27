@@ -6,7 +6,7 @@
    "level": "Normal",
    "violence_score": 0.00022569249267689884,
    "fall_score": 0.0,
-   "suspicious_score": 0.4910852313041687
+   "suspicious_score": null
   },
   {
    "start_frame": 75,
@@ -14,7 +14,7 @@
    "level": "Normal",
    "violence_score": 0.01893908530473709,
    "fall_score": 0.0,
-   "suspicious_score": 0.9532888531684875
+   "suspicious_score": null
   },
   {
    "start_frame": 150,
@@ -22,7 +22,7 @@
    "level": "Normal",
    "violence_score": 0.00020750505791511387,
    "fall_score": 0.0,
-   "suspicious_score": 0.33704471588134766
+   "suspicious_score": null
   },
   {
    "start_frame": 191,
@@ -30,7 +30,7 @@
    "level": "Normal",
    "violence_score": 0.0003266633430030197,
    "fall_score": 0.0,
-   "suspicious_score": 0.06315284967422485
+   "suspicious_score": null
   }
  ],
  "alerts": [],
@@ -40,13 +40,13 @@
   "violence_potential": 0.5,
   "violence_critical": 0.9994725584983827,
   "fall": 0.8404227002109349,
-  "suspicious": 0.965309500694275
+  "suspicious": null
  },
- "total_s": 16.7,
+ "total_s": 15.4,
  "stages_s": {
-  "tracking": 6.0,
-  "models_loaded": 3.8,
-  "scoring": 6.0,
+  "tracking": 5.9,
+  "models_loaded": 3.5,
+  "scoring": 5.0,
   "annotated_video": 1.0,
   "evidence": 0.0
  }

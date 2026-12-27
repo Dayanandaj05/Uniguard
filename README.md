@@ -42,7 +42,7 @@ false alarms and more missed events). Both are in `configs/alert_presets.json` a
 Model weights are not in the repository. They go in `weights/`: the YOLOv8 files, `cata_rwf.pt`
 (`scripts/train_cata.py`) and `person_crime.pt` (`scripts/person_ucf.py` then `scripts/train_person_crime.py`).
 
-## Watch a camera (tag `mission-final`)
+## Watch a camera (branch `mission`)
 
     scripts/live.sh --source webcam:0                    # or "rtsp://USER:PASSWORD@HOST/STREAM"
     scripts/live.sh --source file:VIDEO.mp4 --loop       # a file replayed in real time as a camera

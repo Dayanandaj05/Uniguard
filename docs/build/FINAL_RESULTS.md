@@ -23,6 +23,10 @@ that link a video to its annotations had not been written for them. That output 
 (`locked_lisbon_37of52.json`). The links were added, each checked against the frame count, and all 52 pre-registered
 videos scored from the same saved tracks. The full set is the result; it is the lower of the two.
 
+**Change after these results (27 Dec).** Daya made the optional video model the default after reading them, against the rule
+fixed beforehand. Everything below was written before that: "live" means the earlier fall model, "optional" the present
+default. The figures stand; the choice is not confirmed by them (EXPERIMENTS.md S10-F).
+
 **L1 HARE** (`outputs/mission/locked_hare.json`; all 5,739 clips, 1,038 falls, 4 CCTV cameras, none failed).
 | Model | Caught | False alarms | Walking | Sitting | Getting up | Getting down | Day | Night |
 |---|---|---|---|---|---|---|---|---|

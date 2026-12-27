@@ -274,3 +274,14 @@ False alerts an hour (method written before any score was seen, `scripts/fall_sw
 once before with the old model. Every window is scored offline; then the real live app plays, at real speed, every video
 with a window at 0.5 or more, every video in which the old run raised an alert, and four others (seed 42) as a check.
 Every alert counts as false. The result is reported whatever it is and changes nothing.
+
+**S10-F, demo clips** (`docs/build/fall_switch/`, both model sets). The six clips give the same alerts with either fall model,
+and identical violence scores. In demo mode the video model misses the acted fall at home (highest score 0.19; the lying-down
+rule still speaks) and raises a fall alert in the fight scene; both scenes now say so, and a fall it catches was added.
+
+**S10-F, found while switching.** (1) Reviewing a recording always used the earlier fall model, whatever the model file said;
+it now uses the configured one. (2) The optional file had theft detection on for recordings; it is off in the new default.
+(3) The alert's threshold on screen was the other model's. (4) The video model held the GPU for half a second, so 15% of
+frames skipped tracking in the fight clip (227 of 1,549); with the lock taken per view and a queue of 16 frames it is 3,
+with the same scores. Decision delay there: median 0.90 s, at most 1.06 s (0.45 s and 0.49 s with the earlier model).
+(5) CAUCAFall in 5 s windows is 80% / 0%, not the 82% of S4-V, which joined the two views' best windows after the fact.

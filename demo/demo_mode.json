@@ -1,5 +1,5 @@
 {
- "about": "Demo mode: examples chosen to show each function, one missed theft, and the false alarms these scenes really raise. Not evidence of accuracy. Clips are not in git.",
+ "about": "Demo mode: examples chosen to show each function, one missed fall, one missed theft, and the false alarms these scenes really raise. Not evidence of accuracy. Clips are not in git.",
  "clips": [
   {
    "file": "mode/hall2.mp4",
@@ -148,8 +148,16 @@
    ]
   },
   {
+   "file": "mode/fall_coffee_room.mp4",
+   "title": "A fall in a coffee room (acted)",
+   "credit": "Le2i, Charfi et al. 2013, ImViA; CC BY-NC-SA 3.0; audio removed",
+   "expect": [
+    "Distress"
+   ]
+  },
+  {
    "file": "mode/fall.mp4",
-   "title": "A fall at home (acted)",
+   "title": "Honest failure: an acted fall the default fall model misses (it only reports lying down)",
    "credit": "GMDCSA24 (Alam et al.), CC BY 4.0",
    "expect": [
     "Distress"
@@ -175,10 +183,13 @@
   },
   {
    "file": "mode/fight.mp4",
-   "title": "A fight (UCF-Crime training video)",
+   "title": "A fight (UCF-Crime training video; a false fall alert is expected here)",
    "credit": "UCF-Crime, Sultani, Chen, Shah, CVPR 2018; research use",
    "expect": [
     "Violence"
+   ],
+   "known_false_alarms": [
+    "Distress"
    ]
   },
   {

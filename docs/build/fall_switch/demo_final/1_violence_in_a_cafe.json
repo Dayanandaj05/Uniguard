@@ -6,7 +6,7 @@
    "level": "Critical",
    "violence_score": 0.9999585151672363,
    "fall_score": 0.0,
-   "suspicious_score": 0.0
+   "suspicious_score": null
   }
  ],
  "alerts": [
@@ -24,13 +24,13 @@
   "violence_potential": 0.5,
   "violence_critical": 0.9994725584983827,
   "fall": 0.8404227002109349,
-  "suspicious": 0.965309500694275
+  "suspicious": null
  },
- "total_s": 11.6,
+ "total_s": 11.1,
  "stages_s": {
-  "tracking": 3.2,
-  "models_loaded": 3.7,
-  "scoring": 1.3,
+  "tracking": 3.0,
+  "models_loaded": 3.5,
+  "scoring": 1.2,
   "annotated_video": 0.5,
   "evidence": 2.9
  }

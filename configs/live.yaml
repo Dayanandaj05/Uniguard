@@ -15,7 +15,8 @@ windows:
   min_frames: 16                # fewer frames than this in a window: not scored
 
 queues:
-  tracking: 4                   # frames waiting for pose + tracking; the oldest is dropped when full
+  tracking: 16                  # frames waiting for pose + tracking (half a second, about one pass of the video fall
+                                # model on the GPU); the oldest is dropped when full
   windows: 2                    # windows waiting for scoring; the oldest is dropped when full
   explain: 4                    # alerts waiting for a heatmap
   evidence: 8                   # alerts waiting for their clip

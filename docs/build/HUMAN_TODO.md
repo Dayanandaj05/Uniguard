@@ -3,8 +3,8 @@
 ## Now (27 Dec, final version; the older list below is kept for its instructions)
 1. ~~Decide on the fall model.~~ Decided by Daya on 27 December, after seeing the test results: the video model is the
    default. The earlier one stays as a switch: `scripts/live.sh --fall-model keypoints --source ...`.
-2. **Try your own camera** (older items 2, 3 and 8). No footage from your camera was ever tested. Use branch `mission` or
-   tag `mission-final`, not `live-v2`. Use good light and a clean picture: a dark, noisy one halved fall detection.
+2. **Try your own camera** (older items 2, 3 and 8). No footage from your camera was ever tested. Use branch `mission`,
+   not `live-v2`. Use good light and a clean picture: a dark, noisy one halved fall detection.
 3. **Film your own falls and normal movement** (older item 4). This is the most useful thing left: falls are the weakest
    part that people will rely on.
 4. **One real Telegram message** (older item 9).
