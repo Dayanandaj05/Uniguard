@@ -36,7 +36,11 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   measurement from cache/mission/frozen_meva: `fall_switch_meva.py screen`, `play`, `report` (paused 18:00 at 11 videos).
 - Findings so far: crouching looks like sitting (40 events an hour), so it only counts with a hand at the head. MCAD waves are
   mostly 2 s greetings: 42% keep a hand above the shoulder for 1.5 s. The small temporal model fires 12 times an hour on MEVA.
-- Still to do in C: `distress_help_grid.py`, `distress_temporal.py` again with all 10 people; KTH people 1-8; UMN place 1.
+- C is decided except one check (19:00): D1 plain rule stays, D2 arm raising, D3 protective, D4 sudden running OFF by default.
+- NEXT, in order: (1) when `run tune` ends: `distress_lifts_grid.py`, `distress_help_grid.py`, `distress_tune.py kth` on the full
+  tuning set; settings change only by the rules in those files. (2) Commit the drafted `docs/build/PREREG_DISTRESS.md`.
+  (3) `run locked` extracts by itself (752 MCAD, 271 KTH, 101 HuMoLs, 2 UMN). (4) then `distress_simulated.py`, restart the
+  fall measurement, live speed check, demo clips. (5) `distress_final.py` once.
 - Clock: 01:00 freeze and PREREG_DISTRESS.md, 02:30 checks, 04:15 stop, 05:00 done.
 
 ## Resume
