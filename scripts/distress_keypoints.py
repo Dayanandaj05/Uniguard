@@ -97,6 +97,15 @@ def fetch(part: str) -> None:
     print("FETCHED", part, flush=True)
 
 
+def first_minutes(path: Path, seconds: float = 120.0) -> Path:
+    """HuMoLs videos run up to 11 minutes: a copy of the start, frames untouched."""
+    to = WORK / "raw/humols_short" / path.name
+    if not to.is_file():
+        to.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(path), "-t", str(seconds), "-c", "copy", str(to)], check=True)
+    return to
+
+
 def extract(path: Path, detector, tracker) -> dict[str, np.ndarray]:
     """One clip: fps, size, and per track body points, boxes (nan: not seen) and movement inside the box."""
     from src.frontend.tracks import track_video
@@ -153,7 +162,7 @@ def batch(clips: list[Path], part: str, detector, new_tracker, failed: list[str]
             continue
         to.parent.mkdir(parents=True, exist_ok=True)
         try:
-            got = extract(path, detector, new_tracker())
+            got = extract(first_minutes(path) if path.parent.name == "humols" else path, detector, new_tracker())
             np.savez_compressed(to.with_suffix(".tmp.npz"), **got)
             to.with_suffix(".tmp.npz").rename(to)
             frames += got["boxes"].shape[1]

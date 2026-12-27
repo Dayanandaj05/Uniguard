@@ -14,6 +14,8 @@ MCAD uses takes 1 and 2 of waving and take 1 of the other 17 actions, day and ev
 cameras, but the same campus as the tuning clips. The other person-and-camera pairs are not used at all, so that nobody
 and no camera is on both sides.
 
+HuMoLs: the first 2 minutes of each video (time on this Mac; decided 27 Dec 18:55 from the file lengths, before processing).
+
 What stands for each sign (labels are the dataset's own):
 - **Calling for help:** MCAD Wave ("waves hand to catch peoples' attention"), KTH waving. Against: every other action, above
   all phone to ear, take a picture, drink, point, throw, clap.
