@@ -13,6 +13,9 @@
 7. **Check the licences** marked "not recorded" in `DATA_SOURCES.csv` (UCF-Crime, Surveillance Camera Fight) before you
    publish clips or weights.
 8. Nothing to do for item 7 of the older list: the 6-hour test ran in the night of 26 Dec and passed (FINAL_RESULTS.md).
+9. **Ask for NTU RGB+D 120** (staggering, headache, chest pain): https://rose1.ntu.edu.sg/dataset/actionRecognition/ , with your
+   supervisor's college address. **VFP290K** (people lying on the ground, 190 GB) is given on request too; how is written
+   on https://sites.google.com/view/dash-vfp300k/download . The distress sprint does not wait for either.
 
 ## Older list
 Data access requests (Sprint 1; neither blocks the build): MSAD (theft and anomaly videos, gated on
