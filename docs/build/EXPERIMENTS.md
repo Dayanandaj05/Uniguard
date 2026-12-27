@@ -328,3 +328,6 @@ At the untuned limit of 0.8 shoulder widths the sign caught 2 of 10 simulated cl
 nose. `scripts/distress_face_grid.py` tries 0.8, 1.0, 1.2, 1.4. **Rule:** at the 5 s hold, at most 1% of the MCAD and KTH tuning
 clips and at most 1 event an hour on MEVA tuning tracks for this sign, and 0 of the 30 simulated look-alikes; among those the most
 simulated clips caught; on a tie the smaller limit. The simulated figure is then a tuning figure and is reported as such.
+
+**D5 result: 0.8 stays** (`outputs/distress/face_grid.json`). Simulated clips caught: 2, 2, 2, 4 of 10; events an hour on MEVA: 0.7, 1.9,
+6.4, 17.6. Only 0.8 passes. Hands over the face is therefore a weak sign: 2 of 10 simulated clips, no real recall known, Watch level.
