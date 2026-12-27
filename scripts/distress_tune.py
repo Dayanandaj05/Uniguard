@@ -68,7 +68,7 @@ def longest(job: tuple[Path, Settings]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("set", choices=("meva", "mcad", "falls"))
+    ap.add_argument("set", choices=("meva", "mcad", "falls", "kth"))
     a = ap.parse_args()
     files = [f for d in MEVA for f in sorted(d.glob("*.npz"))] if a.set == "meva" else sorted((TUNE / a.set).glob("*.npz"))
     cfg = Settings()

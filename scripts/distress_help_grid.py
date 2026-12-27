@@ -1,9 +1,9 @@
-"""Choose the thresholds of `calling for help` on tuning data (MCAD tuning people, MEVA tuning tracks). CPU, about a minute.
+"""Choose the thresholds of `calling for help` on tuning data (MCAD and KTH tuning people, MEVA tuning tracks). CPU.
 
     python scripts/distress_help_grid.py
 
-Rule: among settings with at most 5% of the non-waving clips and at most 1 event an hour on MEVA (2 s hold), the one that
-catches most waving clips. Writes outputs/distress/help_grid.json.
+Rule (written 27 Dec 18:20, before any KTH clip was scored): among settings that fire on at most 5% of the non-waving clips of
+MCAD and of KTH, and at most once an hour on MEVA, take the highest mean of the two shares of waving clips caught. Writes outputs/distress/help_grid.json.
 """
 from __future__ import annotations
 
@@ -64,27 +64,31 @@ def judge(path: Path) -> list[list[float]]:
 
 
 def main() -> None:
-    clips = sorted((TUNE / "mcad").glob("*.npz"))
+    clips = sorted((TUNE / "mcad").glob("*.npz")) + sorted((TUNE / "kth").glob("*.npz"))
     meva = [f for d in MEVA for f in sorted(d.glob("*.npz"))]
     hours = sum(np.load(f)["tracks"].shape[1] / float(np.load(f)["fps"]) for f in meva) / 3600
     with ProcessPoolExecutor(6) as pool:
         got, normal = list(pool.map(judge, clips, chunksize=8)), list(pool.map(judge, meva))
-    wave = np.array(["_A02_" in f.stem for f in clips])
+    wave = np.array(["_A02_" in f.stem or "_handwaving_" in f.stem for f in clips])
+    kth = np.array([f.parent.name == "kth" for f in clips])
+    part = lambda fired, mask: float(fired[mask].mean()) if mask.any() else 0.0
     rows = []
     for g, setting in enumerate(GRID):
         for hold in HOLDS:
             fired = np.array([any(e >= hold for e in r[g]) for r in got])
             rows.append({"raised": setting[0], "swing": setting[1], "turns": setting[2], "sure": setting[3], "clear": setting[4],
                          "hold_s": hold,
-                         "caught": float(fired[wave].mean()), "false_clips": float(fired[~wave].mean()),
+                         "caught_mcad": part(fired, wave & ~kth), "caught_kth": part(fired, wave & kth),
+                         "false_mcad": part(fired, ~wave & ~kth), "false_kth": part(fired, ~wave & kth),
                          "meva_per_hour": sum(e >= hold for r in normal for e in r[g]) / hours})
-    rows.sort(key=lambda r: (-(r["false_clips"] <= 0.05 and r["meva_per_hour"] <= 1.0), -r["caught"], r["false_clips"]))
+    good = lambda r: r["false_mcad"] <= 0.05 and r["false_kth"] <= 0.05 and r["meva_per_hour"] <= 1.0
+    rows.sort(key=lambda r: (-good(r), -r["caught_mcad"] - r["caught_kth"], r["false_mcad"] + r["false_kth"]))
     (ROOT / "outputs/distress").mkdir(parents=True, exist_ok=True)
     (ROOT / "outputs/distress/help_grid.json").write_text(json.dumps(
-        {"data_source": "MCAD tuning people and cameras; MEVA train and dev2 (tuning)", "waving_clips": int(wave.sum()),
-         "other_clips": int((~wave).sum()), "meva_hours": hours, "settings": rows}, indent=1))
+        {"data_source": "MCAD and KTH tuning people; MEVA train and dev2 (tuning)", "waving_clips": int(wave.sum()),
+         "other_clips": int((~wave).sum()), "kth_clips": int(kth.sum()), "meva_hours": hours, "settings": rows}, indent=1))
     print(int(wave.sum()), "waving,", int((~wave).sum()), "other clips")
-    for r in rows[:8] + sorted(rows, key=lambda r: -r["caught"])[:6]:
+    for r in rows[:8] + sorted(rows, key=lambda r: -r["caught_mcad"])[:3]:
         print({k: round(v, 3) for k, v in r.items()})
 
 
