@@ -3,7 +3,7 @@
 ## Before (10 minutes early)
 Plug in the charger and close other heavy apps. Wi-Fi is not needed.
 
-    cd ~/unigaurd && git checkout mission && scripts/demo_mode.sh --loop
+    cd ~/unigaurd && git checkout distress-sprint && scripts/demo_mode.sh --loop
 
 Open http://127.0.0.1:8700. Say at the start: "These are saved clips played as if they were a live camera. They were
 chosen to show each function, so they say nothing about accuracy." The name of the scene is always on the screen, and
@@ -19,6 +19,8 @@ One round of the twelve scenes takes about 4.7 minutes, in this order. If you ta
 | 1:20 | After hours | "The same detection with a time rule." |
 | 2:00 | Fall in a coffee room | "From the picture over five seconds. Open details: clip, key picture, reason, score against threshold." |
 | 2:05 | A fall it misses | "Here the fall model stays silent; only the lying-down rule speaks. It misses about half of the falls on CCTV." |
+| DD1 | Calling for help | "A rule on body points: arms raised and lowered again and again. It says why, and for how long." |
+| DD2 | A fall, then lying still | "One incident, not two: the fall, then the time the person has not moved. The wait is 10 seconds; I shortened it here." |
 | 2:20 | Ordinary activity at home | "The same kind of room without a fall." |
 | 2:40 | Object left (simulated) | "This one is computer-made and says so." |
 | 3:20 | Fight | "Possible violence first, then Violence once two windows agree and the score is very high." |

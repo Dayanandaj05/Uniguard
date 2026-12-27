@@ -44,6 +44,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - Demo scenes added (19:18): `demo/mode/help.mp4`, `fall_still.mp4` in the main folder, playlist `demo/demo_mode.json`. Not yet played live
   (GPU busy): play them with scripts/demo_mode.sh and check that each raises one Distress incident with a clip and a plain reason.
 - Full pytest passed at 19:08 and 19:17 (313).
+- DEMO.md: the times of the two new rows (DD1, DD2) and all later rows must be filled from a live round of demo mode. QUESTIONS.md, NUMBERS.md, FUNCTIONS.md wait for final.json.
 - Clock: 01:00 freeze and PREREG_DISTRESS.md, 02:30 checks, 04:15 stop, 05:00 done.
 
 ## Resume
