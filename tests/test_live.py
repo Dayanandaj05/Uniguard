@@ -252,3 +252,97 @@ def test_suspicious_activity_runs_only_when_the_camera_asks_for_it(running) -> N
     engine.set_rules(CameraRules(suspicious="person"))
     assert wait(lambda: "suspicious" in engine.incidents.open)
     assert engine.incidents.open["suspicious"].level == "Watch"  # never an alarm
+
+
+def start(camera, tmp_path: Path, models=None) -> Engine:
+    engine = Engine(camera, config(tmp_path), models or Models(), IncidentStore(tmp_path))
+    engine.start()
+    return engine
+
+
+class Acting(Models):
+    """Fake detector and tracker: one person who does what `act(seconds)` says, as (box, body points) or None."""
+
+    def __init__(self, act) -> None:
+        super().__init__()
+        self.act, self.began = act, None
+
+    def new_tracker(self):
+        outer = self
+
+        class Track:
+            track_id, time_since_update = 1, 0
+
+            def __init__(self, box, points) -> None:
+                self.box, self.points = box, points
+
+            def get_det_supplementary(self):
+                return self.points
+
+            def to_ltrb(self, orig=True):
+                return self.box
+
+            def is_confirmed(self):
+                return True
+
+        class Tracker:
+            def update_tracks(self, raw, frame=None, others=None):
+                outer.began = outer.began or time.monotonic()
+                got = outer.act(time.monotonic() - outer.began)
+                return [] if got is None else [Track(*got)]
+
+        return Tracker()
+
+
+def person(points) -> tuple:
+    """A 60-pixel person for the 160x90 fake picture, from (x, y) by joint name."""
+    base = {0: (80, 12), 5: (86, 20), 6: (74, 20), 7: (88, 30), 8: (72, 30), 9: (88, 40), 10: (72, 40), 11: (84, 40),
+            12: (76, 40), 13: (84, 55), 14: (76, 55), 15: (84, 70), 16: (76, 70)} | points
+    k = np.zeros((17, 3), np.float32)
+    for j, (x, y) in base.items():
+        k[j] = x, y, 0.9
+    return [66.0, 6.0, 94.0, 74.0], k
+
+
+def test_a_call_for_help_is_one_incident_that_grows_from_watch_to_an_alert(tmp_path):
+    models = Acting(lambda t: person({9: (92, 4), 10: (68, 4)}))
+    e = start(Camera(), tmp_path, models)
+    try:
+        assert wait(lambda: any(r["level"] == "Potential" for r in e.store.recent(5)), 12)
+        rows = e.store.recent(5)
+        assert len(rows) == 1 and rows[0]["module"] == "Distress" and rows[0]["category"] == "Calling for help"
+        assert "Both hands held up for" in rows[0]["reason"]
+    finally:
+        assert e.stop()
+    assert e.store.recent(1)[0]["evidence"]
+
+
+def test_a_sign_switched_off_for_the_camera_raises_nothing(tmp_path):
+    e = start(Camera(), tmp_path, Acting(lambda t: person({9: (92, 4), 10: (68, 4)})))
+    e.set_rules(CameraRules(signs={s: {"on": False, "seconds": 2.0} for s in ("help", "down", "protective")}))
+    try:
+        time.sleep(4.0)
+        assert not e.store.recent(5)
+    finally:
+        assert e.stop()
+
+
+def test_lying_still_after_a_fall_stays_one_incident(tmp_path):
+    e = start(Camera(), tmp_path)
+    try:
+        e.incidents.update(0.0, {"distress": {"level": "Critical", "category": "fall", "score": 0.9, "person": "1",
+                                              "reason": "fall by ID 1", "event_s": 0.0}})
+        sign = {"number": 1, "born": 5.0, "seconds": 12.0, "at": 12.0, "ids": ["1", "4"], "level": "Potential", "points": 2,
+                "category": "Person down, not moving", "reason": "Lying and hardly moving for 12 seconds",
+                "signs": {"down": {}}}
+        e.signs.take = lambda: [sign]
+        reports = {"distress": {"level": "Normal", "category": None}}
+        e._add_signs(reports, {"track_ids": []})
+        assert list(reports) == ["distress"] and reports["distress"]["level"] == "Critical"
+        assert reports["distress"]["reason"] == "Fall, then lying and hardly moving for 12 seconds"
+        sign["born"], sign["ids"] = -20.0, ["7"]  # somebody else, who was there before the fall
+        reports = {"distress": {"level": "Normal", "category": None}}
+        e._add_signs(reports, {"track_ids": []})
+        assert "sign 1" in reports and reports["distress"]["level"] == "Normal"
+    finally:
+        assert e.stop()

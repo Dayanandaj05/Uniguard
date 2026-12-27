@@ -397,7 +397,7 @@ class Engine:
             if "down" in r["signs"] and same and reports["distress"]["level"] == "Normal":
                 # fell, and has not got up: the same event for the operator, now urgent
                 reports["distress"] = dict(info, level="Critical", category=fall.category, follow_up=True,
-                                           reason=f"{fall.category}, then {r['reason'][0].lower()}{r['reason'][1:]}")
+                                           reason=f"{fall.category.capitalize()}, then {r['reason'][0].lower()}{r['reason'][1:]}")
             elif not ("down" in r["signs"] and same):
                 reports[f"{SIGN}{r['number']}"] = info
 

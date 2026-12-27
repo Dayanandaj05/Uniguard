@@ -285,3 +285,10 @@ it now uses the configured one. (2) The optional file had theft detection on for
 frames skipped tracking in the fight clip (227 of 1,549); with the lock taken per view and a queue of 16 frames it is 3,
 with the same scores. Decision delay there: median 0.90 s, at most 1.06 s (0.45 s and 0.49 s with the earlier model).
 (5) CAUCAFall in 5 s windows is 80% / 0%, not the 82% of S4-V, which joined the two views' best windows after the fact.
+
+## D1. Calling for help: plain rule against a small temporal model (rule written before any score, 27 Dec 18:10)
+Tuning clips only (MCAD, 10 people, 3 cameras; MEVA 2.7 h of normal tracks). The model is a small 1D convolution over 2 s of
+hand, elbow and shoulder positions, trained without the person being scored (5 groups of 2 people). Its threshold and the
+plain rule's thresholds are both set so that at most 5% of the non-waving clips fire. The plain rule stays unless the model
+catches at least 10 points more waving clips AND raises no more events an hour on MEVA.
+Clips last 3 to 8 s, so both are judged with a 2 s hold.
