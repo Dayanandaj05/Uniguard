@@ -35,3 +35,9 @@ Simulated clips for protective posture were seen before D5, so that figure (2 of
 
 ## Not scored
 Sudden running (off by default after tuning, D4): UMN places 2 and 3 stay unused. Staggering and emotion: not built.
+
+## Added 27 Dec 20:45, AFTER the scores were read
+All 5 alerts on normal footage (2.5 an hour) are "person down" counted without movement data, the upper limit named above. The
+missing movement is now measured on the 4 videos that hold those 5 events, with the same settings; movement can only remove
+"down" events, so the other 20 videos cannot change. Decision, fixed before measuring: 2 or fewer of the 5 left (at most 1 an hour)
+keeps the sign as it is; 3 or more makes a person lying still without a detected fall Watch only. Both figures are reported.
