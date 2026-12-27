@@ -5,6 +5,7 @@
 demo-final:   # the default since 27 Dec: demo-mission with the video fall model (scripts/fall_switch_results.py)
   results: configs/demo_results_final.json
   unseen: configs/unseen_results_final.json   # scripts/mission_final_results.py
+  unseen_signs: configs/unseen_results_distress.json   # scripts/distress_results.py
   in_use:
     - {category: Violence, dataset: RWF-2000 training folder, n: 1600, model: VideoMAE, threshold_key: violence_potential, threshold: 0.500}
     - {category: Falls, dataset: CAUCAFall, n: 100, model: Video model, threshold_key: fall_video, threshold: 0.840}

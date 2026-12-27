@@ -72,7 +72,8 @@ def performance(model_name: str, thresholds: Mapping[str, float], selection: Pat
             continue
         used.append(match[0])
     shown = [w for w in spec["in_use"] if w["category"] not in missing]
-    unseen = json.loads((ROOT / spec["unseen"]).read_text())["rows"] if "unseen" in spec else []
+    files = [spec[k] for k in ("unseen", "unseen_signs") if k in spec]
+    unseen = [r for f in files for r in json.loads((ROOT / f).read_text())["rows"]]
     return {"unseen": [r for r in unseen if "threshold_key" not in r
                        or abs(thresholds.get(r["threshold_key"], -1.0) - r["threshold"]) <= 0.001],
             "source": spec["results"],

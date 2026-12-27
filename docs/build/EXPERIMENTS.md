@@ -339,3 +339,15 @@ by at most 5 points and events on MEVA do not rise.
 
 **D6 result: adopted** (`outputs/distress/help_whole.json`). KTH waving 94% to 91%, MEVA 0.75 to 0.37 events an hour, MCAD unchanged. Of the two
 wrong reports, the fight scene is clean; the scene from above still gives one Watch entry (one hand raised) in 36 s.
+
+## D7. Distress signs on the locked sets, scored once (27 Dec 20:39, commit 1b33b88, `outputs/distress/final.json`)
+| Sign | Caught (95% interval) | False on clips |
+|---|---|---|
+| Calling for help, both arms (KTH, 17 new people) | 66 of 68, 97% (90 to 99%) | 0 of 203 |
+| Calling for help, short greeting waves (MCAD, 10 new people, 2 new cameras) | 3 of 80, 4% (1 to 10%) | 3 of 672, 0.4% |
+| Down, not moving (HuMoLs videos of 12 s or longer) | 3 of 8, 38% (14 to 69%); all 15 videos: 3 | 2 of 86 sitting or standing, 2.3%; 0 of 1,023 MCAD and KTH clips |
+| Protective posture | no real clips; simulated 2 of 10 (tuning figure) | 2 of 752 MCAD, 0 of 271 KTH, 2 of 101 HuMoLs |
+
+KTH is an easy set: one person, plain background, arms facing the camera. **Why "down" misses** (looked at after scoring, nothing
+changed): of the 8 long lying videos, 3 of the 4 filmed from the side are caught and 0 of the 4 filmed from above or end-on. There
+the line from shoulders to hips points up in the picture, so the rule takes the body for upright.

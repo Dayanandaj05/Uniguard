@@ -1,0 +1,26 @@
+{
+ "data_source": "outputs/distress/final.json, by scripts/distress_results.py",
+ "rows": [
+  {
+   "category": "Calling for help",
+   "set": "people raising and lowering both arms, plain background, against clapping and running (KTH, new people): 68 with the sign, 203 without",
+   "clips": 271,
+   "recall": 0.9706,
+   "false_alarm_rate": 0.0
+  },
+  {
+   "category": "Calling for help",
+   "set": "short greeting waves, which the rule is meant to ignore, against 17 other actions (MCAD, new people and cameras): 80 with the sign, 672 without",
+   "clips": 752,
+   "recall": 0.0375,
+   "false_alarm_rate": 0.0045
+  },
+  {
+   "category": "Person down, not moving",
+   "set": "motionless people, videos of 12 s or longer, against sitting and standing ones (HuMoLs): 8 with the sign, 86 without",
+   "clips": 94,
+   "recall": 0.375,
+   "false_alarm_rate": 0.0233
+  }
+ ]
+}
