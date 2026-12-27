@@ -5,6 +5,9 @@ results in `docs/build/FINAL_RESULTS.md`, 26 Dec). Quote these first.
 
 | Topic | Say exactly this | Source |
 |---|---|---|
+| Calling for help | "On 17 people it had never seen, it caught 66 of 68 clips of people raising and lowering both arms, 97%, and none of 203 other clips." Always add: "One person at a time on a plain background: an easy test." And: "It ignores short greeting waves: 3 of 80 were reported." | outputs/distress/final.json |
+| Person down, not moving | "3 of 8 videos of motionless lying people were caught, and 2 of 86 videos of people sitting or standing were flagged. It misses people seen from above or end-on." Too few videos for a percentage. | same file |
+| False alerts of the distress signs | "In 2 hours of normal footage the three signs raised one false alert, 0.5 an hour, and two quiet Watch entries." Add: "That footage had been used once before, for falls." The first count, without movement data, was 2.5 an hour. | outputs/distress/final_movement.json |
 | Violence | "On 300 CCTV clips from another source, 86% of fights score above the possible-violence threshold, with 2% false alarms. 60% score above the top threshold, with no false alarms." Add: "Each two-second clip is judged alone. The live app waits for two windows in a row, so a very short fight can be missed; that share was not measured." If asked: it is the second use of that set, the first by this model. | outputs/mission/regression_scfd.json |
 | Falls, CCTV | "On 5,739 clips from four CCTV cameras, 51% of falls are caught with 5% false alarms. My target was 85% and 10%, so falls are not solved." Add: "I chose this model after seeing these results. It was frozen before the test, so the figures describe it, but they do not prove the choice." | outputs/mission/locked_hare.json |
 | Falls, poor picture (earlier fall model only; the present one was not run on these copies) | "When I made the picture dark, noisy and compressed, falls caught dropped from 19 to 10 of 20 clips." Development clips: quote only the drop. | outputs/mission/webcam_falls.json |
@@ -30,6 +33,8 @@ results in `docs/build/FINAL_RESULTS.md`, 26 Dec). Quote these first.
 - 80% / 0% for falls (CAUCAFall, on the Performance screen) as the main figure: a development set.
 - 66% / 28% or 60% / 6% for falls (CAUCAFall) as the main figure: a development set. 96% for falls: a model not in use.
 - 51% / 4% for the theft watch: its threshold was set on the clips it was measured on.
+- Any figure for protective posture (hands over the face) as detection: it was only tried on ten simulated clips.
+- 94% or 91% for calling for help: tuning clips.
 - Percentages from simulated clips, from demo mode, or from staged events in the stability test as accuracy.
 - "State of the art", "better than the published 94%", 99.2% on RLVS as a comparison with paper 1.
 - Anything as tested on your own camera: nothing was.

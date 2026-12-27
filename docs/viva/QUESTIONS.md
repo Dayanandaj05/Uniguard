@@ -1,4 +1,4 @@
-# 25 likely questions, with honest answers
+# 30 likely questions, with honest answers
 
 Figures marked (kept aside) come from footage not used until every model and threshold was fixed
 (`docs/build/FINAL_RESULTS.md`).
@@ -49,3 +49,14 @@ Figures marked (kept aside) come from footage not used until every model and thr
 24. **What are the main limitations?** One camera, one laptop; public, mostly staged data; weak falls; no working theft
     model; busy scenes raise too many rule alerts; never tested on the owner's own camera.
 25. **Can it be deployed?** No. It is a prototype that shows alerts to a person, who decides.
+26. **What does it see of distress besides falls?** Three rules on body points: calling for help, lying without moving, and
+    hands held over the face or head. Each must last a set time, and the alert says which one and for how long.
+27. **How good are they?** (kept aside) Calling for help with both arms: 66 of 68 caught, none of 203 other clips flagged, but on
+    a plain background with one person. Lying still: 3 of 8; it misses people filmed from above or end-on. Hands over the
+    face: unknown on real people, because no public clips exist; 2 of 10 simulated ones.
+28. **Why only 4% of the MCAD waves?** They are greetings of about two seconds. The rule is built to ignore those, so that a
+    person waving hello raises no alarm. The price: a very short call for help is missed too.
+29. **Did you change anything after seeing the test?** No setting. The first count of false alerts, 2.5 an hour, treated everybody as
+    motionless because the saved data had no movement. I wrote down how I would decide, measured the movement, and got 0.5.
+30. **Why no panic running or staggering?** For running, people in the only open video are too small to follow, so it is off.
+    For staggering no open labelled video was found; NTU RGB+D 120 must be requested.

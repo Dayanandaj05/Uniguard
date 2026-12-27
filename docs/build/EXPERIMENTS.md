@@ -351,3 +351,7 @@ wrong reports, the fight scene is clean; the scene from above still gives one Wa
 KTH is an easy set: one person, plain background, arms facing the camera. **Why "down" misses** (looked at after scoring, nothing
 changed): of the 8 long lying videos, 3 of the 4 filmed from the side are caught and 0 of the 4 filmed from above or end-on. There
 the line from shoulders to hips points up in the picture, so the rule takes the body for upright.
+
+**Normal footage, 2.0 h of MEVA** (its second use). First count, everybody taken as motionless: 5 alerts, all "down", 2.5 an hour, plus 2
+Watch entries. With the movement measured from the picture (`scripts/distress_final_movement.py`, decision rule committed before
+measuring): **1 alert, 0.5 an hour**, and 2 Watch entries. So by that rule the sign keeps raising alerts.
