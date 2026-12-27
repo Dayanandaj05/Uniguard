@@ -308,3 +308,12 @@ top of that file (`outputs/distress/lifts_grid.json`).
 Crouching held 5 s: 26 to 111 events by threshold (10 to 42 an hour), nearly all people sitting. Not usable alone. One hand
 at the face for 5 s: 2; both hands: 0. The protective sign is therefore both hands at the face or head, or a hand there while
 crouched low. No real labelled clips of it exist, so how many it catches is unknown.
+
+**D2 result** (31 KTH waving clips of people 1 to 8, `outputs/distress/lifts_grid.json`): swing 0.9 torso lengths, 5 swings, top 0.15
+above the shoulder: 94% caught, 0% of the other KTH and MCAD clips, 0.4 events an hour on MEVA tuning tracks.
+
+## D4. Sudden running of several people: off by default
+`outputs/distress/running_grid.json`, 60 settings: none catches either run in UMN place 1 (tuning), at any false alarm rate.
+Cause: the video is 320x240 and people are small. The tracker holds 1 to 5 people while they walk and 0 to 2 once they run, and
+the rule needs at least 3. MEVA tuning tracks: 0 events for the settings printed. The sign stays in the app as an experimental switch, off.
+The locked UMN places (2 and 3) are NOT scored, so they stay unused. Staggering: no open labelled clips found, not built.

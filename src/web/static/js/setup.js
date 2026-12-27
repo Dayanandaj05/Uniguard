@@ -72,7 +72,7 @@ function sensitivity() {
 const SIGNS = [["help", "Calling for help", "a raised hand waving, both hands held up, or arms raised and lowered again and again", 2, 60],
   ["down", "Down and not moving", "lying and hardly moving, also after a fall", 3, 600],
   ["protective", "Protective posture", "both hands held at the face or head", 2, 120],
-  ["running", "Sudden running", "several people break into a run at the same time", 1, 30]];
+  ["running", "Sudden running", "several people break into a run at the same time (experimental: missed both runs in our tuning video)", 1, 30]];
 
 function distressSigns() {
   const change = (name, part) => save({ ...rules, signs: { ...rules.signs, [name]: { ...rules.signs[name], ...part } } }, "Saved.");

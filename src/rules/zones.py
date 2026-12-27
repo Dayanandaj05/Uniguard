@@ -13,7 +13,7 @@ from typing import Any, Mapping
 
 
 SIGN_DEFAULTS = {"help": {"on": True, "seconds": 2.0}, "down": {"on": True, "seconds": 10.0},
-                 "protective": {"on": True, "seconds": 5.0}, "running": {"on": True, "seconds": 1.0}}
+                 "protective": {"on": True, "seconds": 5.0}, "running": {"on": False, "seconds": 1.0}}
 SIGN_LIMITS = {"help": (2, 60), "down": (3, 600), "protective": (2, 120), "running": (1, 30)}  # seconds the operator may choose
 
 
