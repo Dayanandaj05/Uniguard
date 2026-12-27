@@ -317,3 +317,8 @@ above the shoulder: 94% caught, 0% of the other KTH and MCAD clips, 0.4 events a
 Cause: the video is 320x240 and people are small. The tracker holds 1 to 5 people while they walk and 0 to 2 once they run, and
 the rule needs at least 3. MEVA tuning tracks: 0 events for the settings printed. The sign stays in the app as an experimental switch, off.
 The locked UMN places (2 and 3) are NOT scored, so they stay unused. Staggering: no open labelled clips found, not built.
+
+**Final settings of calling for help** (full tuning set: 1,191 MCAD and 128 KTH clips; `outputs/distress/help_whole.json`). The rule of
+`distress_help_grid.py` was applied to the whole sign, because its two forms share the limit of one event an hour. The grid's first
+row goes over it (1.1); the second passes: `turns` changes from 1.0 to 0.5, everything else stays. Tuning figures: KTH waving 94%,
+MCAD short waves 18%, other clips 0% and 1%, 0.75 events an hour on MEVA. Arm raising keeps its setting on all 32 KTH clips.

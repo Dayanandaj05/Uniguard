@@ -44,7 +44,7 @@ class Settings:
     sure: float = 0.7  # confidence of the wrist: a guessed hand wanders about like a waving one
     clear: float = 0.3  # and this far from the nose, or it is a phone, a drink or a scratch
     swing: float = 0.05  # torso lengths the hand must come back sideways to count as a change of direction
-    turns: float = 1.0  # changes of direction a second, over the last 3 s at most
+    turns: float = 0.5  # changes of direction a second, over the last 3 s at most
     lift: float = 0.9  # arms raised and lowered: height of one swing, in torso lengths
     peak: float = 0.15  # and it must end at least this far above the shoulder
     lifts: int = 5  # swings (up or down) before it counts; reaching for something once takes two
