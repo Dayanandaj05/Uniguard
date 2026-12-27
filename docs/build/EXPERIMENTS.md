@@ -261,3 +261,16 @@ behaviour (paper 3; 0% caught in the unseen shop) and "hiding goods in a shop" (
 shop_words.py`; 51% caught at 4% false alarms in 5 s windows, threshold set on the same 182 clips). SPRINTS 6.3 (till, shelf
 context) and 6.4 (a language model that checks flagged clips) were not built: no footage with timed labels to test
 either, and nothing reliable to check. No crime is named: the words are "Behaviour to watch".
+
+## S10-F. The video fall model becomes the default: Daya's decision, made after seeing the test results (27 Dec)
+**This is not a result of the rules above.** Rule S4-V did not adopt this model, and PREREG_FINAL.md said it would not
+become the default whatever the locked sets showed. On 27 December, after reading the final results (HARE: 51% caught / 5%
+false alarms against 58% / 21%; OOPS: 84% / 27% against 64% / 25%), Daya chose it. So the choice was made on test results:
+HARE and OOPS figures can still be quoted for this model (it was frozen before they were scored), but not as proof that
+it was the right choice; that needs new footage. Weights and threshold (0.840) are unchanged; nothing was retrained or tuned.
+The old model stays available as a switch.
+
+False alerts an hour (method written before any score was seen, `scripts/fall_switch_meva.py`): the 10.81 h of MEVA used
+once before with the old model. Every window is scored offline; then the real live app plays, at real speed, every video
+with a window at 0.5 or more, every video in which the old run raised an alert, and four others (seed 42) as a check.
+Every alert counts as false. The result is reported whatever it is and changes nothing.
