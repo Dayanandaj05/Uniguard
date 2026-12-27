@@ -323,17 +323,18 @@ class Engine:
         if len(job.frames) < self.cfg["windows"]["min_frames"]:
             self.counts["skipped_windows"] += 1
             return
+        frames = [f for _, f in job.frames]
+        # the violence model needs no tracks, so it runs while the tracker catches up
+        began = time.perf_counter()
+        score, attention = self.models.violence(frames)
+        self.timings["violence"].append(time.perf_counter() - began)
         deadline = time.monotonic() + 3.0  # let the tracker reach the end of the window
         while self._processed_ts < job.frames[-1][0] - 1e-6 and time.monotonic() < deadline and not self.stopping.is_set():
             time.sleep(0.02)
-        frames = [f for _, f in job.frames]
         captured = {ts for ts, _ in job.frames}
         records = [r for _, r in self.records.between(job.start, job.end) if r.ts in captured]
         tracked = window_tracks(records, job.end - job.start)
 
-        began = time.perf_counter()
-        score, attention = self.models.violence(frames)
-        self.timings["violence"].append(time.perf_counter() - began)
         began = time.perf_counter()
         times = [ts for ts, _ in job.frames]
         dense = on_every_frame(tracked, records, times, job.end - job.start)

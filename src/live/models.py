@@ -22,6 +22,7 @@ from src.features.runtime import to_rgb224
 from src.features.windows import sample_indices
 from src.frontend.tracks import deepsort_tracker, yolo_pose_detector
 from src.person.fall_classifier import load_fall_model
+from src.live.turns import FairLock
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -62,7 +63,7 @@ class LiveModels:
         check_weights(pinned)
         self.version = str(pinned["name"])
         self.device = device or ("mps" if torch.backends.mps.is_available() else "cpu")
-        self.gpu = threading.Lock()  # the Apple GPU must not be used from two threads at once
+        self.gpu = FairLock()  # the Apple GPU must not be used from two threads at once; in turns, so neither starves
         self._violence_lock = threading.Lock()
         weights, th = pinned["weights"], pinned["thresholds"]
         self.kind = pinned.get("violence_model", "cata")

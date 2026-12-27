@@ -355,3 +355,11 @@ the line from shoulders to hips points up in the picture, so the rule takes the 
 **Normal footage, 2.0 h of MEVA** (its second use). First count, everybody taken as motionless: 5 alerts, all "down", 2.5 an hour, plus 2
 Watch entries. With the movement measured from the picture (`scripts/distress_final_movement.py`, decision rule committed before
 measuring): **1 alert, 0.5 an hour**, and 2 Watch entries. So by that rule the sign keeps raising alerts.
+
+## D8. Late decisions in a crowd (found in the 30-minute stability test, 27 Dec)
+With 15 to 20 people in view (MEVA G421, minutes 2 and 3) decisions came 4.9 to 5.1 s after the window (median; slowest 7.9 s). The 6-hour run of
+26 Dec, with the earlier fall model, had 0.9 to 1.1 s there: the video fall model added load. Two changes, no model or
+threshold touched: the GPU is shared in turns (`src/live/turns.py`), and the violence model, which needs no tracks, runs while
+the tracker catches up. Same file, 5 minutes each: median in the crowded minutes 2.2 to 2.5 s with the first change, 1.4 to 1.8 s
+(slowest 1.97 s) with both. About half of the frames are still skipped by the tracker in such a crowd. The machine's other load
+was not controlled, and each setting was run once.
