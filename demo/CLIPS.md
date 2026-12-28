@@ -3,13 +3,15 @@
 ## Staff demo, 29 December (`scripts/demo_day.sh`, clips in demo/day/, not in git)
 Built by `scripts/make_demo_day_clips.py`; source files and checksums in `demo/day/sources.json`. No live model was trained
 on any of them. They were chosen after looking at what the system does with them, so they say nothing about accuracy.
+Two first choices were replaced after a rehearsal on 28 December: a bus fight that also raised a Critical fall alert, and two waving
+clips (persons 9 and 10) that did not alert every time.
 
 | Scene | Source | Credit and terms |
 |---|---|---|
 | 1 Normal | MEVA, school camera G638, 7 March 2018, 75 s | Kitware / IARPA; CC BY 4.0 |
-| 2 Violence | Surveillance Camera Fight Dataset, nine clips of one bus | Akti et al. 2019; repository MIT, videos from YouTube |
+| 2 Violence | Surveillance Camera Fight Dataset, six clips of one street camera (nofi007, 008, fi085 to 088) | Akti et al. 2019; repository MIT, videos from YouTube |
 | 3 Fall, 6 Missed fall | GMDCSA24 subject 1 (acted), short clips joined | Alam et al.; CC BY 4.0 |
-| 4 Calling for help | KTH, person 9, hand waving (acted) | Schuldt, Laptev, Caputo 2004; non-commercial use |
+| 4 Calling for help | KTH, person 24, third take, hand waving (acted) | Schuldt, Laptev, Caputo 2004; non-commercial use |
 | 5 Zone entry | CAVIAR TwoEnterShop1front, first 60 s | EC project IST 2001 37540; CC BY-SA |
 
 ## Older demo clips (in demo/clips/, not in git)

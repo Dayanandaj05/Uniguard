@@ -167,7 +167,7 @@ def test_every_figure_on_the_performance_screen_comes_from_the_results_file(serv
     page.goto(f"{served.url}/#performance")
     shown = page.locator("#screen-performance .figures strong")
     expect(shown.first).to_be_visible()
-    assert len(shown.all_inner_texts()) == 9 and set(shown.all_inner_texts()) <= measured
+    assert len(shown.all_inner_texts()) == 6 and set(shown.all_inner_texts()) <= measured  # violence and falls; suspicious activity is off
     live = json.loads((Path(__file__).resolve().parents[1] / "docs" / "build" / "fall_stage6.json").read_text())["live"]
     expect(page.locator(".as-live")).to_contain_text(f"catches {100 * live['cauca']['recall']:.1f}%")
     expect(page.locator(".as-live")).to_contain_text(f"on {100 * live['cauca']['false_alarm_rate']:.1f}% of normal")

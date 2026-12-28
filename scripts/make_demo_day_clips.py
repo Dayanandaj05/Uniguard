@@ -21,11 +21,10 @@ KTH = ROOT / "cache/distress_sprint/raw/locked/kth"
 CLIPS: dict[str, tuple[int, int, int, list[tuple[Path, float, float | None]]]] = {
     "1_normal": (1280, 720, 30, [(ROOT / "cache/locked/meva_normal/2018-03-07.17-35-00.17-40-00.school.G638.r13.mp4", 100, 75)]),
     "2_violence": (1280, 720, 30, [(SCFD / f, 0, None) for f in (
-        "noFight/nofi039.mp4", *(f"fight/fi{k:03d}.mp4" for k in range(51, 56)), "noFight/nofi041.mp4", "noFight/nofi040.mp4",
-        "noFight/nofi042.mp4")]),
+        "noFight/nofi007.mp4", "noFight/nofi008.mp4", *(f"fight/fi{k:03d}.mp4" for k in range(85, 89)))]),
     "3_fall": (1280, 720, 30, [(HOME / f"gmdcsa24_s1_{n}.mp4", 0, None) for n in (
         "normal_08", "normal_09", "normal_10", "fall_05", "normal_11", "normal_12", "normal_07")]),
-    "4_help": (640, 480, 25, [(KTH / "person09_handwaving_d1_uncomp.avi", 0, None)]),
+    "4_help": (640, 480, 25, [(KTH / "person24_handwaving_d3_uncomp.avi", 0, None)]),
     "5_zone": (768, 576, 25, [(ROOT / "cache/mission/caviar/lisbon/TwoEnterShop1front.mpg", 0, 60)]),
     "6_missed_fall": (1280, 720, 30, [(HOME / f"gmdcsa24_s1_{n}.mp4", 0, None) for n in (
         "normal_13", "normal_14", "fall_14", "normal_15", "normal_16")]),

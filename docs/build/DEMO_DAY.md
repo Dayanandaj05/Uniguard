@@ -1,11 +1,12 @@
 # Demo day, 29 December
 
 ## Start
-Plug in the charger. Close games, video apps and other heavy programs. Wi-Fi is not needed.
+Plug in the charger. Close games (Roblox makes alerts 3 times slower), video apps
+and other heavy programs. Wi-Fi is not needed. Start it 5 to 10 minutes before, not hours: the Mac gets warm.
 
     cd ~/unigaurd && scripts/demo_day.sh
 
-Wait for **READY** (about @READY@ s). The browser opens. Press **F** for full screen.
+Wait for **READY** (about 10 s). The browser opens. Press **F** for full screen.
 Wait 25 s more: the terminal must say "Good" about the speed.
 
 **If it fails**
@@ -13,13 +14,19 @@ Wait 25 s more: the terminal must say "Good" about the speed.
 2. Page looks stuck: refresh it. Alerts come late: close other programs, start again.
 3. Still nothing: play `demo/backup/uniguard_demo.mp4` and say "this is a recording of a real run".
 
-## The six scenes (@TOTAL@ in all, then it repeats)
+## The six scenes (5 minutes in all, then it repeats)
 Click the button or press the number. **R** = reset: scene 1, empty list. Pressing a number again replays that scene.
-Each scene first says "Starting" for about 6 s: it needs 5 s of video before it decides.
+Each scene first says "Starting" for about 6 s: it needs 5 s of video before it decides. Just after the fight, the screen may
+say "Decisions are late" for a moment while it draws the heatmap. "I chose these clips" is part of the opening: say it.
 
 | Press | What happens | Say |
 |---|---|---|
-@SCENES@
+| 1 Normal | Green "Nothing detected" the whole time | "Normal activity. It stays quiet, and it reminds me that it can miss things." |
+| 2 Violence | Red "Violence" at about 12 s | "It judges five seconds of video at a time, and two in a row must agree." |
+| 3 Fall | Red "Possible fall" at about 19 s, 4 s after the fall clip begins | "This model looks at the whole picture and at the people." |
+| 4 Calling for help | Yellow "Someone may be calling for help" at about 6 s | "This is a simple rule on body points: arms raised and lowered again and again." |
+| 5 Zone entry | Yellow "Someone entered a zone" at about 21 s | "I marked the shop door. This needs no training." |
+| 6 Missed fall | A man falls at about 15 s, and again on the replay. The screen stays green | "This is a real failure. On CCTV it misses about half of the falls, so a person must still watch." |
 
 After scene 2 or 3, click **Open details**: clip, key picture, person, reason, score. Then **Performance**: what each
 part can and cannot do.
@@ -50,6 +57,8 @@ Old = paper 1's violence model and the body-point fall model.
 
 ## On, off, simulated, not working
 - **On:** violence, falls, calling for help, person down (weak), zones you draw, alert clips and reasons.
+- **Known bug:** calling for help can be missed if the hands are at middle height when the person is first seen. Not fixed
+  before the demo, because that would change a tested rule.
 - **On, tested only on simulated video:** hands over the face. Not in this demo.
 - **Off:** theft and suspicious activity (does not work in a new shop), sudden running, objects left or removed.
 - **Not used:** facial emotion (no better than chance), gender (left out on purpose).
@@ -81,8 +90,8 @@ and 92% cannot be compared: different videos, different test.
 distress and zone rules, and honest tests on new videos. I do not claim a new algorithm.
 
 **Does CATA still matter?** It is paper 1's idea and my baseline. In my test its attention did not help (AUC 0.873 with,
-0.874 without). It is not used for
-alerts now, but I keep it to compare against.
+0.874 without). It is not used for alerts now,
+but I keep it to compare against.
 
 **How is it different from the three papers?** Each paper does one task on its own data. This runs together, live, on one
 laptop, and is tested on footage from other places. I replaced paper 1's model, left out paper 2's emotion part, and

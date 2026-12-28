@@ -1,5 +1,8 @@
 # Things only Daya can do
 
+## After the staff demo
+- Decide whether to fix the calling-for-help start bug (`docs/build/DEMO_REHEARSAL.md`); the sign figures must then be measured again.
+
 ## Now (27 Dec, final version; the older list below is kept for its instructions)
 1. ~~Decide on the fall model.~~ Decided by Daya on 27 December, after seeing the test results: the video model is the
    default. The earlier one stays as a switch: `scripts/live.sh --fall-model keypoints --source ...`.
