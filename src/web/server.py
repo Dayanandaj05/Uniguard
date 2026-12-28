@@ -36,6 +36,11 @@ class Verdict(BaseModel):
     verdict: str
 
 
+class Scene(BaseModel):
+    scene: int = 0
+    reset: bool = False
+
+
 class Operator:
     """What the pages read: one engine (or none, for review only), its incident log and the review jobs."""
 
@@ -266,9 +271,20 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
             raise HTTPException(404, "This file has been deleted to save space.")
         return FileResponse(path)
 
+    @app.post("/api/demo")
+    def demo(body: Scene) -> dict[str, Any]:
+        """Demo mode only: start a scene, or reset (first scene, empty incident list)."""
+        if op.engine is None:
+            raise HTTPException(409, "Only demo mode has scenes.")
+        try:
+            op.engine.jump(body.scene, body.reset)
+        except ValueError as err:
+            raise HTTPException(409, str(err))
+        return {"scene": body.scene}
+
     @app.get("/api/performance")
     def performance() -> dict[str, Any]:
-        return dict(data.performance(op.model_name, op.thresholds), functions=data.function_status())
+        return dict(data.performance(op.model_name, op.thresholds, off=("Suspicious activity",) if op.suspicious() == "off" else ()), functions=data.function_status())
 
     @app.get("/api/system")
     def system() -> dict[str, Any]:

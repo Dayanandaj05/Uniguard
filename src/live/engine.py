@@ -112,6 +112,8 @@ class Engine:
         self._tracker_generation = 0
         self._scored_generation = 0  # stretch of the window being scored
         self._decided_generation = 0  # and of the newest finished decision
+        self._skip_before = 0  # demo mode: windows of older stretches than this are not scored
+        self._clear_log = False  # demo mode: empty the incident log when the next scene is scored
         self._scene_rules = -1  # generation whose demo-scene settings are in force
         self._processed_ts = -1.0
         self._next_jpeg = 0.0
@@ -188,6 +190,18 @@ class Engine:
                 return True
             time.sleep(0.1)
         return False
+
+    # ---- demo mode --------------------------------------------------------
+    def jump(self, scene: int, reset: bool = False) -> None:
+        """Demo mode: start a scene now. With `reset` the incident list and the score chart are emptied too."""
+        if not hasattr(self.source, "jump"):
+            raise ValueError("Only demo mode has scenes.")
+        self.source.jump(scene)
+        self._skip_before = self.generation + 1  # nothing more is decided about the scene that is cut off
+        if reset:
+            self._clear_log = True  # once more when the new scene is scored: a window may be in work right now
+            self.history.clear()
+            self.store.clear()
 
     # ---- capture ----------------------------------------------------------
     def _reopen(self) -> None:
@@ -314,12 +328,19 @@ class Engine:
         job = self.to_score.get()
         if job is None:
             return
+        if job.generation < self._skip_before:
+            return
         self._busy.add("scoring")
         if job.generation != self._scored_generation:
             self._scored_generation = job.generation
             if hasattr(self.source, "rules_at"):  # demo mode: the incidents of the last scene are over
                 for change in self.incidents.close_all():
                     self.store.update(change.incident.row, status="closed")
+                self.decider.scene.reset()  # a late window of the last scene must not count for this one
+                self.decider.distress.reset()
+                if self._clear_log:
+                    self._clear_log = False
+                    self.store.clear()
         if len(job.frames) < self.cfg["windows"]["min_frames"]:
             self.counts["skipped_windows"] += 1
             return
@@ -578,7 +599,10 @@ class Engine:
         return {
             "timestamp": dt.datetime.now().isoformat(timespec="seconds"), "camera": self.cfg["camera"]["name"],
             "source": self.source.label, "state": state,
-            "scene": self.source.label if hasattr(self.source, "rules_at") else None, "level": level, "decision": last,
+            "scene": self.source.label if hasattr(self.source, "rules_at") else None,
+            "scenes": self.source.scenes() if hasattr(self.source, "scenes") else None,
+            "scene_index": getattr(self.source, "playing", None),
+            "scene_credit": getattr(self.source, "credit", None), "level": level, "decision": last,
             "delay_s": None if last is None else round(last["delay_s"], 2),
             "unknown_people": self.signs.unknown(),  # in view, but their body points are hidden
             "current_incident": None if worst is None else worst.row,

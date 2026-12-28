@@ -1,5 +1,9 @@
 # UniGuard status
-Updated: 2026-12-27 (mission finished). Keep this short: newest results first; move finished items to DONE.
+Updated: 2026-12-29 (staff demo ready). Keep this short: newest results first; move finished items to DONE.
+
+STAFF DEMO 29 DEC (branch and tag `demo-day`; read `docs/build/DEMO_DAY.md`). Start: `scripts/demo_day.sh`. Six clips that trained no live
+model, scene buttons, reset. No model or threshold changed. Violence accuracy on the 300 CCTV clips: 92.0%, 86% caught, 2% false
+alarms (`outputs/mission/regression_scfd.json`). NEXT: report and slides.
 
 DISTRESS SPRINT DONE 27 DEC (branch `distress-sprint`, tag `distress-final`; read `docs/build/DISTRESS_OUTCOME.md`). New: calling for help
 (66 of 68, plain background), person down not moving (3 of 8), protective posture (simulated only), one level per person; 0.5 false alerts

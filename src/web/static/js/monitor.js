@@ -127,13 +127,37 @@ function announce(recent, sound) {
   seen = new Set([...(seen || []), ...key]);
 }
 
+export async function playScene(scene, reset = false) {
+  if (!$("demo").childElementCount || scene >= $("demo").childElementCount - 1) return;   // the last button is Reset
+  try {
+    await api("/api/demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scene, reset }) });
+    drawn = "";
+    if (reset) toast("Demo reset.");
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+function drawScenes(names, playing) {
+  const bar = $("demo");
+  bar.hidden = !names;
+  if (!names) return;
+  if (bar.childElementCount !== names.length + 1) {
+    bar.replaceChildren(...names.map((name, i) => h("button", { type: "button", title: `Play this scene (${i + 1})`,
+      onclick: () => playScene(i) }, `${i + 1} ${name}`)),
+    h("button", { type: "button", title: "First scene, empty incident list (R)", onclick: () => playScene(0, true) }, "Reset (R)"));
+  }
+  names.forEach((_, i) => bar.children[i].setAttribute("aria-pressed", String(i === playing)));
+}
+
 export function update(message, sound) {
   const { status, current, recent, history, thresholds } = message;
   currentId = current ? current.id : null;
   setBand(bandFor(status.state, status.level, current, status.camera));
   setPicture(status.state);
   $("scene").hidden = !status.scene;          // demo mode says which recorded scene is playing
-  $("scene").textContent = status.scene || "";
+  $("scene").textContent = status.scene ? `${status.scene}. Video: ${status.scene_credit || "own"}` : "";
+  drawScenes(status.scenes, status.scene_index);
   const hidden = status.unknown_people || [];   // never let "nothing detected" stand for people nobody can judge
   $("unknown").hidden = !hidden.length;
   $("unknown").textContent = `Distress unknown for ${hidden.length === 1 ? "one person" : `${hidden.length} people`}: their body is hidden or too small.`;

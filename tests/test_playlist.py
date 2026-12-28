@@ -86,3 +86,64 @@ def test_evidence_marks_the_object_a_rule_reacted_to(tmp_path: Path) -> None:
     key = cv2.imread(str(tmp_path / "e" / files["key_frame"]))
     picture = key[-360:].astype(int)  # below the caption
     assert np.abs(picture[96:99, 200:260] - 90).max() > 40 and np.abs(picture[200:300] - 90).max() < 10
+
+
+def test_jump_starts_the_wanted_scene_with_a_gap(tmp_path: Path) -> None:
+    clip(tmp_path / "a.mp4", 10)
+    clip(tmp_path / "b.mp4", 10)
+    source = make_source(playlist(tmp_path, [{"file": "a.mp4", "title": "one", "short": "One"}, {"file": "b.mp4", "title": "two"}]),
+                         loop=True, speed=0)
+    assert source.open() and source.scenes() == ["One", "Scene 2"]
+    first = [source.read()[1] for _ in range(3)]
+    source.jump(1)
+    jumped = source.read()[1]
+    assert source.playing == 1 and jumped - first[-1] == pytest.approx(GAP_S)
+    source.jump(0)  # back to the first scene: time still runs on
+    source.jump(0)  # a double click is one jump
+    assert source.read()[1] - jumped == pytest.approx(GAP_S) and source.playing == 0
+    with pytest.raises(ValueError):
+        source.jump(2)
+
+
+def test_reset_empties_the_incident_list_and_starts_again(tmp_path: Path) -> None:
+    from src.live.engine import Engine
+    from src.live.store import IncidentStore
+    from tests.test_live import Models, config, wait
+
+    for name in ("a.mp4", "b.mp4"):
+        clip(tmp_path / name, 80)
+    source = make_source(playlist(tmp_path, [{"file": "a.mp4", "title": "one"}, {"file": "b.mp4", "title": "two"}]), loop=True)
+    store = IncidentStore(tmp_path / "s")
+    engine = Engine(source, config(tmp_path), Models(), store)
+    engine.start()
+    try:
+        engine.jump(1)
+        assert wait(lambda: engine.status()["scene_index"] == 1, 5)
+        old = store.add(camera="c", category="fall", module="Distress", level="Critical", started="x", evidence={}, status="open")
+        engine.jump(0, reset=True)
+        assert store.get(old) is None and not engine.history
+        assert wait(lambda: engine.status()["scene_index"] == 0, 5)
+        assert store.add(camera="c", category="fall", module="Distress", level="Critical", started="x", evidence={}, status="open") > old
+    finally:
+        assert engine.stop()
+
+
+def test_a_camera_has_no_scenes_to_jump_to(tmp_path: Path) -> None:
+    from src.live.engine import Engine
+    from src.live.store import IncidentStore
+    from tests.test_live import Models, config
+
+    clip(tmp_path / "a.mp4", 10)
+    engine = Engine(make_source(f"file:{tmp_path / 'a.mp4'}"), config(tmp_path), Models(), IncidentStore(tmp_path / "s"))
+    with pytest.raises(ValueError, match="demo"):
+        engine.jump(0, reset=True)
+
+
+def test_the_staff_demo_list_is_complete() -> None:
+    from src.rules.zones import validate
+
+    clips = json.loads((Path(__file__).parents[1] / "demo/demo_day.json").read_text())["clips"]
+    assert [c["short"] for c in clips] == ["Normal", "Violence", "Fall", "Calling for help", "Zone entry", "Missed fall"]
+    for c in clips:
+        assert c["credit"] and c["title"] and "expect" in c
+        validate(c.get("rules") or {})

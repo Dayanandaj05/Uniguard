@@ -39,6 +39,23 @@ class PlaylistSource(Source):
         self._left = 0  # repeats of the current clip still to play
         self._offset = 0.0
         self._last = 0.0
+        self.credit: str | None = None
+        self._wanted: int | None = None  # scene asked for with jump(), begun at the next read
+
+    @property
+    def playing(self) -> int | None:
+        """Index of the scene on screen."""
+        return self.starts[-1][1] if self.starts else None
+
+    def scenes(self) -> list[str]:
+        """Short names of the scenes, for the buttons."""
+        return [str(i.get("short") or f"Scene {n}") for n, i in enumerate(self.items, 1)]
+
+    def jump(self, index: int) -> None:
+        """Start scene `index` now, from its beginning."""
+        if not 0 <= index < len(self.items):
+            raise ValueError("There is no scene with that number.")
+        self._wanted = index
 
     def open(self) -> bool:
         return self._file is not None or self._begin()
@@ -52,15 +69,21 @@ class PlaylistSource(Source):
         if not self._file.open():
             raise FileNotFoundError(f"cannot read demo clip {item['file']}")
         self.fps, self._left = self._file.fps, int(item.get("repeat", 1)) - 1
-        self._offset = self._last + GAP_S if self._next else 0.0
+        self._offset = self._last + GAP_S if self.starts else 0.0
         self._next += 1
         self.starts.append((self._offset, index))
+        self.credit = item.get("credit")
         mark = " (SIMULATED)" if item.get("simulated") else ""
         self.label = f"Demo {index + 1} of {len(self.items)}: {item['title']}{mark}"
         return True
 
     def read(self) -> Frame | None:
         while self._file is not None:
+            wanted, self._wanted = self._wanted, None
+            if wanted is not None:
+                self._file.close()
+                self._next = wanted
+                self._begin()
             got = self._file.read()
             if got is not None:
                 self._last = self._offset + got[1]

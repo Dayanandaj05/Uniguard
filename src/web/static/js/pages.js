@@ -9,7 +9,7 @@ const pairs = (entries) => h("dl", { class: "pairs" }, entries.flatMap(([k, v]) 
 
 // Clips are judged one by one; rules and long footage are judged in alerts per hour.
 const unseenText = (row) => (typeof row.false_per_hour !== "number"
-  ? `${row.category}: ${percent(row, "recall")} of events caught and ${percent(row, "false_alarm_rate")} false alarms, on ${row.clips} clips of ${row.set}.`
+  ? `${row.category}: ${percent(row, "recall")} of events caught and ${percent(row, "false_alarm_rate")} false alarms${typeof row.accuracy === "number" ? ` (accuracy ${percent(row, "accuracy")})` : ""}, on ${row.clips} clips of ${row.set}.`
   : `${row.category}: ${typeof row.recall === "number" ? `${percent(row, "recall")} of ${row.events} events caught and ` : ""}${row.false_per_hour.toFixed(1)} false alerts an hour, in ${row.hours.toFixed(1)} hours of ${row.set}.`);
 
 async function load(id, title, path, build) {
@@ -24,21 +24,21 @@ async function load(id, title, path, build) {
 export const performance = () => load("screen-performance", "Performance", "/api/performance", (p) => [
   h("p", { class: "note" }, "Offline results on recorded sets, for the models and thresholds in use. They are not measurements of this camera. Unless a section says otherwise, the sets had been used before these numbers were taken."),
   p.problem ? h("p", {}, p.problem) : null,
+  (p.unseen || []).length ? h("div", { class: "block" },
+    h("h2", {}, "On footage kept apart from training"),
+    h("p", {}, "Scored after every model and threshold was fixed. A set used more than once says so. This is the better guide to a new place."),
+    ...p.unseen.map((row) => h("p", { class: "unseen" }, h("strong", {}, unseenText(row).split(", ")[0]), unseenText(row).slice(unseenText(row).split(", ")[0].length)))) : null,
   (p.functions || []).length ? h("div", { class: "block" },
     h("h2", {}, "What each function can be trusted with"),
     h("p", { class: "note" }, "Proven: met its target on footage kept aside. Partial: works, target not met. Simulated only: tested on computer-made scenes. Not working: do not rely on it."),
     table(["Function", "Status", "What is missing"], p.functions.map((x) => [x.name, x.status.charAt(0) + x.status.slice(1).toLowerCase(), x.gap]))) : null,
   ...p.in_use.map((row) => h("div", { class: "block" },
-    h("h2", {}, row.category),
+    h("h2", {}, `${row.category}: development figures, better than in a new place`),
     h("div", { class: "figures" },
       [["recall", "of events caught"], ["false_alarm_rate", "false alarms on normal clips"], ["accuracy", "accuracy"]]
         .map(([key, label]) => h("div", {}, h("strong", {}, percent(row, key)), label))),
     h("p", { class: "note" }, `${row.model}. ${row.dataset}, ${row.n} clips: ${row.protocol}. Live threshold ${row.threshold.toFixed(3)}.`),
     row.as_live ? h("p", { class: "as-live" }, `The figures above judge each clip as a whole. Judged in 5-second windows, as the camera view does, the same model on the same clips catches ${percent(row.as_live, "recall")} and raises false alarms on ${percent(row.as_live, "false_alarm_rate")} of normal clips. Expect this, not the figures above.`) : null)),
-  (p.unseen || []).length ? h("div", { class: "block" },
-    h("h2", {}, "On footage kept apart from training"),
-    h("p", {}, "Scored after every model and threshold was fixed. A set used more than once says so. This is the better guide to a new place."),
-    ...p.unseen.map((row) => h("p", { class: "unseen" }, unseenText(row)))) : null,
   h("details", { class: "block" },
     h("summary", {}, "Other measured models (not in use here)"),
     table(["Category", "Model", "Dataset", "Clips", "Protocol", "Accuracy", "Recall", "False alarms"],

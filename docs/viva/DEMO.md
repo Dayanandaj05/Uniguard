@@ -1,5 +1,7 @@
 # Five-minute demo
 
+For the staff demo of 29 December use `docs/build/DEMO_DAY.md` instead. This is the longer list of scenes.
+
 ## Before (10 minutes early)
 Plug in the charger and close other heavy apps. Wi-Fi is not needed.
 

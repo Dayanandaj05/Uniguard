@@ -104,6 +104,13 @@ class IncidentStore:
                 removed.append(p.name)
         return removed
 
+    def clear(self) -> None:
+        """Forget every incident and its evidence (demo reset only). Numbers go on, so nothing is confused."""
+        with self._lock, self.db:
+            self.db.execute("DELETE FROM incidents")
+        for p in (self.folder / "evidence").iterdir():
+            shutil.rmtree(p, ignore_errors=True)
+
     def used_mb(self) -> float:
         return sum(f.stat().st_size for f in self.folder.rglob("*") if f.is_file()) / 1e6
 

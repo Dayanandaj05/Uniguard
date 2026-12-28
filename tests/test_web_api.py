@@ -82,7 +82,7 @@ def test_cancel_and_one_job_at_a_time(tmp_path: Path) -> None:
 
 def test_performance_shows_only_figures_for_the_live_thresholds(served: Served) -> None:
     p = client(served).get("/api/performance").json()
-    assert p["problem"] is None and {r["category"] for r in p["in_use"]} == {"Violence", "Falls", "Suspicious activity"}
+    assert p["problem"] is None and {r["category"] for r in p["in_use"]} == {"Violence", "Falls"}  # suspicious activity is off
     served.operator.thresholds = THRESHOLDS | {"fall": 0.5}
     p = client(served).get("/api/performance").json()
     assert "Falls" in p["problem"] and "Falls" not in {r["category"] for r in p["in_use"]}

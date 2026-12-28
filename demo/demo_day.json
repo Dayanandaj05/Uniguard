@@ -1,0 +1,18 @@
+{
+ "about": "Staff demo, 29 December 2026: six scenes chosen to show what works and one failure. Not evidence of accuracy. No live model was trained on these clips. Built by scripts/make_demo_day_clips.py; not in git.",
+ "clips": [
+  {"file": "day/1_normal.mp4", "short": "Normal", "title": "Ordinary activity outside a school",
+   "credit": "MEVA (Kitware, IARPA), CC BY 4.0", "expect": []},
+  {"file": "day/2_violence.mp4", "short": "Violence", "title": "A fight on a bus (short CCTV clips joined, played twice)", "repeat": 2,
+   "credit": "Surveillance Camera Fight Dataset (Akti et al., 2019), MIT", "expect": ["Violence"]},
+  {"file": "day/3_fall.mp4", "short": "Fall", "title": "A fall at home (acted; short clips joined)",
+   "credit": "GMDCSA24 (Alam et al.), CC BY 4.0", "expect": ["Distress"]},
+  {"file": "day/4_help.mp4", "short": "Calling for help", "title": "Calling for help with both arms (acted; played three times)", "repeat": 3,
+   "credit": "KTH Action Database (Schuldt, Laptev, Caputo, 2004), non-commercial use", "expect": ["Distress"]},
+  {"file": "day/5_zone.mp4", "short": "Zone entry", "title": "A marked zone at a shop door",
+   "credit": "CAVIAR (EC project IST 2001 37540), CC BY-SA", "expect": ["Zone entry"],
+   "rules": {"movers": true, "zones": [{"name": "shop door", "polygon": [[0.55, 0.38], [0.86, 0.38], [0.86, 0.53], [0.55, 0.53]], "entry": true, "loiter_s": null}]}},
+  {"file": "day/6_missed_fall.mp4", "short": "Missed fall", "title": "Honest failure: a fall the system misses (acted; short clips joined, played twice)", "repeat": 2,
+   "credit": "GMDCSA24 (Alam et al.), CC BY 4.0", "expect": []}
+ ]
+}

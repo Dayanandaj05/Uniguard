@@ -20,3 +20,10 @@ def test_the_new_default_shows_the_video_fall_model_and_when_it_was_chosen():
     assert "Video model" in next(r for r in shown["in_use"] if r["category"] == "Falls")["model"]
     falls = [r for r in shown["unseen"] if r["category"] == "Falls"]
     assert len(falls) == 2 and all("after this result was known" in r["set"] for r in falls)
+
+
+def test_a_switched_off_model_is_not_listed_as_in_use() -> None:
+    th = {"violence_potential": 0.5, "fall_video": 0.8404227, "fall": 0.649966, "suspicious": 0.9653095}
+    shown = data.performance("demo-final", th, off=("Suspicious activity",))
+    assert [r["category"] for r in shown["in_use"]] == ["Violence", "Falls"] and shown["problem"] is None
+    assert not any("in this demo" in r["model"] for r in shown["other"])

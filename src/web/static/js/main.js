@@ -114,6 +114,8 @@ document.addEventListener("keydown", (event) => {
   if (key === "a") monitor.acknowledge();
   else if (key === "f") fullScreen();
   else if (key === "m") toggleSound();
+  else if (key === "r") monitor.playScene(0, true);
+  else if (/^[1-9]$/.test(key)) monitor.playScene(Number(key) - 1);
 });
 // a connection that stays open but says nothing is as bad as a closed one
 setInterval(() => { if (performance.now() - lastMessage > STALE_MS) offline(); }, 1000);

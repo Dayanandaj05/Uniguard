@@ -19,7 +19,7 @@ PAPERS = [
      "use": "Falls (a video model by default; a classifier on body keypoints can be chosen instead) and held postures, with optional Telegram messages. "
             "Face emotion is not used in alerts; gender is not built."},
     {"paper": "Paper 3: explainable suspicious-activity recognition",
-     "use": "YOLOv8 and DeepSORT find and follow people; a CNN-LSTM scores each person, with a heatmap."},
+     "use": "YOLOv8 and DeepSORT find and follow people; a CNN-LSTM scores each person, with a heatmap. That score is off by default: it did not work in a shop it had never seen."},
 ]
 
 
@@ -53,8 +53,9 @@ def function_status(table: Path = FUNCTIONS) -> list[dict[str, str]]:
     return rows
 
 
-def performance(model_name: str, thresholds: Mapping[str, float], selection: Path = SELECTION) -> dict[str, Any]:
-    """Rows for the models in use, and every other measured row separately."""
+def performance(model_name: str, thresholds: Mapping[str, float], selection: Path = SELECTION,
+                off: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Rows for the models in use, and every other measured row separately. `off`: categories switched off on this camera."""
     spec = yaml.safe_load(selection.read_text()).get(model_name)
     if spec is None:
         return {"in_use": [], "other": [], "papers": [], "source": None,
@@ -62,7 +63,8 @@ def performance(model_name: str, thresholds: Mapping[str, float], selection: Pat
     path = ROOT / spec["results"]
     results = json.loads(path.read_text())
     rows, used, missing = results["rows"], [], []
-    for want in spec["in_use"]:
+    chosen = [w for w in spec["in_use"] if w["category"] not in off]
+    for want in chosen:
         match = [i for i, r in enumerate(rows)
                  if (r["category"], r["dataset"], r["n"]) == (want["category"], want["dataset"], want["n"])
                  and want["model"] in r["model"]]
@@ -71,7 +73,7 @@ def performance(model_name: str, thresholds: Mapping[str, float], selection: Pat
             missing.append(want["category"])
             continue
         used.append(match[0])
-    shown = [w for w in spec["in_use"] if w["category"] not in missing]
+    shown = [w for w in chosen if w["category"] not in missing]
     files = [spec[k] for k in ("unseen", "unseen_signs") if k in spec]
     unseen = [r for f in files for r in json.loads((ROOT / f).read_text())["rows"]]
     return {"unseen": [r for r in unseen if "threshold_key" not in r
@@ -79,7 +81,7 @@ def performance(model_name: str, thresholds: Mapping[str, float], selection: Pat
             "source": spec["results"],
             "in_use": [dict(rows[i], threshold=thresholds[w["threshold_key"]], as_live=_as_live(w))
                        for i, w in zip(used, shown)],
-            "other": [r for i, r in enumerate(rows) if i not in used],
+            "other": [dict(r, model=r["model"].replace(" (in this demo)", "")) for i, r in enumerate(rows) if i not in used],
             "papers": results.get("papers", []),
             "problem": None if not missing else
             "No measured figure matches the live threshold for: " + ", ".join(missing) + "."}

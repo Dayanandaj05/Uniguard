@@ -56,3 +56,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 
 ## Resume
     cd ~/unigaurd && git checkout mission && source .venv/bin/activate && pytest -q
+
+## Staff demo (28-29 Dec), branch `demo-day`
+- `scripts/demo_day.sh`, `demo/demo_day.json`, `docs/build/DEMO_DAY.md`. Nothing is left to run once the tag `demo-day` exists.
