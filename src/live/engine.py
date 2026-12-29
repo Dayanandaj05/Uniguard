@@ -84,7 +84,9 @@ class Engine:
         self.frames = TimedRing(self.size + 0.5)
         self.jpegs = TimedRing(keep)
         self.records = TimedRing(keep)
-        self.clock = WindowClock(self.size, self.stride)
+        self.clock = WindowClock(float(cfg["windows"]["seconds"]), float(cfg["windows"]["stride_seconds"]),
+                                 tuple(float(v) for v in cfg["windows"].get("opening_seconds", ())))
+        self._full_windows: dict[int, int] = {}  # per stretch of video, how many whole windows were judged
         self.picture = PictureHealth(self.health_cfg)
         self.tracker = tracker
         self.decider = self._new_decider()
@@ -257,7 +259,7 @@ class Engine:
         if frame.shape[1] > width:
             frame = cv2.resize(frame, (width, round(frame.shape[0] * width / frame.shape[1])), interpolation=cv2.INTER_AREA)
         if self._last_ts is not None and ts - self._last_ts > self.stride:
-            self._after_gap()
+            self._after_gap(self._end_of_clip(now))
         self._first_frame = now if self._first_frame is None else self._first_frame
         self._last_frame, self._last_ts = now, ts
         self.counts["frames"] += 1
@@ -285,7 +287,19 @@ class Engine:
         if ok:
             self.jpegs.add(ts, jpg.tobytes())
 
-    def _after_gap(self) -> None:
+    def _end_of_clip(self, now: float) -> bool:
+        """Demo: the next recorded video has begun, so judge the end of the one that finished. A real camera
+        that stopped has no end worth judging, and a video cut off by another choice is not judged."""
+        if not hasattr(self.source, "begun") or self.clock.last_end is None:
+            return False
+        duration = self._last_ts + 1.0 / getattr(self.source, "fps", 30.0)
+        if duration - self.clock.last_end < 1.0:  # almost the window just judged: it must not count twice
+            return False
+        for start, end in self.clock.finish(duration):
+            self.to_score.put(Job(start, end, self.frames.between(start, end), now, generation=self.generation))
+        return True
+
+    def _after_gap(self, end_queued: bool = False) -> None:
         """The picture stopped for longer than a stride: nothing from before belongs to what comes next."""
         self.clock.reset()
         self.picture.reset()
@@ -293,8 +307,9 @@ class Engine:
         self.to_track.clear()
         self.generation += 1
         self.latest_people = {}
-        self.decider.scene.reset()
-        self.decider.distress.reset()
+        if not end_queued:  # otherwise the end of the video still needs what came before it
+            self.decider.scene.reset()
+            self.decider.distress.reset()
 
     def _end_of_input(self) -> None:
         duration = (self._last_ts or 0.0) + 1.0 / getattr(self.source, "fps", 30.0)
@@ -385,7 +400,10 @@ class Engine:
             people = {} if suspicious is None else suspicious.window(dense, frames)
         self.timings["suspicious"].append(time.perf_counter() - began)
         fall_video = None
-        if getattr(self.models, "fall_video", None) is not None:
+        opening = job.end - job.start < self.clock.size - 1e-3 and not job.final  # violence only: validated short (opening_window.py)
+        if opening and getattr(self.models, "fall_video", None) is not None:
+            fall_video = (0.0, self.models.thresholds["fall_video"])  # not judged yet
+        elif getattr(self.models, "fall_video", None) is not None:
             began = time.perf_counter()
             boxes = [b for track in tracked["boxes"] for b in track if b is not None]
             p = self.models.fall_video(frames, boxes, self.models.gpu)
@@ -394,14 +412,18 @@ class Engine:
 
         if job.generation < self._skip_before:  # another scene was chosen while this window was being scored
             return
-        if job.final and self.counts["windows"] == 0:  # a clip of one window, as in file analysis
-            self.decider.scene.cfg = replace(self.decider.scene.cfg, persistence_windows=1)
+        usual = self.decider.scene.cfg
+        if job.final and not self._full_windows.get(job.generation):  # a clip of one window, as in file analysis
+            self.decider.scene.cfg = replace(usual, persistence_windows=1)
         n = tracked["num_frames"]
         window, alerts = self.decider.step(
             self.counts["windows"], tracked, 0, n, job.end, score, attention, self.models.violence_name,
             people=people, suspicious_threshold=1.0 if suspicious is None else suspicious.threshold,
             **({} if fall_video is None else {"fall_video": fall_video}))
+        self.decider.scene.cfg = usual
         self.counts["windows"] += 1
+        if not opening:
+            self._full_windows[job.generation] = self._full_windows.get(job.generation, 0) + 1
         now = time.monotonic()
         self.timings["delay"].append(now - job.ready)
         self.decisions.append({
@@ -412,7 +434,7 @@ class Engine:
             "people": len(tracked["track_ids"]), "frames": len(frames), "tracked_frames": n, "delay_s": now - job.ready})
         self._decided_generation = job.generation
         self.history.append({"wall": now, "time": self.decisions[-1]["time"], "violence": score,
-                             "fall": window["fall_score"], "suspicious": window.get("suspicious_score", 0.0), "help": self.signs.help_share()})
+                             "fall": None if opening else window["fall_score"], "suspicious": window.get("suspicious_score", 0.0), "help": self.signs.help_share()})
         reports = {name: dict(info, threshold=self._threshold(name, info)) for name, info in window["modules"].items()}
         self._add_signs(reports, tracked)
         while self.rule_events:

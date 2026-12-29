@@ -41,13 +41,19 @@ def main() -> None:
     rows, good = [], True
     for name in names:
         want = EXPECT[name.split("_")[0]]
-        began = time.monotonic()
+        before = call(f"{a.url}/api/demo/state").get("decision")
+        began, first = time.monotonic(), None
         if name in TESTS:
             call(f"{a.url}/api/demo", json.dumps({"scene": TESTS.index(name)}).encode())
         else:
             send(a.url, Path("demo_videos") / f"{name}.mp4")
         found, hit, slowest, at = [], None, 0.0, None
-        time.sleep(0.5)
+        while time.monotonic() - began < 15:   # the first answer about this video
+            now = call(f"{a.url}/api/demo/state").get("decision")
+            if now and now != before and now["end"] - now["start"] < 5.1 and time.monotonic() - began > 1.5:
+                first = round(time.monotonic() - began, 1)
+                break
+            time.sleep(0.1)
         while (spent := time.monotonic() - began) < (a.normal_s if want is None else a.limit_s) and not (hit and spent >= at + a.after_s):
             s = call(f"{a.url}/api/demo/state")
             found = [(r["category"] if r["module"] == "Distress" else r["module"].capitalize(), r["level"], r["after_s"]) for r in s["detected"]]
@@ -58,9 +64,9 @@ def main() -> None:
         extra = [f for f in found if f is not hit and not (want and want.lower() in f[0].lower())]
         ok = bool(hit) == bool(want) and not extra
         good &= ok
-        rows.append({"clip": name, "expected": want, "seconds_to_alert": round(at, 1) if hit else None, "raised": found, "ok": ok,
+        rows.append({"clip": name, "expected": want, "first_answer_s": first, "seconds_to_alert": round(at, 1) if hit else None, "raised": found, "ok": ok,
                      "slowest_decision_s": slowest})
-        print(f"{'ok  ' if ok else 'FAIL'} {name:<11} {('alert after %.1f s' % at) if hit else 'no alert':<20} {found} decision {slowest:.1f} s", flush=True)
+        print(f"{'ok  ' if ok else 'FAIL'} {name:<11} {('alert after %.1f s' % at) if hit else 'no alert':<20} {found} decision {slowest:.1f} s, first answer {first} s", flush=True)
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps({"data_source": "demo/tests and demo_videos played live; clips chosen to work, not evidence of accuracy",

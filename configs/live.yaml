@@ -12,6 +12,7 @@ camera:
 windows:
   seconds: 5.0                  # length of one scored window (the models were trained and tested on this)
   stride_seconds: 2.5           # a new window this often
+  opening_seconds: [2.0, 3.0]   # short first looks, violence only (scripts/opening_window.py passed its rule)
   min_frames: 16                # fewer frames than this in a window: not scored
 
 queues:

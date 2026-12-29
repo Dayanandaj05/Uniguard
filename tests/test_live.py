@@ -349,3 +349,13 @@ def test_lying_still_after_a_fall_stays_one_incident(tmp_path):
         assert "sign 1" in reports and reports["distress"]["level"] == "Normal"
     finally:
         assert e.stop()
+
+
+def test_opening_windows_start_at_the_beginning_and_do_not_move_the_grid() -> None:
+    from src.live.windows import WindowClock
+
+    clock = WindowClock(5.0, 2.5, (3.0, 2.0))
+    got = [w for n in range(0, 301) for w in clock.push(n / 30)]
+    assert [(round(a, 2), round(b, 2)) for a, b in got] == [(0, 2), (0, 3), (0, 5), (2.5, 7.5), (5, 10)]
+    clock.reset()
+    assert [w for n in range(61) for w in clock.push(n / 30)] == [(0.0, 2.0)]  # again after a gap

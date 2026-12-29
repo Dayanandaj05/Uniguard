@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const RANK = { Normal: 0, Watch: 1, Potential: 2, Critical: 3 };
 const PICTURE_STATES = new Set(["LIVE", "DELAYED", "STARTING", "FROZEN", "BLACK"]);
 const BROKEN = new Set(["OFFLINE", "FROZEN", "BLACK", "CONNECTION"]);
-const FIRST_DECISION_S = 5;          // one decision needs this much video
+const FIRST_DECISION_S = 2;          // the first look needs this much video
 const HELP_FULL = 1.25;              // the help line is the share of the needed time, so the limit is at 1
 const LAYERS = { "t-boxes": "boxes", "t-skeleton": "skeleton", "t-heat": "heat", "t-zones": "zones", "t-blur": "blur" };
 const ROWS = [["violence", "Violence", "violence_potential"], ["fall", "Fall", "fall"],
@@ -360,6 +360,7 @@ function drawTimeline(history, thresholds, state) {
     let d = "";
     let previous = null;
     for (const point of history) {
+      if (point[key] === null) continue;        // not judged in this short first window
       // a gap in the points (camera offline) leaves a gap in the line, not a straight stroke across it
       d += `${previous !== null && previous - point.ago < 8 ? "L" : "M"}${x(point.ago).toFixed(1)} ${y(value(point)).toFixed(1)}`;
       previous = point.ago;
