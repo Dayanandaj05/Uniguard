@@ -75,3 +75,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   `git tag show-1`, `git -C show checkout --detach refs/tags/show-1`, start `./show.sh` once, then `./resume.sh`
   (careful: show.sh creates docs/build/PAUSE, remove it after the trial); push; (3) cycle 2 (distress signs), then cycle 3 using
   the occlusion results.
+- 30 Dec 02:40: gate passed; `./show` is on tag show-1 (started once, five clips right). Cycle 1 done.
+- NEXT: cycle 2 (distress signs: hold time, plain reason, highlighted body points, look-alike tests; lock a set first), then
+  cycle 3 with `outputs/cycles/occlusion/val_fights.jsonl` (145 fight clips already scored).
