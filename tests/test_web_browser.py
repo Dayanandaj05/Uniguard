@@ -244,3 +244,33 @@ def test_distress_signs_can_be_switched_and_timed(served: Served, page) -> None:
     page.reload()
     expect(page.locator("#s-help-time")).to_have_value("2")
     assert not page.errors
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("size", [(1280, 720), (1920, 1080)])
+def test_every_screen_and_button_fits_without_errors(served: Served, browser, theme: str, size: tuple[int, int]) -> None:
+    served.add_incident("Distress", "Potential", "Calling for help")
+    n = served.add_incident()
+    served.show("LIVE", "Critical", n)
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, accept_downloads=True)
+    page = context.new_page()
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.add_init_script(f"localStorage.setItem('theme', '{theme}')")
+    fits = "() => document.documentElement.scrollWidth <= window.innerWidth"
+    page.goto(served.url)
+    expect(page.locator("#state-title")).to_have_text("Violence")
+    for button in ("#pause", "#pause", "#t-boxes", "#t-skeleton", "#t-heat", "#t-zones", "#t-blur", "#sound", "#theme", "#theme", "#confirm"):
+        page.locator(button).click()
+    assert page.evaluate(fits)
+    if size == (1280, 720):    # the whole Live screen, buttons included, without scrolling
+        assert page.evaluate("() => document.documentElement.scrollHeight <= window.innerHeight")
+    for where in ("incidents", f"incident/{n}", "review", "setup", "system", "live"):
+        page.goto(f"{served.url}/#{where}")
+        page.wait_for_timeout(300)
+        assert page.evaluate(fits), where
+    served.show("OFFLINE")
+    expect(page.locator("#state-title")).to_have_text("Camera offline")
+    assert not errors, errors
+    context.close()
