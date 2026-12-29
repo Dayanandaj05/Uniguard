@@ -83,3 +83,8 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - NEXT: cycle 4 (fewer misses: small or overlapping people, night, compression, getting up read as a fall, short fights),
   measured on tuning or validation footage only, rule committed before each result. Left from cycle 2: a two-weak-signs
   check on real video. Left from cycle 3: nothing required.
+- 30 Dec 04:35: commit 4dcf4ae (who answered about 8 s after the alert) is NOT promoted: its 15-minute run had 31 late
+  samples of 899 while PixelWorld held the Mac at load 16. Job `gate_idle` repeats the gate once the Mac is free
+  (log cache/cycles/gate_idle.log); promote as show-3 only if nothing is late. Trial-start a new show copy with
+  `show/scripts/demo_day.sh --no-open` (it creates no PAUSE file); leave docs/build/PAUSE to Daya.
+- Cycle 4 step 1 running: scripts/hard_conditions.py (rule inside), results outputs/cycles/hard_conditions/summary.json.
