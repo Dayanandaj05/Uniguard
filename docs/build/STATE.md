@@ -65,3 +65,13 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   `./show.sh`, `./pause.sh`, `./resume.sh`; background jobs only through `scripts/jobs.sh start NAME cmd` (so pause can suspend them).
 - Note: `demo-day` is both a branch and a tag; write `refs/tags/demo-day`.
 - NEXT: setup 4 (distress sign list), setup 5 (Stitch screens in docs/ui/stitch), then cycle 1.
+
+## Cycle 1 (29 Dec, evening)
+- Done: interface from the Stitch design; timing (first looks at 2 s and 3 s, end of clip judged); falls item was already done on 27 Dec.
+- Gate so far: 3 cold starts identical (before the last clip-menu fix); screen sweep passed; 327+ tests passed before that fix.
+- Offline chain started 19:53: `cache/cycles/offline.sh` (job `offline`, log `cache/cycles/offline.log`): tests, 3 cold starts,
+  cycle 3 occlusion study (`outputs/cycles/occlusion/val_fights.jsonl`, resumable), 2 h real-time run (`outputs/cycles/long_run.json`).
+- NEXT, in order: (1) read the chain log and `outputs/cycles/gate/realtime.json`; (2) if tests, clips and real time pass:
+  `git tag show-1`, `git -C show checkout --detach refs/tags/show-1`, start `./show.sh` once, then `./resume.sh`
+  (careful: show.sh creates docs/build/PAUSE, remove it after the trial); push; (3) cycle 2 (distress signs), then cycle 3 using
+  the occlusion results.

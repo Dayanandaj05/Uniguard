@@ -112,7 +112,7 @@ document.addEventListener("keydown", (event) => {
   else if (key === "m") toggleSound();
   else if (key === "r") live.replay();
   else if (key === "u") live.choose();
-  else if (/^[1-9]$/.test(key) && live.isDemo()) { location.hash = "#live"; live.playKey(Number(key)); }
+  else if (/^[1-9]$/.test(key) && live.hasClips()) { location.hash = "#live"; live.playKey(Number(key)); }
 });
 // a connection that stays open but says nothing is as bad as a closed one
 setInterval(() => { if (performance.now() - lastMessage > STALE_MS) offline(); }, 1000);

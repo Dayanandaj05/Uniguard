@@ -274,3 +274,29 @@ def test_every_screen_and_button_fits_without_errors(served: Served, browser, th
     expect(page.locator("#state-title")).to_have_text("Camera offline")
     assert not errors, errors
     context.close()
+
+
+@pytest.mark.parametrize("stay", [True, False])
+def test_recorded_clips_are_chosen_from_the_menu_or_keys(served: Served, page, stay: bool) -> None:
+    chosen: list[tuple[int, bool]] = []
+    plain = served.engine.status
+
+    def status() -> dict:
+        playing = chosen[-1][0] if chosen else 0
+        return dict(plain(), scenes=["Normal", "Violence"], scene_index=playing, scene_credit="someone", stay=stay,
+                    added=[], detected=[], scene_s=1.0, zone_drawn=False)
+
+    served.engine.status = status
+    served.engine.jump = lambda scene, reset=False: chosen.append((scene, reset))
+    page.goto(served.url)
+    expect(page.locator("#clip option")).to_have_count(2)
+    for only_one_at_a_time in ("#upload", "#draw"):
+        expect(page.locator(only_one_at_a_time)).to_be_visible(visible=stay)
+    page.locator("#clip").select_option("1")
+    expect(page.locator("#clip")).to_have_value("1")
+    page.keyboard.press("1")
+    expect(page.locator("#clip")).to_have_value("0")
+    page.keyboard.press("r")
+    expect(page.locator("#clip")).to_have_value("0")
+    page.wait_for_timeout(300)
+    assert chosen == [(1, False), (0, False), (0, not stay)] and not page.errors

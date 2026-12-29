@@ -52,7 +52,7 @@ nav a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-
 .meta .square { width: 32px; height: 32px; padding: 6px; display: grid; place-items: center; }
 .square svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
 .link { color: var(--red); font-weight: 700; }
-body:not(.demo-mode) .only-demo, .demo-mode .not-demo { display: none; }
+body:not(.demo-mode) .only-demo, body:not(.stay) .only-stay, .demo-mode .not-demo { display: none; }
 
 /* live */
 #screen-live { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 520px); height: calc(100vh - 49px); min-height: 520px; }

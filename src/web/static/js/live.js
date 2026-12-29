@@ -27,13 +27,14 @@ let main = null;                     // the incident the panel is about
 let sceneShown = null;               // demo: which video the timeline belongs to, and since when
 let sceneAt = 0;
 
-export const isDemo = () => Boolean(status?.stay);
+export const isDemo = () => Boolean(status?.stay);          // one clip repeats until another is chosen
+export const hasClips = () => Boolean(status?.scenes?.length);  // recorded clips, chosen from the menu
 const active = () => (wanted === null ? status?.scene_index : wanted);
-const count = () => (status ? status.scenes.length + status.added.length : 0);
+const count = () => (hasClips() ? status.scenes.length + (status.added?.length || 0) : 0);
 
 /* ---- choosing a video (demo) ---- */
 export async function play(index) {
-  if (!isDemo() || index < 0 || index >= count()) return;
+  if (index < 0 || index >= count()) return;
   wanted = index;
   wantedAt = performance.now();
   stopDrawing();
@@ -48,11 +49,19 @@ export async function play(index) {
 }
 
 export function playKey(number) {
-  if (isDemo() && number <= status.scenes.length) play(number - 1);
+  if (hasClips() && number <= status.scenes.length) play(number - 1);
 }
 
-export function replay() {
-  if (isDemo() && active() !== undefined && active() !== null) play(active());
+// R: this clip again; in a playlist that moves on by itself, the first clip with an empty list
+export async function replay() {
+  if (!hasClips()) return;
+  if (isDemo()) { play(active()); return; }
+  try {
+    await api("/api/demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scene: 0, reset: true }) });
+    toast("Demo reset.");
+  } catch (error) {
+    toast(error.message);
+  }
 }
 
 export function choose() {
@@ -81,8 +90,8 @@ async function upload(files) {
 }
 
 function drawMenu() {
-  if (!isDemo()) return;
-  const names = [...status.scenes, ...status.added.map((a) => a.name)];
+  if (!hasClips()) return;
+  const names = [...status.scenes, ...(status.added || []).map((a) => a.name)];
   const key = JSON.stringify(names);
   if (key !== menu) {
     menu = key;
@@ -383,7 +392,7 @@ function render() {
   drawMenu();
   renderSide();
   $("source").textContent = !isDemo() ? (status.scene ? `${status.scene}. Video: ${status.scene_credit || "own"}` : "")
-    : wanted !== null ? "" : status.added.find((a) => a.index === active())?.name || status.scene_credit || "";
+    : wanted !== null ? "" : (status.added || []).find((a) => a.index === active())?.name || status.scene_credit || "";
   $("draw").textContent = status.zone_drawn ? "Clear zone" : "Draw zone";
 }
 
@@ -396,7 +405,8 @@ function announce(rows, sound) {
 export function update(message, sound) {
   last = message;
   status = message.status;
-  document.body.classList.toggle("demo-mode", isDemo());
+  document.body.classList.toggle("demo-mode", hasClips());
+  document.body.classList.toggle("stay", isDemo());
   if (isDemo()) {
     // the choice is confirmed when that video is on and has begun again
     const settled = performance.now() - wantedAt > 700;

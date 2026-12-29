@@ -1,0 +1,44 @@
+# UniGuard: what is being shown (show-1, 29 December)
+
+**Start:** `cd ~/unigaurd && ./show.sh` (Wi-Fi may be off). Stop: Ctrl+C. Back to building: `./resume.sh`.
+
+**What it does.** Watches one camera and warns about violence, falls, calling for help and entry into a marked area, with the
+reason and pictures.
+
+**New in this version**
+- New screens from your design: Live and Incidents, light and dark. No results page.
+- First answer about 2.5 s after a video starts (was about 6 s). Violence is looked at after 2 and 3 s; falls still after 5 s.
+- The end of each clip is judged too.
+- Falls use the video fall model (you chose it after seeing test results). Old model: `scripts/live.sh --fall-model keypoints`.
+
+**Demo steps.** Start, press F, then keys 1 to 5 (or the menu). Then press **Open incident**, then **Incidents**.
+
+| Key | Clip | One sentence to say |
+|---|---|---|
+| 1 | Normal | "It stays quiet on ordinary activity, and says it can still miss things." |
+| 2 | Violence | "After a few seconds it turns red: two looks in a row agreed." |
+| 3 | Fall | "A model looks at the picture and at the people, and says possible fall." |
+| 4 | Calling for help | "A simple rule: arms raised and lowered again and again." |
+| 5 | Zone entry | "I marked the door; someone walked in. This needs no training." |
+
+**Numbers you may say** (judged clip by clip, `docs/viva/NUMBERS.md`)
+- Violence, 300 CCTV clips from another source: **92%** right, **86%** of fights caught, **2%** false alarms.
+- Falls, 5,739 CCTV clips: **51%** caught, **5%** false alarms. Not solved. **No** false fall alert in 10.8 hours of normal video.
+- Calling for help with both arms: **66 of 68**, plain background.
+
+**Distress signs**
+| Sign | State | Why |
+|---|---|---|
+| Fall | working, weak | misses about half on CCTV |
+| Calling for help, both arms | working | tested on an easy, plain background |
+| Calling for help, one short wave | failed, ignored | 3 of 80; short waves are mostly greetings |
+| Person down, not moving | working, weak | 3 of 8; misses people seen from above or end-on |
+| Hands over face or head | on, simulated test only | no real clips exist |
+| Crouching alone | off | looks like sitting |
+| Sudden running | off | 0 of 2; the tracker loses runners |
+| Staggering | not built | no open labelled video |
+| Facial emotion | off | no better than chance |
+
+**Known limits.** Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
+tested on your own camera. Telegram is a practice mode. Person numbers can change when someone is lost and found again.
+Decisions are made every 2.5 s, not every second: one decision costs about 0.9 s on this Mac.
