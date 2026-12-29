@@ -187,3 +187,51 @@ def test_arms_raised_and_lowered_again_and_again_are_a_call_for_help_but_reachin
     assert not play(8.0, lambda t: signal(t) if t < 1.6 else body()).report()
     one = lambda t: body(wrists=((-50, 90), (50, 25 - 65 * np.sin(2 * np.pi * t / 1.6))))
     assert "raised and lowered" not in str(play(7.0, one).report())  # one arm swinging is no signal
+
+
+# ---- look-alikes: ordinary things that must not raise a distress sign ----
+def signs_after(seconds, person, **more):
+    return sorted({s for r in play(seconds, person, **more).report() for s in r["signs"]})
+
+
+def test_a_phone_call_is_no_sign():
+    assert signs_after(30.0, lambda t: body(wrists=((-25, 60), (14, -26)))) == []
+
+
+def test_scratching_the_head_with_one_hand_is_no_sign():
+    assert signs_after(8.0, lambda t: body(wrists=((-25, 60), (10 + 4 * np.sin(2 * np.pi * 3 * t), -34)))) == []
+
+
+def test_tying_shoes_is_no_sign():
+    assert signs_after(20.0, lambda t: crouched(((-10, 100), (10, 100)))) == []
+
+
+def test_sitting_with_hands_in_the_lap_is_no_sign():
+    def sitting(t):
+        box, k = body(wrists=((-10, 55), (10, 55)))
+        k[13:15, 1] -= 30
+        k[15:17, 1] -= 30
+        return box, k
+    assert signs_after(30.0, sitting) == []
+
+
+def test_stretching_both_arms_up_once_is_no_sign():
+    up = lambda t: body(wrists=((-30, -60), (30, -60))) if 2 < t < 3.5 else body()
+    assert signs_after(10.0, up) == []
+
+
+def test_a_mask_or_scarf_that_hides_the_nose_is_no_sign():
+    def masked(t):
+        box, k = body()
+        k[0, 2] = 0.05
+        return box, k
+    assert signs_after(30.0, masked) == []
+
+
+def test_known_false_alarm_jumping_jacks_read_as_calling_for_help() -> None:
+    """Exercise is a look-alike the rule cannot tell apart: both arms go up and down again and again, which is
+    exactly the distress signal. Recorded so that it is not forgotten; see SHOW.md, known limits."""
+    def jacks(t):
+        y = 25 - 65 * np.sin(2 * np.pi * t / 1.2)
+        return body(wrists=((-50, y), (50, y)))
+    assert signs_after(8.0, jacks) == ["help"]

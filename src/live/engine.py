@@ -108,6 +108,7 @@ class Engine:
         self.counts = {"frames": 0, "tracked": 0, "windows": 0, "skipped_windows": 0, "reconnects": 0, "alerts": 0}
         self.latest: tuple[float, np.ndarray] | None = None
         self.latest_people: dict[str, tuple[list[float], np.ndarray]] = {}
+        self.latest_marks: dict[str, list[int]] = {}  # body points behind a distress sign, per person
         self.live_heat: tuple[float, np.ndarray] | None = None  # (window end, map) of the last violence alert
         self.input_ended = False
         self.generation = 0  # raised after a gap in the input; the tracker then starts afresh
@@ -306,7 +307,7 @@ class Engine:
         self.frames.clear()
         self.to_track.clear()
         self.generation += 1
-        self.latest_people = {}
+        self.latest_people, self.latest_marks = {}, {}
         if not end_queued:  # otherwise the end of the video still needs what came before it
             self.decider.scene.reset()
             self.decider.distress.reset()
@@ -350,6 +351,8 @@ class Engine:
         self.latest_people = {t: v for t, v in people.items() if t in confirmed}
         began = time.perf_counter()
         self.signs.step(ts, {t: v for t, v in people.items() if t in confirmed}, frame.shape[:2], frame)
+        # the body points behind each sign that has reached its time, for the picture (read by the web thread)
+        self.latest_marks = {r["person"]: r["joints"] for r in self.signs.report()}
         self.timings["signs"].append(time.perf_counter() - began)
         if self.rules.active:
             boxes = {t: v[0] for t, v in people.items() if t in confirmed}

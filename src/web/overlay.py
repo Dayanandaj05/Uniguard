@@ -9,6 +9,7 @@ import numpy as np
 from src.xai.render import COLOURS, EDGES
 
 PLAIN = (225, 225, 225)
+MARK = (0, 157, 230)  # amber (BGR), the colour of the alert panel
 
 
 def face_box(keypoints: np.ndarray, box: Sequence[float], conf: float = 0.3) -> tuple[int, int, int, int]:
@@ -40,7 +41,8 @@ def blur(frame: np.ndarray, region: tuple[int, int, int, int]) -> None:
 
 
 def draw(frame: np.ndarray, people: Mapping[str, tuple], flagged: Mapping[str, str], skeleton: bool = False,
-         faces: bool = False, heat: np.ndarray | None = None, conf: float = 0.3, boxes: bool = True) -> np.ndarray:
+         faces: bool = False, heat: np.ndarray | None = None, conf: float = 0.3, boxes: bool = True,
+         marks: Mapping[str, Sequence[int]] | None = None) -> np.ndarray:
     """A copy of `frame` with the overlays. `flagged` maps a track id to the level it is named in."""
     img = frame.copy()
     if faces:  # first, so that nothing drawn later is blurred
@@ -64,6 +66,16 @@ def draw(frame: np.ndarray, people: Mapping[str, tuple], flagged: Mapping[str, s
             cv2.rectangle(img, (x1, top - th - 8), (x1 + tw + 12, top), colour, -1)
             ink = (255, 255, 255) if level == "Critical" else (26, 29, 24)
             cv2.putText(img, label, (x1 + 6, top - 4), cv2.FONT_HERSHEY_SIMPLEX, size, ink, 1, cv2.LINE_AA)
+        points = set((marks or {}).get(tid, ()))
+        if points:  # the body points the sign was read from, amber, with the lines between them
+            radius = max(3, img.shape[1] // 280)
+            for a, b in EDGES:
+                if a in points and b in points and keypoints[a, 2] >= conf and keypoints[b, 2] >= conf:
+                    cv2.line(img, (int(keypoints[a, 0]), int(keypoints[a, 1])), (int(keypoints[b, 0]), int(keypoints[b, 1])),
+                             MARK, max(2, radius // 2), cv2.LINE_AA)
+            for p in points:
+                if keypoints[p, 2] >= conf:
+                    cv2.circle(img, (int(keypoints[p, 0]), int(keypoints[p, 1])), radius, MARK, -1, cv2.LINE_AA)
         if skeleton:
             for a, b in EDGES:
                 if keypoints[a, 2] >= conf and keypoints[b, 2] >= conf:

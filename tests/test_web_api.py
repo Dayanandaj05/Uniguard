@@ -108,3 +108,17 @@ def test_camera_rules_are_checked_saved_and_applied(served: Served) -> None:
         assert c.put("/api/camera/rules", json=bad).status_code == 422 and served.engine.rules.rules.zones
     assert c.put("/api/camera/rules", json=good, headers={"origin": "http://evil.example"}).status_code == 403
     assert c.get("/api/camera/frame.jpg").headers["content-type"] == "image/jpeg"
+
+
+def test_body_points_behind_a_sign_are_drawn_on_the_picture() -> None:
+    import numpy as np
+
+    from src.web import overlay
+
+    frame = np.zeros((480, 640, 3), np.uint8)
+    keypoints = np.zeros((17, 3))
+    keypoints[[9, 10]] = [[200, 200, 0.9], [400, 200, 0.9]]
+    people = {"1": ([100.0, 100.0, 500.0, 400.0], keypoints)}
+    drawn = overlay.draw(frame, people, {}, boxes=False, marks={"1": [9, 10]})
+    assert tuple(drawn[200, 200]) == overlay.MARK and tuple(drawn[200, 400]) == overlay.MARK
+    assert not overlay.draw(frame, people, {}, boxes=False).any()

@@ -104,7 +104,8 @@ class Operator:
         heatmap = None
         if heat and engine.live_heat is not None and ts - engine.live_heat[0] <= 10.0:
             heatmap = engine.live_heat[1]
-        img = overlay.draw(picture, dict(engine.latest_people), flagged, skeleton, faces, heatmap, boxes=boxes)
+        img = overlay.draw(picture, dict(engine.latest_people), flagged, skeleton, faces, heatmap, boxes=boxes,
+                           marks=getattr(engine, "latest_marks", None))
         for zone in engine.rules.rules.zones if zones else []:
             points = np.array([[x * img.shape[1], y * img.shape[0]] for x, y in zone.polygon], np.int32)
             cv2.polylines(img, [points], True, (240, 240, 240), 1, cv2.LINE_AA)

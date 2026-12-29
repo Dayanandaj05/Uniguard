@@ -39,7 +39,7 @@ reason and pictures.
 | Staggering | not built | no open labelled video |
 | Facial emotion | off | no better than chance |
 
-**Known limits.** Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
+**Known limits.** Exercise such as jumping jacks looks exactly like calling for help. Sitting on the floor with a hand at the face reads as a protective posture. Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
 tested on your own camera. Telegram is a practice mode. Person numbers can change when someone is lost and found again.
 Decisions are made every 2.5 s, not every second: one decision costs about 0.9 s on this Mac.
 
