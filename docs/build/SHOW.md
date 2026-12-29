@@ -1,4 +1,4 @@
-# UniGuard: what is being shown (show-2, 30 December)
+# UniGuard: what is being shown (show-3, 30 December)
 
 **Start:** `cd ~/unigaurd && ./show.sh` (Wi-Fi may be off). Stop: Ctrl+C. Back to building: `./resume.sh`.
 
@@ -39,10 +39,13 @@ reason and pictures.
 | Staggering | not built | no open labelled video |
 | Facial emotion | off | no better than chance |
 
-**New in show-2.** The body points behind a distress sign are lit in amber. For violence, each followed person is hidden
+**New since show-1.** The body points behind a distress sign are lit in amber. For violence, each followed person is hidden
 and the picture scored again: somebody is named only if that lowers the score clearly more than hiding other areas, otherwise
 "Could not tell who" (on 139 flagged validation fight clips it named somebody in 41). Every change to an incident is kept in a
 history that cannot be edited; "Export record" gives the alert with its limit, model, settings, evidence checksums and reviewer.
+
+Show-3 also answers "who" about 8 s after the alert, and takes any video you upload (tried: portrait, tiny, 4K, black, noise,
+2 pictures a second, broken files).
 
 **Known limits.** Dark, heavily compressed and low-resolution copies of 256 validation clips lost no violence recall (optimistic: same kind of footage as training). The hiding test shows what moves the score, not who did something; the demo fight clip ends "Could not tell
 who". Exercise such as jumping jacks looks exactly like calling for help. Sitting on the floor with a hand at the face reads as a protective posture. Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
