@@ -22,18 +22,19 @@
   <header class="top">
     <span class="brand">UniGuard</span>
     <nav aria-label="Screens">
-      <a href="#monitor" data-screen="monitor">Monitor</a>
+      <a href="#demo" data-screen="demo" class="only-demo">Demo</a>
+      <a href="#monitor" data-screen="monitor" class="not-demo">Monitor</a>
       <a href="#incidents" data-screen="incidents">Incidents</a>
-      <a href="#review" data-screen="review">Review recording</a>
+      <a href="#review" data-screen="review" class="not-demo">Review recording</a>
       <a href="#performance" data-screen="performance">Performance</a>
-      <a href="#setup" data-screen="setup">Camera setup</a>
-      <a href="#system" data-screen="system">System</a>
+      <a href="#setup" data-screen="setup" class="not-demo">Camera setup</a>
+      <a href="#system" data-screen="system" class="not-demo">System</a>
     </nav>
     <div class="meta">
-      <span id="camera-name"></span>
-      <span id="clock" class="num"></span>
-      <span id="delay" class="num"></span>
-      <span id="link" class="link"></span>
+      <span id="camera-name" class="not-demo"></span>
+      <span id="clock" class="num not-demo"></span>
+      <span id="delay" class="num not-demo"></span>
+      <span id="link" class="link not-demo"></span>
       <button type="button" id="sound" aria-pressed="false" title="Alarm sound (M)">Sound off</button>
       <button type="button" id="theme" title="Switch between dark and light">Light theme</button>
       <button type="button" id="full" title="Full screen (F)">Full screen</button>
@@ -41,6 +42,32 @@
   </header>
 
   <main id="main" tabindex="-1">
+    <section id="screen-demo" class="screen" aria-label="Demo" hidden>
+      <div class="d-left">
+        <div id="d-stage" data-kind="wait">
+          <img id="d-live" alt="Video with detected people" draggable="false">
+          <div id="d-box" hidden></div>
+          <div id="d-banner" role="status" aria-live="assertive">
+            <svg class="icon"><use href="#i-wait"></use></svg><h1 id="d-title">Connecting</h1>
+          </div>
+          <div id="d-progress" hidden></div>
+        </div>
+        <div class="d-tools">
+          <button type="button" id="d-replay" title="Key R">Replay</button>
+          <button type="button" id="d-skeleton" aria-pressed="true">Skeleton</button>
+          <button type="button" id="d-heat" aria-pressed="false" title="After a violence alert">Heatmap</button>
+          <button type="button" id="d-zone" aria-pressed="false">Draw zone</button>
+          <span id="d-source" class="muted"></span>
+        </div>
+      </div>
+      <aside class="d-side">
+        <div id="d-tests" role="group" aria-label="Tests"></div>
+        <button type="button" id="d-upload" class="primary" title="Key U"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>Upload video</span></button>
+        <input type="file" id="d-file" accept="video/*,.mkv,.avi" multiple hidden>
+        <div id="d-why" hidden></div>
+        <div id="d-added"></div>
+      </aside>
+    </section>
     <section id="screen-monitor" class="screen" aria-label="Monitor">
       <div id="band" class="band off" role="status" aria-live="assertive">
         <svg class="icon"><use href="#i-wait"></use></svg>

@@ -32,3 +32,7 @@ weights/
 demo/mode/
 demo/day/
 demo/backup/
+
+# demo clips built locally (scripts/make_demo_videos.py)
+demo/tests
+demo_videos

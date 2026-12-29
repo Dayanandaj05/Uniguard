@@ -113,6 +113,8 @@ class Engine:
         self._scored_generation = 0  # stretch of the window being scored
         self._decided_generation = 0  # and of the newest finished decision
         self._skip_before = 0  # demo mode: windows of older stretches than this are not scored
+        self._since = 0  # demo mode: incidents up to this number belong to an earlier choice
+        self.alert_after: dict[int, float] = {}  # demo mode: seconds of video between the start of a scene and its alert
         self._clear_log = False  # demo mode: empty the incident log when the next scene is scored
         self._scene_rules = -1  # generation whose demo-scene settings are in force
         self._processed_ts = -1.0
@@ -196,12 +198,24 @@ class Engine:
         """Demo mode: start a scene now. With `reset` the incident list and the score chart are emptied too."""
         if not hasattr(self.source, "jump"):
             raise ValueError("Only demo mode has scenes.")
-        self.source.jump(scene)
-        self._skip_before = self.generation + 1  # nothing more is decided about the scene that is cut off
+        before, self._skip_before = self._skip_before, self.generation + 1  # nothing more is decided about the scene that is cut off
+        try:  # set before the jump: the capture thread may begin the new scene at once
+            self.source.jump(scene)
+        except ValueError:
+            self._skip_before = before
+            raise
+        self._since = max((r["id"] for r in self.store.recent(1)), default=self._since)
         if reset:
             self._clear_log = True  # once more when the new scene is scored: a window may be in work right now
             self.history.clear()
             self.store.clear()
+
+    def detected(self) -> list[dict[str, Any]]:
+        """Demo mode: what has been raised since the scene on screen was chosen, oldest first."""
+        if not getattr(self.source, "stay", False):
+            return []
+        rows = [r for r in self.store.recent(30) if r["id"] > self._since and r["level"] != "Watch"]
+        return [dict(r, after_s=self.alert_after.get(r["id"])) for r in reversed(rows)]
 
     # ---- capture ----------------------------------------------------------
     def _reopen(self) -> None:
@@ -278,6 +292,7 @@ class Engine:
         self.frames.clear()
         self.to_track.clear()
         self.generation += 1
+        self.latest_people = {}
         self.decider.scene.reset()
         self.decider.distress.reset()
 
@@ -289,6 +304,11 @@ class Engine:
         self.input_ended = True
 
     # ---- tracking ---------------------------------------------------------
+    def _stretch(self, ts: float) -> float:
+        """Which unbroken stretch the picture at `ts` belongs to. In demo mode it comes from the time of the picture itself: a last
+        picture of the old scene, still being tracked during a switch, must not pass its zone or its people to the new one."""
+        return self.source.begun(ts) if hasattr(self.source, "begun") else self.generation
+
     def _new_tracker(self) -> None:
         self.tracker = self.models.new_tracker()
 
@@ -299,12 +319,13 @@ class Engine:
             return
         self._busy.add("tracking")
         ts, frame = item
-        if self._tracker_generation != self.generation:
-            self._tracker_generation = self.generation
+        stretch = self._stretch(ts)
+        if self._tracker_generation != stretch:
+            self._tracker_generation = stretch
             self._new_tracker()
             self.signs = for_camera(self.rules.rules)
-        if hasattr(self.source, "rules_at") and self._scene_rules != self.generation:  # demo mode: a new scene
-            self._scene_rules = self.generation
+        if hasattr(self.source, "rules_at") and self._scene_rules != stretch:  # demo mode: a new scene
+            self._scene_rules = stretch
             self.set_rules(self.source.rules_at(ts))
         began = time.perf_counter()
         with self.models.gpu:
@@ -371,6 +392,8 @@ class Engine:
             fall_video = (p, self.models.thresholds["fall_video"])
             self.timings.setdefault("fall_video", deque(maxlen=2000)).append(time.perf_counter() - began)
 
+        if job.generation < self._skip_before:  # another scene was chosen while this window was being scored
+            return
         if job.final and self.counts["windows"] == 0:  # a clip of one window, as in file analysis
             self.decider.scene.cfg = replace(self.decider.scene.cfg, persistence_windows=1)
         n = tracked["num_frames"]
@@ -458,6 +481,8 @@ class Engine:
                 stream_start=incident.started, attribution=incident.attribution, evidence={},
                 model_version=self.models.version, **values)
             self.counts["alerts"] += 1
+            if hasattr(self.source, "begun"):
+                self.alert_after[incident.row] = round(job.end - self.source.begun(job.end), 1)
         else:
             self.store.update(incident.row, **values)
         if change.kind == "updated":
@@ -602,7 +627,12 @@ class Engine:
             "scene": self.source.label if hasattr(self.source, "rules_at") else None,
             "scenes": self.source.scenes() if hasattr(self.source, "scenes") else None,
             "scene_index": getattr(self.source, "playing", None),
-            "scene_credit": getattr(self.source, "credit", None), "level": level, "decision": last,
+            "scene_credit": getattr(self.source, "credit", None), "stay": getattr(self.source, "stay", False),
+            "added": self.source.added() if hasattr(self.source, "added") else [],
+            "zone_drawn": self.source.drawn() if hasattr(self.source, "drawn") else False,
+            "scene_s": None if self._last_ts is None or not hasattr(self.source, "begun") else round(
+                self._last_ts - self.source.begun(self._last_ts), 1),
+            "detected": self.detected(), "level": level, "decision": last,
             "delay_s": None if last is None else round(last["delay_s"], 2),
             "unknown_people": self.signs.unknown(),  # in view, but their body points are hidden
             "current_incident": None if worst is None else worst.row,

@@ -4,6 +4,8 @@ The playlist is a JSON list; each item has `file`, `title`, `credit` and optiona
 settings of that scene, as the setup screen saves them), `repeat` and `simulated`. Stream time jumps by
 GAP_S between items, which the engine already treats as an interrupted camera: tracker, windows and alert
 states start again, so nothing carries over from one scene to the next.
+
+With `"stay": true` in the playlist a scene repeats until another one is chosen, and videos can be added while it runs.
 """
 from __future__ import annotations
 
@@ -22,7 +24,9 @@ class PlaylistSource(Source):
     def __init__(self, playlist: str | Path, loop: bool = False, speed: float = 1.0,
                  sleep: Callable[[float], None] = time.sleep) -> None:
         super().__init__("demo")
-        self.items: list[dict[str, Any]] = json.loads(Path(playlist).read_text())["clips"]
+        settings = json.loads(Path(playlist).read_text())
+        self.items: list[dict[str, Any]] = settings["clips"]
+        self.stay = bool(settings.get("stay"))
         root = Path(playlist).resolve().parent
         for item in self.items:
             item["path"] = root / item["file"]
@@ -40,6 +44,7 @@ class PlaylistSource(Source):
         self._offset = 0.0
         self._last = 0.0
         self.credit: str | None = None
+        self._jumping = False
         self._wanted: int | None = None  # scene asked for with jump(), begun at the next read
 
     @property
@@ -49,7 +54,24 @@ class PlaylistSource(Source):
 
     def scenes(self) -> list[str]:
         """Short names of the scenes, for the buttons."""
-        return [str(i.get("short") or f"Scene {n}") for n, i in enumerate(self.items, 1)]
+        return [str(i.get("short") or f"Scene {n}") for n, i in enumerate(self.items, 1) if not i.get("added")]
+
+    def added(self) -> list[dict[str, Any]]:
+        """Videos added while running: their scene number and name."""
+        return [{"index": n, "name": i["title"]} for n, i in enumerate(self.items) if i.get("added")]
+
+    def add(self, path: Path, name: str, rules: CameraRules, repeat: int = 1) -> int:
+        """Add a video at the end of the list; returns its scene number."""
+        self.items.append({"file": path.name, "path": path, "title": name, "camera_rules": rules, "repeat": repeat, "added": True})
+        return len(self.items) - 1
+
+    def drawn(self) -> bool:
+        """Whether the scene on screen has a zone drawn by the operator."""
+        return self.playing is not None and bool(self.items[self.playing].get("drawn"))
+
+    def begun(self, ts: float) -> float:
+        """Stream time at which the scene that `ts` belongs to began."""
+        return next((start for start, _ in reversed(self.starts) if ts >= start - 1e-6), 0.0)
 
     def jump(self, index: int) -> None:
         """Start scene `index` now, from its beginning."""
@@ -61,6 +83,9 @@ class PlaylistSource(Source):
         return self._file is not None or self._begin()
 
     def _begin(self) -> bool:
+        if self.stay and self.starts and not self._jumping:
+            self._next = self.starts[-1][1]  # the same scene again
+        self._jumping = False
         if self._next >= len(self.items) and not self.loop:
             return False
         index = self._next % len(self.items)
@@ -74,7 +99,7 @@ class PlaylistSource(Source):
         self.starts.append((self._offset, index))
         self.credit = item.get("credit")
         mark = " (SIMULATED)" if item.get("simulated") else ""
-        self.label = f"Demo {index + 1} of {len(self.items)}: {item['title']}{mark}"
+        self.label = f"{item['title']}{mark}" if self.stay else f"Demo {index + 1} of {len(self.items)}: {item['title']}{mark}"
         return True
 
     def read(self) -> Frame | None:
@@ -82,7 +107,7 @@ class PlaylistSource(Source):
             wanted, self._wanted = self._wanted, None
             if wanted is not None:
                 self._file.close()
-                self._next = wanted
+                self._next, self._jumping = wanted, True
                 self._begin()
             got = self._file.read()
             if got is not None:

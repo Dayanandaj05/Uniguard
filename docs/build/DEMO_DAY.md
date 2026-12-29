@@ -6,30 +6,33 @@ and other heavy programs. Wi-Fi is not needed. Start it 5 to 10 minutes before, 
 
     cd ~/unigaurd && scripts/demo_day.sh
 
-Wait for **READY** (about 10 s). The browser opens. Press **F** for full screen.
+Wait for **READY** (about 10 s). The browser opens on Normal. Press **F** for full screen.
 Wait 25 s more: the terminal must say "Good" about the speed.
 
 **If it fails**
 1. Read the PROBLEM line and run the same command again. It closes the old one itself.
 2. Page looks stuck: refresh it. Alerts come late: close other programs, start again.
-3. Still nothing: play `demo/backup/uniguard_demo.mp4` and say "this is a recording of a real run".
+3. The older demo: `git checkout refs/tags/demo-day`, then the same command.
+4. Still nothing: play `demo/backup/uniguard_demo.mp4` (the older screen) and say "this is a recording of a real run".
 
-## The six scenes (5 minutes in all, then it repeats)
-Click the button or press the number. **R** = reset: scene 1, empty list. Pressing a number again replays that scene.
-Each scene first says "Starting" for about 6 s: it needs 5 s of video before it decides. Just after the fight, the screen may
-say "Decisions are late" for a moment while it draws the heatmap. "I chose these clips" is part of the opening: say it.
+## The screen
+Five test buttons on the right. Press one (or its number) and it plays **until you press another**. The button lights up when that
+thing is detected, with the seconds it took. Every start needs 5 s of video before the first decision, so talk during "Analysing".
 
 | Press | What happens | Say |
 |---|---|---|
-| 1 Normal | Green "Nothing detected" the whole time | "Normal activity. It stays quiet, and it reminds me that it can miss things." |
-| 2 Violence | Red "Violence" at about 12 s | "It judges five seconds of video at a time, and two in a row must agree." |
-| 3 Fall | Red "Possible fall" at about 19 s, 4 s after the fall clip begins | "This model looks at the whole picture and at the people." |
-| 4 Calling for help | Yellow "Someone may be calling for help" at about 6 s | "This is a simple rule on body points: arms raised and lowered again and again." |
-| 5 Zone entry | Yellow "Someone entered a zone" at about 21 s | "I marked the shop door. This needs no training." |
-| 6 Missed fall | A man falls at about 15 s, and again on the replay. The screen stays green | "This is a real failure. On CCTV it misses about half of the falls, so a person must still watch." |
+| 1 Normal | Green "Nothing detected" | "Normal activity. It stays quiet." |
+| 2 Violence | Red at about 9 s | "It judges five seconds at a time, and two in a row must agree." |
+| 3 Fall | Red at about 9 s | "This model looks at the whole picture and at the people." |
+| 4 Calling for help | Yellow at about 6 s | "A simple rule on body points: arms raised again and again." |
+| 5 Zone entry | Yellow at about 9 s | "I marked the shop door. This needs no training." |
 
-After scene 2 or 3, click **Open details**: clip, key picture, person, reason, score. Then **Performance**: what each
-part can and cannot do.
+**Upload** (key U, or drop a file anywhere on the page): take a video from `demo_videos/`. It plays at once and every detector watches
+it. The videos you added stay in a list, so you can go back to them. The zone videos already have their door marked.
+**Draw zone:** press it, drag a box on the picture, and the video starts again with that zone. Press "Clear zone" to remove it.
+**R** plays again. **F** full screen. **Details** opens the clip, person and reason. **Heatmap** shows after a violence alert.
+
+Your own video works too, but nobody has tested it: a result may be wrong. Try it before you show it.
 
 ## Opening (20 seconds)
 "Good morning. This is UniGuard. It watches one camera and warns a person when it sees a fight, a fall, somebody calling
@@ -38,7 +41,7 @@ they were a live camera. I chose them to show the functions, so they do not prov
 
 ## Closing (20 seconds)
 "UniGuard joins ideas from three papers in one system on one laptop. Violence works well on new videos. Falls are still
-weak, and I showed you one it misses. Theft does not work yet, so it is off. The system helps a guard; it does not
+weak: on CCTV it misses about half of them. Theft does not work yet, so it is off. The system helps a guard; it does not
 replace one. Thank you. I am happy to take questions."
 
 ## What improved since the first demo (23 December)
@@ -63,7 +66,7 @@ Old = paper 1's violence model and the body-point fall model.
 - **Off:** theft and suspicious activity (does not work in a new shop), sudden running, objects left or removed.
 - **Not used:** facial emotion (no better than chance), gender (left out on purpose).
 - **Telegram:** practice mode. No message is sent. **Own camera:** never tested, so do not try it today.
-- No scene in this demo is simulated. Scenes 3, 4 and 6 are acted.
+- No scene in this demo is simulated. The fall and calling-for-help videos are acted.
 
 ## Numbers I may say
 - "On 300 CCTV clips from another source, violence is right on **92%**: it catches **86%** of fights, with **2%** false alarms."

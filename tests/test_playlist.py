@@ -143,7 +143,7 @@ def test_the_staff_demo_list_is_complete() -> None:
     from src.rules.zones import validate
 
     clips = json.loads((Path(__file__).parents[1] / "demo/demo_day.json").read_text())["clips"]
-    assert [c["short"] for c in clips] == ["Normal", "Violence", "Fall", "Calling for help", "Zone entry", "Missed fall"]
+    assert [c["short"] for c in clips] == ["Normal", "Violence", "Fall", "Calling for help", "Zone entry"]
     for c in clips:
         assert c["credit"] and c["title"] and "expect" in c
         validate(c.get("rules") or {})

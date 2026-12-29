@@ -23,10 +23,12 @@ for f in weights/yolov8n-pose.pt weights/mission/violence/final.pt weights/perso
 done
 [ $missing = 0 ] && ok "Model files (checksums are compared while loading)"
 missing=0
-for c in 1_normal 2_violence 3_fall 4_help 5_zone 6_missed_fall; do
-  [ -s "demo/day/$c.mp4" ] || { stop "Clip missing: demo/day/$c.mp4 (copy the demo/day folder from the backup)"; missing=1; }
+for c in normal violence fall help zone; do
+  [ -s "demo/tests/$c.mp4" ] || { stop "Clip missing: demo/tests/$c.mp4 (run: .venv/bin/python scripts/make_demo_videos.py)"; missing=1; }
 done
-[ $missing = 0 ] && ok "Six clips"
+[ $missing = 0 ] && ok "Five test clips"
+n=$(ls demo_videos/*.mp4 2>/dev/null | wc -l | tr -d ' ')
+if [ "$n" -gt 0 ]; then ok "Videos to upload: $n in demo_videos/"; else warn "demo_videos/ is empty (run: .venv/bin/python scripts/make_demo_videos.py)"; fi
 free=$(df -g . | awk 'NR==2 {print $4}')
 if [ "${free:-0}" -lt 2 ]; then stop "Only ${free} GB of disk space left. Free at least 2 GB."; else ok "Disk space: ${free} GB free"; fi
 power=$(pmset -g batt 2>/dev/null); level=$(echo "$power" | grep -Eo '[0-9]+%' | head -1 | tr -d %)
@@ -81,7 +83,7 @@ if ! curl -s -o /dev/null --max-time 2 "$URL"; then
   echo "Try the command once more. If it fails again, open the video in demo/backup/."; exit 1
 fi
 echo "READY: $URL"
-echo "Keys: 1 to 6 play a scene, R resets, F full screen, A acknowledge. Ctrl+C here stops the demo."
+echo "Keys: 1 to 5 switch test, U upload, R replay, F full screen. Ctrl+C here stops the demo."
 [ $OPEN = 1 ] && open "$URL"
 ( sleep 25   # is this Mac fast enough right now?
   curl -s --max-time 5 "$URL/api/system" | .venv/bin/python -c '

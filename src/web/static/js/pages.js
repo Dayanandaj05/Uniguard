@@ -21,7 +21,16 @@ async function load(id, title, path, build) {
   }
 }
 
-export const performance = () => load("screen-performance", "Performance", "/api/performance", (p) => [
+// The demo shows one short table; the full page is one click below it.
+const short = (row) => [row.category, row.set.split(/[,(:]/)[0].trim().replace(/^./, (c) => c.toUpperCase()),
+  row.clips ? `${row.clips} clips` : `${row.hours.toFixed(1)} hours`, percent(row, "recall"),
+  row.false_per_hour === undefined ? percent(row, "false_alarm_rate") : `${row.false_per_hour.toFixed(1)} an hour`];
+export const performance = () => load("screen-performance", "Performance", "/api/performance", (p) => (document.body.classList.contains("demo-mode") && !p.problem
+  ? [table(["Detection", "Tested on", "Amount", "Caught", "False alarms"], p.unseen.map(short)),
+    h("details", { class: "block" }, h("summary", {}, "Full results and limits"), ...full(p))]
+  : full(p)));
+
+const full = (p) => [
   h("p", { class: "note" }, "Offline results on recorded sets, for the models and thresholds in use. They are not measurements of this camera. Unless a section says otherwise, the sets had been used before these numbers were taken."),
   p.problem ? h("p", {}, p.problem) : null,
   (p.unseen || []).length ? h("div", { class: "block" },
@@ -47,7 +56,7 @@ export const performance = () => load("screen-performance", "Performance", "/api
     h("summary", {}, "What the three source papers report (their own protocols, not comparable)"),
     table(["Paper", "Dataset", "Reported"], p.papers.map((x) => [x.paper, x.dataset, x.reported]))),
   h("p", { class: "note" }, `Source file: ${p.source}`),
-]);
+];
 
 // Settings are named as in the config files; here they are read by a person.
 const NAMES = { fall_video: "falls, video model (decides)", fall: "falls, body-point model", close_after_s: "close after quiet (seconds)", watch_modules: "only watched, never an alarm",

@@ -1,6 +1,11 @@
 # UniGuard status
 Updated: 2026-12-29 (staff demo ready). Keep this short: newest results first; move finished items to DONE.
 
+DEMO REWORKED 29 DEC (branch `demo-live`; read `docs/build/DEMO_DAY.md`). Same start: `scripts/demo_day.sh`. Five tests that stay on until
+another is chosen, live upload (videos in `demo_videos/`, built by `scripts/make_demo_videos.py`), zones drawn on the picture, little text;
+the missed-fall scene is gone. Fixed: alerts, zones and people of the old scene could carry over into the next. No model or threshold
+changed. Live check: `scripts/demo_check.py` (`outputs/demo_day/check_run*.json`). NEXT: report and slides.
+
 STAFF DEMO 29 DEC (branch and tag `demo-day`; read `docs/build/DEMO_DAY.md`). Start: `scripts/demo_day.sh`. Six clips that trained no live
 model, scene buttons, reset. No model or threshold changed. Violence accuracy on the 300 CCTV clips: 92.0%, 86% caught, 2% false
 alarms (`outputs/mission/regression_scfd.json`). NEXT: report and slides.

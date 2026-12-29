@@ -1,18 +1,19 @@
 # Demo clips
 
-## Staff demo, 29 December (`scripts/demo_day.sh`, clips in demo/day/, not in git)
-Built by `scripts/make_demo_day_clips.py`; source files and checksums in `demo/day/sources.json`. No live model was trained
-on any of them. They were chosen after looking at what the system does with them, so they say nothing about accuracy.
-Two first choices were replaced after a rehearsal on 28 December: a bus fight that also raised a Critical fall alert, and two waving
-clips (persons 9 and 10) that did not alert every time.
+## Demo, 29 December (`scripts/demo_day.sh`; clips in demo/tests/ and demo_videos/, not in git)
+Built by `scripts/make_demo_videos.py`, which lists every source file; checksums in `demo/tests/sources.json`. No live model was
+trained on any of them. They were chosen after looking at what the system does with them, so they say nothing about accuracy.
+Four fight clips were tried and left out because they also raised a Critical fall alert, and one because the place was empty.
 
-| Scene | Source | Credit and terms |
+| Clips | Source | Credit and terms |
 |---|---|---|
-| 1 Normal | MEVA, school camera G638, 7 March 2018, 75 s | Kitware / IARPA; CC BY 4.0 |
-| 2 Violence | Surveillance Camera Fight Dataset, six clips of one street camera (nofi007, 008, fi085 to 088) | Akti et al. 2019; repository MIT, videos from YouTube |
-| 3 Fall, 6 Missed fall | GMDCSA24 subject 1 (acted), short clips joined | Alam et al.; CC BY 4.0 |
-| 4 Calling for help | KTH, person 24, third take, hand waving (acted) | Schuldt, Laptev, Caputo 2004; non-commercial use |
-| 5 Zone entry | CAVIAR TwoEnterShop1front, first 60 s | EC project IST 2001 37540; CC BY-SA |
+| tests/normal, normal_1 | MEVA, school camera G638, 7 March 2018 | Kitware / IARPA; CC BY 4.0 |
+| tests/violence, violence_1 to 3 | Surveillance Camera Fight Dataset, clips of one camera joined | Akti et al. 2019; repository MIT, videos from YouTube |
+| tests/fall, fall_1 to 3, normal_2 | GMDCSA24 subjects 1 and 4 (acted), short clips joined | Alam et al.; CC BY 4.0 |
+| tests/help, help_1, help_2 | KTH, persons 24, 16 and 20, hand waving (acted) | Schuldt, Laptev, Caputo 2004; non-commercial use |
+| tests/zone, zone_1, zone_2 | CAVIAR shopping centre, front camera | EC project IST 2001 37540; CC BY-SA |
+
+The older demo of the same day (tag `demo-day`) used demo/day/.
 
 ## Older demo clips (in demo/clips/, not in git)
 
@@ -32,5 +33,5 @@ seen clips 1, 5 and 6.
 ## Demo mode (`scripts/demo_mode.sh`, clips in demo/mode/, not in git)
 Eleven scenes played as a live camera; titles, credits and settings are in `demo/demo_mode.json`. Since the fall model
 changed on 27 December, two of them are its training data: "Fall in a coffee room" (Le2i) and "A fall, then lying still"
-(GMDCSA24 subject 2). The staff demo below uses other clips. CAVIAR lobby, GMDCSA24 subjects 1 and 4 and MNNIT are development sets; the fight is a UCF-Crime training video
+(GMDCSA24 subject 2). The staff demo above uses other clips. CAVIAR lobby, GMDCSA24 subjects 1 and 4 and MNNIT are development sets; the fight is a UCF-Crime training video
 that was used to train the suspicious-activity model (off). The scenes were chosen to show each function, so they say nothing about accuracy.

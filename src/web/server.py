@@ -24,6 +24,7 @@ from src.live import presets
 from src.common.reliability import violence_reliability
 from src.common.paths import redact_paths
 from src.web import data, overlay
+from src.live import demo_videos
 from src.web.jobs import Refused, ReviewJobs
 from src.rules.zones import CameraRules, load as load_rules, save as save_rules, validate
 
@@ -39,6 +40,10 @@ class Verdict(BaseModel):
 class Scene(BaseModel):
     scene: int = 0
     reset: bool = False
+
+
+class Area(BaseModel):
+    polygon: list[list[float]] | None = None
 
 
 class Operator:
@@ -173,14 +178,24 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
             return
 
     @app.get("/video.mjpg")
-    async def video(request: Request, skeleton: bool = False, heat: bool = False, blur: bool = False) -> StreamingResponse:
+    async def video(request: Request, skeleton: bool = False, heat: bool = False, blur: bool = False,
+                    fps: int = 12) -> StreamingResponse:
+        pause = 1 / min(max(fps, 1), 30)
+
         async def stream() -> AsyncIterator[bytes]:
+            shown = None
             while not await request.is_disconnected():
+                newest = op.engine.latest[0] if op.engine is not None and op.engine.latest is not None else None
+                if fps > 12 and newest is not None and newest == shown and op.engine.camera_state() not in ("OFFLINE", "STOPPED"):
+                    await asyncio.sleep(0.005)  # smooth playback: wait for the next picture, never send one twice
+                    continue
+                shown = newest
+                began = time.monotonic()
                 jpg = await asyncio.to_thread(op.frame, skeleton, heat, blur)
                 if jpg is None:
                     return  # no picture: the page shows that it is offline and asks again later
                 yield b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n%s\r\n" % (len(jpg), jpg)
-                await asyncio.sleep(1 / 12)
+                await asyncio.sleep(pause if fps <= 12 else max(0.0, pause - (time.monotonic() - began) - 0.004))
 
         return StreamingResponse(stream(), media_type="multipart/x-mixed-replace; boundary=frame")
 
@@ -281,6 +296,48 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
         except ValueError as err:
             raise HTTPException(409, str(err))
         return {"scene": body.scene}
+
+    @app.get("/api/demo/state")
+    def demo_state() -> dict[str, Any]:
+        """Demo mode only: the scene on screen and what it has raised."""
+        return op.status()
+
+    @app.post("/api/demo/videos")
+    def add_video(file: UploadFile = File(...)) -> dict[str, Any]:
+        """Demo mode only: play a video from this computer as if it were the camera."""
+        if op.engine is None or not getattr(op.engine.source, "stay", False):
+            raise HTTPException(409, "Videos can only be added in the demo.")
+        try:
+            video = demo_videos.save(file.filename or "video", file.file, op.store.folder / "uploads")
+        except demo_videos.Refused as err:
+            raise HTTPException(422, str(err))
+        items = op.engine.source.items
+        scene = next((n for n, i in enumerate(items) if i.get("key") == video.key), None)
+        if scene is None:
+            scene = op.engine.source.add(video.path, video.name, demo_videos.rules_for(video.key), video.repeat)
+            items[scene]["key"] = video.key
+        else:  # the same file again: play the one already there
+            video.path.unlink(missing_ok=True)
+        op.engine.jump(scene)
+        return {"scene": scene, "name": video.name, "seconds": video.seconds}
+
+    @app.put("/api/demo/zone")
+    def draw_zone(body: Area) -> dict[str, Any]:
+        """Demo mode only: mark an area of the video on screen (none: back to the video's own settings), and play it again."""
+        source = None if op.engine is None else op.engine.source
+        if source is None or not getattr(source, "stay", False) or source.playing is None:
+            raise HTTPException(409, "Zones can only be drawn here in the demo.")
+        item = source.items[source.playing]
+        own = item.setdefault("own_rules", item["camera_rules"])
+        try:
+            rules = own if body.polygon is None else demo_videos.with_zone(own, body.polygon)
+        except (ValueError, TypeError) as err:
+            raise HTTPException(422, str(err))
+        item["camera_rules"], item["drawn"] = rules, body.polygon is not None
+        if item.get("key"):
+            demo_videos.remember(item["key"], rules)
+        op.engine.jump(source.playing)
+        return {"zones": len(rules.zones)}
 
     @app.get("/api/performance")
     def performance() -> dict[str, Any]:
