@@ -1,4 +1,4 @@
-# UniGuard: what is being shown (show-1, 29 December)
+# UniGuard: what is being shown (show-2, 30 December)
 
 **Start:** `cd ~/unigaurd && ./show.sh` (Wi-Fi may be off). Stop: Ctrl+C. Back to building: `./resume.sh`.
 
@@ -39,7 +39,7 @@ reason and pictures.
 | Staggering | not built | no open labelled video |
 | Facial emotion | off | no better than chance |
 
-**New since show-1.** The body points behind a distress sign are lit in amber. For violence, each followed person is hidden
+**New in show-2.** The body points behind a distress sign are lit in amber. For violence, each followed person is hidden
 and the picture scored again: somebody is named only if that lowers the score clearly more than hiding other areas, otherwise
 "Could not tell who" (on 139 flagged validation fight clips it named somebody in 41). Every change to an incident is kept in a
 history that cannot be edited; "Export record" gives the alert with its limit, model, settings, evidence checksums and reviewer.

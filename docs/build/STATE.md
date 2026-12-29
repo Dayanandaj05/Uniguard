@@ -78,3 +78,8 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - 30 Dec 02:40: gate passed; `./show` is on tag show-1 (started once, five clips right). Cycle 1 done.
 - NEXT: cycle 2 (distress signs: hold time, plain reason, highlighted body points, look-alike tests; lock a set first), then
   cycle 3 with `outputs/cycles/occlusion/val_fights.jsonl` (145 fight clips already scored).
+- 30 Dec ~04:30: show-2 (cycles 2 and 3 first part: lit body points, look-alike tests, hiding test or "Could not tell who",
+  append-only history, checksums, reviewer, export). Gate: 350 tests, 15/15 clips, 15 min live with nothing late.
+- NEXT: cycle 4 (fewer misses: small or overlapping people, night, compression, getting up read as a fall, short fights),
+  measured on tuning or validation footage only, rule committed before each result. Left from cycle 2: a two-weak-signs
+  check on real video. Left from cycle 3: nothing required.
