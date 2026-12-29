@@ -88,3 +88,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   (log cache/cycles/gate_idle.log); promote as show-3 only if nothing is late. Trial-start a new show copy with
   `show/scripts/demo_day.sh --no-open` (it creates no PAUSE file); leave docs/build/PAUSE to Daya.
 - Cycle 4 step 1 running: scripts/hard_conditions.py (rule inside), results outputs/cycles/hard_conditions/summary.json.
+- 30 Dec ~05:30: cycle 4 check: no violence recall lost on dark/compressed/low-res validation clips. 13 awkward uploads all
+  end in an answer or a plain refusal (scripts/odd_videos.py; a 2 fps video used to hang, fixed). Still waiting: `gate_idle`
+  for show-3 (restart it if it is not listed by scripts/jobs.sh list).
