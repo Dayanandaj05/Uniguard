@@ -1,6 +1,6 @@
 // Incidents: the list on the left, the chosen incident with its evidence and review buttons beside it.
 import { api, clockTime, dayTime, h, person, toast } from "./dom.js";
-import { action, headline, score, who } from "./words.js";
+import { action, headline, pair, who, why } from "./words.js";
 
 const screen = () => document.getElementById("screen-incidents");
 const FILTERS = [
@@ -53,7 +53,8 @@ function figure(row, name, caption) {
 
 function happened(row) {
   const raised = row.peak_score === null ? "Alert raised by a rule."
-    : `Alert raised. Highest score ${score(row.peak_score)}${row.threshold === null ? "" : `, limit ${score(row.threshold)}`}.`;
+    : row.threshold === null ? "Alert raised."
+      : `Alert raised. Highest score ${pair(row.peak_score, row.threshold)[0]}, limit ${pair(row.peak_score, row.threshold)[1]}.`;
   const events = [[row.started, raised, row.level.toLowerCase()]];
   if (row.acknowledged_at) events.push([row.acknowledged_at, "Acknowledged."]);
   events.push([row.ended, row.status === "open" ? "Still going on." : `Last seen. ${state(row)}.`]);
@@ -77,7 +78,7 @@ function detailPane(row) {
         figure(row, "clip", "Clip from 5 seconds before to 5 seconds after the alert"),
         waiting ? h("button", { type: "button", onclick: () => draw() }, "Check again") : null,
         h("h3", {}, "Why it was flagged"),
-        h("p", {}, row.reason),
+        h("p", {}, why(row)),
         h("div", { class: "shots" }, figure(row, "key_frame", "Key moment"), figure(row, "person", "Person"),
           figure(row, "heatmap", "Where the violence model looked"))),
       h("div", { class: "i-side" },
@@ -95,6 +96,7 @@ function detailPane(row) {
           fact("Level", row.level),
           row.reliability ? fact("How reliable", row.reliability) : [],
           fact("Who", `${person(row.person)} (${row.attribution})`),
+          fact("Model reason", row.reason),
           fact("Started", dayTime(row.started)),
           fact("Telegram", row.notified || "No message"),
           fact("Model set", row.model_version),

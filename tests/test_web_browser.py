@@ -98,7 +98,7 @@ def test_a_long_list_of_tracker_ids_is_shortened(served: Served, page) -> None:
     n = served.add_incident(person="30,27,61,64,95")
     served.show("LIVE", "Critical", n)
     page.goto(served.url)
-    expect(page.locator("#state-sub")).to_contain_text("People 30, 27, 61 and others")
+    expect(page.locator("#state-sub")).to_contain_text("Several people")
 
 
 def test_two_tabs_see_the_same_thing(served: Served, page) -> None:

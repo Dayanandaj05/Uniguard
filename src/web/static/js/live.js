@@ -1,7 +1,7 @@
 // The Live screen: the picture, a one-minute timeline, and one panel that says what is happening.
 // The same screen serves a real camera and the demo, where recorded videos are chosen from a menu.
 import { api, clockTime, h, svg, toast } from "./dom.js";
-import { NOT_WATCHING, action, headline, score, who } from "./words.js";
+import { NOT_WATCHING, action, headline, shortName, who, why } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
 const RANK = { Normal: 0, Watch: 1, Potential: 2, Critical: 3 };
@@ -24,6 +24,8 @@ let shown = "";                      // what the side panel holds, so it is not 
 let menu = "";
 let announced = null;
 let main = null;                     // the incident the panel is about
+let sceneShown = null;               // demo: which video the timeline belongs to, and since when
+let sceneAt = 0;
 
 export const isDemo = () => Boolean(status?.stay);
 const active = () => (wanted === null ? status?.scene_index : wanted);
@@ -219,6 +221,8 @@ function alerts() {
 }
 
 function seconds(row) {
+  const said = /for (\d+) seconds/.exec(row.reason || "");   // a sign's own time: the panel and the reason must agree
+  if (said) return Number(said[1]);
   if (!row.started || !row.ended) return 0;
   return Math.round((new Date(row.ended) - new Date(row.started)) / 1000);
 }
@@ -232,15 +236,16 @@ function panel(found) {
   if (wanted !== null) return ["plain", "Starting", "First answer in a few seconds"];
   if (found.length) {
     const top = found.find((r) => r.level === "Critical") || found[0];
-    const names = [...new Set(found.map(headline))];
+    const names = [...new Set(found.map(shortName))];
     const length = seconds(top);
     const sub = [who(top.person), length >= 1 ? `for ${length} seconds` : ""].filter(Boolean).join(", ");
-    return [top.level === "Critical" ? "critical" : "potential", names.join(" and "),
+    return [top.level === "Critical" ? "critical" : "potential", names.join(" + "),
       state === "DELAYED" ? `${sub}. Decisions are late.` : sub];
   }
   if (state === "LIVE") {
     const n = status.people ?? 0;
-    const view = `${n === 0 ? "Nobody" : n === 1 ? "1 person" : `${n} people`} in view`;
+    // "nobody" would claim too much: small or hidden people are sometimes not found
+    const view = n === 0 ? "No person detected" : `${n === 1 ? "1 person" : `${n} people`} in view`;
     return ["ok", "No alerts", view];
   }
   if (state === "STARTING") return ["plain", "Starting", "First answer in a few seconds"];
@@ -270,10 +275,9 @@ function explain(found) {
     h("h2", {}, "Why it was flagged"),
     pictures.length ? h("div", { class: `shots n${pictures.length}` }, pictures.map(([name, caption]) =>
       h("figure", {}, h("img", { src: `/api/incidents/${main.id}/file/${name}`, alt: caption }), h("figcaption", {}, caption))))
-      : h("p", { class: "muted" }, "The pictures are being saved."),
-    h("p", {}, main.reason),
-    main.peak_score !== null && main.threshold !== null
-      ? h("p", { class: "num muted" }, `Score ${score(main.peak_score)}, limit ${score(main.threshold)}`) : null,
+      : h("div", { class: "shots n1" }, h("figure", {}, h("img", { src: `/api/camera/frame.jpg?alert=${main.id}`, alt: "Camera picture" }),
+        h("figcaption", {}, "Camera picture. The clip is being saved."))),
+    h("p", {}, why(main)),
     h("p", {}, action(main)),
     h("p", {}, h("a", { href: `#incident/${main.id}` }, "Open incident"))];
 }
@@ -398,10 +402,15 @@ export function update(message, sound) {
     if (wanted !== null && status.scene_index === wanted && settled && (status.scene_s ?? 99) < 4) wanted = null;
     else if (wanted !== null && performance.now() - wantedAt > 5000) wanted = null;
   }
+  if (isDemo() && status.scene_index !== sceneShown) {
+    sceneShown = status.scene_index;
+    sceneAt = performance.now();
+  }
+  const age = isDemo() ? (performance.now() - sceneAt) / 1000 : 60;
   announce(isDemo() ? alerts() : message.recent.filter((r) => r.status === "open" && RANK[r.level] >= 2), sound);
   setPicture(status.state);
   render();
-  drawTimeline(wanted === null ? message.history : [], message.thresholds, status.state);
+  drawTimeline(wanted === null ? message.history.filter((p) => p.ago <= Math.min(age, 61)) : [], message.thresholds, status.state);
 }
 
 export function disconnected() {

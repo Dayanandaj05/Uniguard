@@ -47,13 +47,40 @@ export const NOT_WATCHING = {
   "NO CAMERA": ["off", "No camera connected", "You can still review recordings. Start UniGuard with a source to watch live."],
 };
 
-// Scores are shown from 0 to 100, rounded down: a score just under 1 must not read as certain.
-export const score = (v) => Math.floor(v * 100);
-
 export function who(ids) {
   const list = String(ids || "").split(",").filter((t) => t && t !== "None");
   if (!list.length) return "Could not tell who";
   if (list.length === 1) return `Person ${list[0]}`;
-  if (list.length > 3) return `People ${list.slice(0, 3).join(", ")} and others`;
+  if (list.length > 3) return "Several people";   // tracker numbers change in a long incident: a list of them helps nobody
   return `People ${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
 }
+
+// One plain sentence for why. The stored reason (with model names) stays in the incident record.
+export function why(incident) {
+  if (incident.module === "Violence" && incident.peak_score !== null && incident.threshold !== null) {
+    const [seen, limit] = pair(incident.peak_score, incident.threshold);
+    return `The violence score reached ${seen} out of 100. The alert limit is ${limit}.`;
+  }
+  if (incident.category === "fall" && incident.peak_score !== null) {
+    const name = incident.person && incident.person !== "None" ? who(incident.person) : "Someone";
+    return `${name} appears to have fallen. The fall score reached ${Math.floor(incident.peak_score * 100)} out of 100.`;
+  }
+  const text = String(incident.reason || "").replace(/\bID (\d+)/g, "Person $1").replace(/ the zone 'zone'/, " the marked zone");
+  return text.charAt(0).toUpperCase() + text.slice(1).replace(/([^.])$/, "$1.");
+}
+
+// Two scores out of 100, with as many decimals as it takes to show which is larger.
+export function pair(a, b) {
+  for (const digits of [0, 1, 2]) {
+    const f = 10 ** digits;
+    const out = [a, b].map((v) => (Math.floor(v * 100 * f) / f).toFixed(digits));
+    if (out[0] !== out[1] || a === b) return out;
+  }
+  return [(100 * a).toFixed(2), (100 * b).toFixed(2)];
+}
+
+// The big word on the Live screen: short enough to read across a room.
+const SHORT = { "Calling for help": "Calling for help", "Person down, not moving": "Person down", "Protective posture": "Hands over face",
+  "hands covering face": "Hands over face", "lying down": "Lying down", "raising hands": "Hands raised", crouching: "Crouching" };
+const SHORT_RULES = { "Zone entry": "Zone entry", "Loitering": "Staying too long", "After hours": "After hours" };
+export const shortName = (incident) => SHORT_RULES[incident.module] || SHORT[incident.category] || headline(incident);

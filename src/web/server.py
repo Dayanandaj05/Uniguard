@@ -107,9 +107,10 @@ class Operator:
         img = overlay.draw(picture, dict(engine.latest_people), flagged, skeleton, faces, heatmap, boxes=boxes)
         for zone in engine.rules.rules.zones if zones else []:
             points = np.array([[x * img.shape[1], y * img.shape[0]] for x, y in zone.polygon], np.int32)
-            cv2.polylines(img, [points], True, (255, 180, 125), 1, cv2.LINE_AA)
-            cv2.putText(img, zone.name, tuple(points[0] + (3, -4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
-                        (255, 180, 125), 1, cv2.LINE_AA)
+            cv2.polylines(img, [points], True, (240, 240, 240), 1, cv2.LINE_AA)
+            if zone.name != "zone":  # an unnamed zone needs no label
+                cv2.putText(img, zone.name, tuple(points[0] + (3, -4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
+                            (240, 240, 240), 1, cv2.LINE_AA)
         if img.shape[1] > 1280:
             img = cv2.resize(img, (1280, round(img.shape[0] * 1280 / img.shape[1])))
         ok, jpg = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 80])
