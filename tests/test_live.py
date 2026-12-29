@@ -362,3 +362,22 @@ def test_opening_windows_start_at_the_beginning_and_do_not_move_the_grid() -> No
     assert [(round(a, 2), round(b, 2)) for a, b in got] == [(0, 2), (0, 3), (0, 5), (2.5, 7.5), (5, 10)]
     clock.reset()
     assert [w for n in range(61) for w in clock.push(n / 30)] == [(0.0, 2.0)]  # again after a gap
+
+
+def test_a_very_slow_video_still_gives_enough_pictures_for_a_decision(tmp_path: Path) -> None:
+    import cv2
+
+    from src.live.sources import FileSource
+
+    path = tmp_path / "slow.mp4"
+    out = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 2.0, (64, 48))
+    for n in range(6):
+        out.write(np.full((48, 64, 3), 30 * n, np.uint8))
+    out.release()
+    source = FileSource(path, speed=0.0)
+    assert source.open()
+    got = []
+    while (item := source.read()) is not None:
+        got.append(item)
+    assert len(got) == 24 and [round(ts, 3) for _, ts in got[:3]] == [0.0, 0.125, 0.25]  # 3 seconds at 8 a second
+    assert np.array_equal(got[0][0], got[3][0]) and not np.array_equal(got[3][0], got[4][0])

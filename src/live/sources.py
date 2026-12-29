@@ -6,6 +6,7 @@ arrival time; a file's are its own frame times, delivered no faster than real ti
 """
 from __future__ import annotations
 
+import math
 import re
 import time
 from pathlib import Path
@@ -71,6 +72,9 @@ class CaptureSource(Source):
             self.cap = None
 
 
+MIN_FPS = 8.0
+
+
 class FileSource(Source):
     """A video file played as if it were a camera."""
 
@@ -84,25 +88,33 @@ class FileSource(Source):
         self.fps = 30.0
         self.count = 0  # frames delivered so far, over all loops
         self.started: float | None = None
+        self.each, self._left, self._frame = 1, 0, None  # very slow videos show each picture more than once
 
     def open(self) -> bool:
         self.close()
         self.cap = cv2.VideoCapture(str(self.path))
         if not self.cap.isOpened():
             return False
-        self.fps = float(self.cap.get(cv2.CAP_PROP_FPS)) or 30.0
+        native = float(self.cap.get(cv2.CAP_PROP_FPS)) or 30.0
+        # one decision needs 16 pictures in 5 seconds; below 8 a second each picture is delivered again
+        self.each, self._left = max(1, math.ceil(MIN_FPS / native - 1e-6)), 0
+        self.fps = native * self.each
         return True
 
     def read(self) -> Frame | None:
         if self.cap is None:
             return None
-        ok, frame = self.cap.read()
-        if not ok:
-            if not (self.loop and self.count and self.open()):
-                return None
+        if self._left:
+            frame, self._left = self._frame, self._left - 1
+        else:
             ok, frame = self.cap.read()
             if not ok:
-                return None
+                if not (self.loop and self.count and self.open()):
+                    return None
+                ok, frame = self.cap.read()
+                if not ok:
+                    return None
+            self._frame, self._left = frame, self.each - 1
         ts = self.count / self.fps
         self.count += 1
         if self.speed > 0:  # deliver each frame when a camera would have
