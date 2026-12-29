@@ -42,3 +42,7 @@ reason and pictures.
 **Known limits.** Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
 tested on your own camera. Telegram is a practice mode. Person numbers can change when someone is lost and found again.
 Decisions are made every 2.5 s, not every second: one decision costs about 0.9 s on this Mac.
+
+**Checks passed before promotion (29-30 Dec).** 334 tests; five clips from 3 cold starts, 15 of 15 right; 2 hours live without
+falling behind (1.0 s a decision, 95% within 1.6 s); no new false alerts at 160 stream starts on normal footage; both themes at
+1280x720 and 1920x1080.
