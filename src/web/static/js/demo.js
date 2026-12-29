@@ -5,11 +5,11 @@ const $ = (id) => document.getElementById(id);
 const FIRST_DECISION_S = 5;      // one decision needs this much video
 const KIND = {                   // test name -> which incidents belong to it, and its live score
   Violence: { is: (r) => r.module === "Violence", score: "violence", limit: "violence_potential", word: "Violence" },
-  Fall: { is: (r) => r.module === "Distress" && ["fall", "lying down"].includes(r.category), score: "fall", limit: "fall", word: "Fall" },
+  Fall: { is: (r) => r.module === "Distress" && r.category === "fall", score: "fall", limit: "fall", word: "Fall" },
   "Calling for help": { is: (r) => r.category === "Calling for help", word: "Calling for help" },
   "Zone entry": { is: (r) => r.module === "Zone entry", word: "Zone entry" },
 };
-const OTHER = { "Person down, not moving": "Person down", "Protective posture": "Hands over face", "hands covering face": "Hands over face" };
+const OTHER = { "lying down": "Lying down", "Person down, not moving": "Person down", "Protective posture": "Hands over face", "hands covering face": "Hands over face" };
 const NAMES = Object.keys(KIND);
 let status = null;
 let wanted = null;               // the test just chosen: shown at once, before the server confirms it

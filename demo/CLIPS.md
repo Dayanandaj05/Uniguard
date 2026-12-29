@@ -11,6 +11,7 @@ Four fight clips were tried and left out because they also raised a Critical fal
 | tests/violence, violence_1 to 3 | Surveillance Camera Fight Dataset, clips of one camera joined | Akti et al. 2019; repository MIT, videos from YouTube |
 | tests/fall, fall_1 to 3, normal_2 | GMDCSA24 subjects 1 and 4 (acted), short clips joined | Alam et al.; CC BY 4.0 |
 | tests/help, help_1, help_2 | KTH, persons 24, 16 and 20, hand waving (acted) | Schuldt, Laptev, Caputo 2004; non-commercial use |
+| down_1, down_2 | HuMoLs, videos 1 and 32, person lying still on a sofa | University of Edinburgh DataShare 10283/8851; free use, citation asked |
 | tests/zone, zone_1, zone_2 | CAVIAR shopping centre, front camera | EC project IST 2001 37540; CC BY-SA |
 
 The older demo of the same day (tag `demo-day`) used demo/day/.

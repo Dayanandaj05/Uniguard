@@ -45,6 +45,8 @@ CLIPS: dict[str, tuple[int, int, int, list[Part]]] = {
     "demo_videos/fall_3.mp4": (1280, 720, 30, home("s1_normal_08", "s1_fall_03", "s1_normal_07")),
     "demo_videos/help_1.mp4": (640, 480, 25, [(f"{KTH}/person16_handwaving_d1_uncomp.avi", 0, None)]),
     "demo_videos/help_2.mp4": (640, 480, 25, [(f"{KTH}/person20_handwaving_d3_uncomp.avi", 0, None)]),
+    "demo_videos/down_1.mp4": (1280, 720, 30, [("cache/distress_sprint/raw/humols_short/1.mp4", 0, None)]),
+    "demo_videos/down_2.mp4": (640, 480, 25, [("cache/distress_sprint/raw/humols_short/32.mp4", 0, None)]),
     "demo_videos/zone_1.mp4": (768, 576, 25, [(f"{SHOP}/TwoEnterShop3front.mpg", 4, 28)]),
     "demo_videos/zone_2.mp4": (768, 576, 25, [(f"{SHOP}/OneStopEnter1front.mpg", 7, 25)]),
     "demo_videos/normal_1.mp4": (1280, 720, 30, [(f"{MEVA}/2018-03-07.17-35-00.17-40-00.school.G638.r13.mp4", 200, 40)]),

@@ -13,7 +13,7 @@ import uuid
 import urllib.request
 from pathlib import Path
 
-EXPECT = {"normal": None, "violence": "Violence", "fall": "fall", "help": "Calling for help", "zone": "Zone entry"}
+EXPECT = {"normal": None, "violence": "Violence", "fall": "fall", "help": "Calling for help", "down": "lying down", "zone": "Zone entry"}
 TESTS = ["normal", "violence", "fall", "help", "zone"]
 
 
