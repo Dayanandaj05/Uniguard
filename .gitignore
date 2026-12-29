@@ -36,3 +36,7 @@ demo/backup/
 # demo clips built locally (scripts/make_demo_videos.py)
 demo/tests
 demo_videos
+
+# the version being shown (a git worktree), and the pause marker
+show/
+docs/build/PAUSE

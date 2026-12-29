@@ -59,3 +59,9 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 
 ## Staff demo (28-29 Dec), branch `demo-day`
 - `scripts/demo_day.sh`, `demo/demo_day.json`, `docs/build/DEMO_DAY.md`. Nothing is left to run once the tag `demo-day` exists.
+
+## Cycles (docs/build/CYCLES.md), started 29 Dec 19:03, branch `cycles`
+- Setup 1-3 done: branch = tag demo-day + the 29 Dec demo rework (demo-live, fast-forward). `./show` = worktree on tag demo-day.
+  `./show.sh`, `./pause.sh`, `./resume.sh`; background jobs only through `scripts/jobs.sh start NAME cmd` (so pause can suspend them).
+- Note: `demo-day` is both a branch and a tag; write `refs/tags/demo-day`.
+- NEXT: setup 4 (distress sign list), setup 5 (Stitch screens in docs/ui/stitch), then cycle 1.
