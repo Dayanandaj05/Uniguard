@@ -565,10 +565,12 @@ class Engine:
                 height, width = item.job.frames[0][1].shape[:2]
                 item.heat = self._fit(person_heat(person, item.times, (height, width)))
             elif item.alert["module"] == "Violence":
+                # who first: it is what the guard is waiting for, and the heatmap is the slower of the two
+                self._who(item, self.models.violence_picks(len(item.job.frames)))
+                self.store.update(item.incident, who=item.alert["who"])
                 picks, cams = self.models.heat([f for _, f in item.job.frames])
                 item.heat = Heat(np.asarray([item.job.frames[p][0] for p in picks]), cams)
                 self.live_heat = (item.job.end, cams.max(0).astype(np.float32))
-                self._who(item, picks)
         finally:  # evidence is saved even when the heatmap fails
             self.timings["explain"].append(time.perf_counter() - began)
             self._queue_save(item)

@@ -86,6 +86,9 @@ class Models:
         time.sleep(self.sleep)
         return self.score, None
 
+    def violence_picks(self, count):
+        return range(count)
+
     def heat(self, frames):
         return np.arange(2), np.zeros((2, 90, 160), np.float32)
 

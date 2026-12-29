@@ -133,6 +133,14 @@ class LiveModels:
 
             return score(self._violence, *self._cata_input(frames))
 
+    def violence_picks(self, count: int) -> "Sequence[int]":
+        """Which of a window's frames the violence model looks at."""
+        if self.kind == "videomae":
+            from src.experts.violence_videomae import window_indices
+
+            return window_indices(count)
+        return sample_indices(count)
+
     def heat(self, frames: Sequence[np.ndarray]) -> "tuple[np.ndarray, np.ndarray]":
         """(frame positions, heatmaps) of where the violence model looked."""
         with self._violence_lock:

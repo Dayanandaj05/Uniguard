@@ -344,7 +344,7 @@ function renderSide() {
 
   const recent = last?.recent || [];
   const key = JSON.stringify([kind, status.state, status.level, wanted, status.unknown_people, Math.round(status.frame_age_s || 0),
-    found.map((r) => [r.id, r.level, r.reason, r.review, r.acknowledged_at, r.peak_score, Object.keys(r.evidence)]),
+    found.map((r) => [r.id, r.level, r.reason, r.review, r.acknowledged_at, r.peak_score, Object.keys(r.evidence), r.who?.named]),
     recent.map((r) => [r.id, r.level, Object.keys(r.evidence)])]);
   if (key === shown) return;
   shown = key;
