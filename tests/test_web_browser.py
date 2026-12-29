@@ -1,7 +1,6 @@
 """Every control of the operator screens, driven in a real headless browser against the stand-in camera."""
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
@@ -43,19 +42,23 @@ def page(browser):
     context.close()
 
 
-def test_status_band_follows_the_camera_and_never_shows_normal_when_offline(served: Served, page) -> None:
+def test_state_panel_follows_the_camera_and_never_says_no_alerts_when_offline(served: Served, page) -> None:
     page.goto(served.url)
-    title, band = page.locator("#band-title"), page.locator("#band")
-    expect(title).to_have_text("Nothing detected")
+    title, panel = page.locator("#state-title"), page.locator("#state")
+    expect(title).to_have_text("No alerts")
+    expect(panel).to_have_attribute("data-kind", "ok")
     n = served.add_incident()
     served.show("LIVE", "Critical", n)
-    expect(title).to_have_text("Violence on Camera 1")
-    expect(band).to_have_class(re.compile("critical"))
+    expect(title).to_have_text("Violence")
+    expect(panel).to_have_attribute("data-kind", "critical")
+    expect(page.locator("#state-sub")).to_contain_text("People 27 and 30, for 7 seconds")
+    served.show("LIVE", "Potential", served.add_incident("Violence", "Potential"))
+    expect(panel).to_have_attribute("data-kind", "potential")
     for state, text in (("OFFLINE", "Camera offline"), ("FROZEN", "Picture frozen"), ("BLACK", "Picture is black"),
                         ("STARTING", "Starting"), ("ENDED", "Recording ended")):
         served.show(state, "Normal")
         expect(title).to_have_text(text)
-        expect(band).not_to_have_class(re.compile(r"\bok\b"))
+        expect(panel).not_to_have_attribute("data-kind", "ok")
     served.show("OFFLINE")
     expect(page.locator("#live")).to_be_hidden()
     assert not page.errors
@@ -63,30 +66,31 @@ def test_status_band_follows_the_camera_and_never_shows_normal_when_offline(serv
 
 def test_disconnect_then_reconnect(served: Served, page) -> None:
     page.goto(served.url)
-    expect(page.locator("#band-title")).to_have_text("Nothing detected")
+    expect(page.locator("#state-title")).to_have_text("No alerts")
     served.stop()
-    expect(page.locator("#band-title")).to_have_text("No connection to UniGuard", timeout=8000)
+    expect(page.locator("#state-title")).to_have_text("No connection to UniGuard", timeout=8000)
     expect(page.locator("#link")).to_have_text("Disconnected")
     expect(page.locator("#live")).to_be_hidden()
     served.start()
-    expect(page.locator("#band-title")).to_have_text("Nothing detected", timeout=8000)
+    expect(page.locator("#state-title")).to_have_text("No alerts", timeout=8000)
 
 
-def test_acknowledge_by_button_key_double_click_and_refresh(served: Served, page) -> None:
+def test_confirm_false_alarm_and_acknowledge_key(served: Served, page) -> None:
     n = served.add_incident()
     served.show("LIVE", "Critical", n)
     page.goto(served.url)
-    page.locator("#ack").dblclick()
-    expect(page.locator("#ack")).to_have_text("Acknowledged")
-    first = served.store.get(n)["acknowledged_at"]
-    page.reload()
-    expect(page.locator("#ack")).to_be_disabled()
-    assert served.store.get(n)["acknowledged_at"] == first
+    page.locator("#confirm").dblclick()
+    expect(page.locator("#confirm")).to_have_text("Confirmed")
+    assert served.store.get(n)["review"] == "confirmed"
+    expect(page.locator("#false")).to_have_attribute("aria-pressed", "false")
+    page.locator("#false").click()
+    expect(page.locator("#false")).to_have_text("Marked false")
+    assert served.store.get(n)["review"] == "false alarm"
     m = served.add_incident("Distress", "Critical", "fall")
     served.show("LIVE", "Critical", m)
-    expect(page.locator("#ack")).to_have_text("Acknowledge (A)")
+    expect(page.locator("#state-title")).to_have_text("Possible fall")
     page.keyboard.press("a")
-    expect(page.locator("#ack")).to_have_text("Acknowledged")
+    expect(page.locator("#toast")).to_contain_text("Acknowledged")
     assert served.store.get(m)["acknowledged_at"] and not page.errors
 
 
@@ -94,7 +98,7 @@ def test_a_long_list_of_tracker_ids_is_shortened(served: Served, page) -> None:
     n = served.add_incident(person="30,27,61,64,95")
     served.show("LIVE", "Critical", n)
     page.goto(served.url)
-    expect(page.locator("#current")).to_contain_text("ID 30, 27, 61 and 2 more tracker IDs")
+    expect(page.locator("#state-sub")).to_contain_text("People 30, 27, 61 and others")
 
 
 def test_two_tabs_see_the_same_thing(served: Served, page) -> None:
@@ -103,21 +107,24 @@ def test_two_tabs_see_the_same_thing(served: Served, page) -> None:
     served.show("LIVE", "Critical", n)
     page.goto(served.url)
     other.goto(served.url)
-    page.locator("#ack").click()
-    expect(other.locator("#ack")).to_have_text("Acknowledged")
+    page.locator("#confirm").click()
+    expect(other.locator("#confirm")).to_have_text("Confirmed")
 
 
 def test_header_controls_and_layer_toggles_are_remembered(served: Served, page) -> None:
     page.goto(served.url)
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
     page.locator("#theme").click()
     page.locator("#sound").click()
-    page.locator("#t-skeleton").check()
-    page.locator("#t-blur").check()
-    expect(page.locator("#live")).to_have_attribute("src", re.compile("skeleton=1.*blur=1"))
+    page.locator("#t-skeleton").click()
+    page.locator("#t-blur").click()
+    page.locator("#t-boxes").click()
+    expect(page.locator("#live")).to_have_attribute("src", re.compile("boxes=0.*skeleton=1.*blur=1"))
     page.reload()
-    expect(page.locator("html")).to_have_attribute("data-theme", "light")
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
     expect(page.locator("#sound")).to_have_text("Sound on")
-    expect(page.locator("#t-skeleton")).to_be_checked()
+    expect(page.locator("#t-skeleton")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#t-boxes")).to_have_attribute("aria-pressed", "false")
     page.keyboard.press("m")
     expect(page.locator("#sound")).to_have_text("Sound off")
     page.locator("#full").click()
@@ -127,50 +134,47 @@ def test_header_controls_and_layer_toggles_are_remembered(served: Served, page) 
     assert not page.errors
 
 
+def test_pause_holds_the_picture_and_alerts_still_arrive(served: Served, page) -> None:
+    page.goto(served.url)
+    expect(page.locator("#live")).not_to_have_js_property("naturalWidth", 0)
+    page.locator("#pause").click()
+    expect(page.locator("#paused")).to_be_visible()
+    expect(page.locator("#live")).to_be_hidden()
+    served.show("LIVE", "Critical", served.add_incident())
+    expect(page.locator("#state-title")).to_have_text("Violence")
+    page.locator("#pause").click()
+    expect(page.locator("#live")).to_be_visible()
+    assert not page.errors
+
+
 def test_navigation_filters_and_review_of_an_incident(served: Served, page) -> None:
     served.add_incident("Distress", "Critical", "fall")
     n = served.add_incident()
     page.goto(served.url)
-    for name, heading in (("Incidents", "Incidents"), ("Performance", "Performance"), ("System", "System"),
-                          ("Review recording", "Review a recording")):
+    for name, heading in (("Incidents", "Incidents"), ("System", "System"), ("Review recording", "Review a recording")):
         page.get_by_role("link", name=name, exact=True).click()
-        expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+        expect(page.get_by_role("heading", name=heading, exact=True)).to_be_attached()
     assert "null" not in page.locator("main").inner_text()
-    page.get_by_role("link", name="Performance").click()
-    expect(page.locator("#screen-performance")).to_contain_text("96.5%")
-    assert "null" not in page.locator("#screen-performance").inner_text()
+    expect(page.get_by_role("link", name="Performance")).to_have_count(0)
     page.get_by_role("link", name="Incidents").click()
-    rows = page.locator("table.rows tbody tr")
+    rows = page.locator(".i-list li")
     expect(rows).to_have_count(2)
-    page.locator("#f-module").select_option("Violence")
+    page.locator("#filter").select_option("module:Violence")
     expect(rows).to_have_count(1)
-    page.locator("#f-review").select_option("confirmed")
+    page.locator("#filter").select_option("review:confirmed")
     expect(page.locator("#screen-incidents")).to_contain_text("No incident matches")
-    page.locator("#f-review").select_option("")
-    page.locator("#f-level").select_option("Critical")
-    rows.get_by_role("link").click()
+    page.locator("#filter").select_option("level:Critical")
+    rows.first.get_by_role("link").click()
     page.get_by_role("button", name="False alarm").dblclick()
     expect(page.get_by_role("button", name="False alarm")).to_have_attribute("aria-pressed", "true")
     assert served.store.get(n)["review"] == "false alarm"
     page.get_by_role("button", name="Confirm").click()
     expect(page.get_by_role("button", name="Confirm")).to_have_attribute("aria-pressed", "true")
-    page.reload()
-    expect(page.locator("#screen-incidents")).to_contain_text("Confirm")
+    with page.expect_download() as got:
+        page.get_by_role("link", name="Export record").click()
+    assert got.value.suggested_filename == f"incident-{n}.json"
     page.goto(f"{served.url}/#incident/999")
     expect(page.locator("#screen-incidents")).to_contain_text("There is no incident")
-
-
-def test_every_figure_on_the_performance_screen_comes_from_the_results_file(served: Served, page) -> None:
-    source = json.loads((Path(__file__).resolve().parents[1] / "configs" / "demo_results_new.json").read_text())
-    measured = {f"{100 * r[k]:.1f}%" for r in source["rows"] for k in ("recall", "false_alarm_rate", "accuracy")
-                if isinstance(r.get(k), (int, float))}
-    page.goto(f"{served.url}/#performance")
-    shown = page.locator("#screen-performance .figures strong")
-    expect(shown.first).to_be_visible()
-    assert len(shown.all_inner_texts()) == 6 and set(shown.all_inner_texts()) <= measured  # violence and falls; suspicious activity is off
-    live = json.loads((Path(__file__).resolve().parents[1] / "docs" / "build" / "fall_stage6.json").read_text())["live"]
-    expect(page.locator(".as-live")).to_contain_text(f"catches {100 * live['cauca']['recall']:.1f}%")
-    expect(page.locator(".as-live")).to_contain_text(f"on {100 * live['cauca']['false_alarm_rate']:.1f}% of normal")
 
 
 def test_review_upload_progress_cancel_and_bad_files(tmp_path: Path, page) -> None:

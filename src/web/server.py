@@ -53,6 +53,7 @@ class Operator:
                  model_name: str, violence_name: str) -> None:
         self.engine, self.store, self.jobs, self.cfg = engine, store, jobs, cfg
         self.thresholds, self.model_name, self.violence_name = thresholds, model_name, violence_name
+        self._frame_seen: tuple[float | None, float] = (None, 0.0)  # newest frame stamp, and when it was first seen
 
     def camera_busy(self) -> bool:
         return self.engine is not None and self.engine.camera_state() not in ("ENDED", "STOPPED")
@@ -72,21 +73,28 @@ class Operator:
     def snapshot(self) -> dict[str, Any]:
         """One message for the Monitor screen."""
         status = self.status()
+        now = time.monotonic()
+        if self.engine is not None:
+            stamp = None if self.engine.latest is None else self.engine.latest[0]
+            if stamp != self._frame_seen[0]:
+                self._frame_seen = (stamp, now)
+            status["people"] = len(self.engine.latest_people)
+            status["frame_age_s"] = None if stamp is None else round(now - self._frame_seen[1], 1)
         current = status.get("current_incident")
         history = [] if self.engine is None else list(self.engine.history)
-        newest = history[-1]["wall"] if history else 0.0
         return {"server_time": time.strftime("%H:%M:%S"), "status": status,
                 "current": None if current is None else self.store.get(current),
                 "recent": self.store.recent(8),
                 "open": [] if self.engine is None else status.get("open_incidents", []),
-                "history": [{"ago": round(newest - h["wall"], 1), "violence": h["violence"], "fall": h["fall"],
-                             "suspicious": h["suspicious"]} for h in history if newest - h["wall"] <= 300],
+                "history": [{"ago": round(now - h["wall"], 1), "violence": h["violence"], "fall": h["fall"],
+                             "suspicious": h["suspicious"], "help": h.get("help", 0.0)}
+                            for h in history if now - h["wall"] <= 75],  # the screen shows one minute
                 "thresholds": {k: v for k, v in (self.thresholds | {"fall": self.thresholds.get("fall_video", self.thresholds.get("fall"))}).items()
                                if k != "suspicious" or self.suspicious() != "off"},
                 "review_job": None if self.jobs.running() is None
                 else self.jobs.running().view()}
 
-    def frame(self, skeleton: bool, heat: bool, faces: bool) -> bytes | None:
+    def frame(self, skeleton: bool, heat: bool, faces: bool, boxes: bool = True, zones: bool = True) -> bytes | None:
         """The current picture as JPEG, or None when there is no live picture to show."""
         engine = self.engine
         if engine is None or engine.latest is None or engine.camera_state() in ("OFFLINE", "STOPPED"):
@@ -96,8 +104,8 @@ class Operator:
         heatmap = None
         if heat and engine.live_heat is not None and ts - engine.live_heat[0] <= 10.0:
             heatmap = engine.live_heat[1]
-        img = overlay.draw(picture, dict(engine.latest_people), flagged, skeleton, faces, heatmap)
-        for zone in engine.rules.rules.zones:
+        img = overlay.draw(picture, dict(engine.latest_people), flagged, skeleton, faces, heatmap, boxes=boxes)
+        for zone in engine.rules.rules.zones if zones else []:
             points = np.array([[x * img.shape[1], y * img.shape[0]] for x, y in zone.polygon], np.int32)
             cv2.polylines(img, [points], True, (255, 180, 125), 1, cv2.LINE_AA)
             cv2.putText(img, zone.name, tuple(points[0] + (3, -4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
@@ -179,7 +187,7 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
 
     @app.get("/video.mjpg")
     async def video(request: Request, skeleton: bool = False, heat: bool = False, blur: bool = False,
-                    fps: int = 12) -> StreamingResponse:
+                    fps: int = 12, boxes: bool = True, zones: bool = True) -> StreamingResponse:
         pause = 1 / min(max(fps, 1), 30)
 
         async def stream() -> AsyncIterator[bytes]:
@@ -191,7 +199,7 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
                     continue
                 shown = newest
                 began = time.monotonic()
-                jpg = await asyncio.to_thread(op.frame, skeleton, heat, blur)
+                jpg = await asyncio.to_thread(op.frame, skeleton, heat, blur, boxes, zones)
                 if jpg is None:
                     return  # no picture: the page shows that it is offline and asks again later
                 yield b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n%s\r\n" % (len(jpg), jpg)

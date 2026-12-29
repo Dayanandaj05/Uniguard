@@ -40,7 +40,7 @@ def blur(frame: np.ndarray, region: tuple[int, int, int, int]) -> None:
 
 
 def draw(frame: np.ndarray, people: Mapping[str, tuple], flagged: Mapping[str, str], skeleton: bool = False,
-         faces: bool = False, heat: np.ndarray | None = None, conf: float = 0.3) -> np.ndarray:
+         faces: bool = False, heat: np.ndarray | None = None, conf: float = 0.3, boxes: bool = True) -> np.ndarray:
     """A copy of `frame` with the overlays. `flagged` maps a track id to the level it is named in."""
     img = frame.copy()
     if faces:  # first, so that nothing drawn later is blurred
@@ -56,12 +56,14 @@ def draw(frame: np.ndarray, people: Mapping[str, tuple], flagged: Mapping[str, s
         level = flagged.get(tid)
         colour = COLOURS[level] if level else PLAIN
         x1, y1, x2, y2 = (int(v) for v in box)
-        cv2.rectangle(img, (x1, y1), (x2, y2), colour, 2 if level else 1, cv2.LINE_AA)
-        label = f"ID {tid}"
-        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, size, 1)
-        top = max(th + 6, y1)
-        cv2.rectangle(img, (x1, top - th - 6), (x1 + tw + 6, top), (30, 30, 30), -1)
-        cv2.putText(img, label, (x1 + 3, top - 4), cv2.FONT_HERSHEY_SIMPLEX, size, colour, 1, cv2.LINE_AA)
+        if boxes:  # a thin box with the person's number in a filled tab, red or amber when named in an alert
+            cv2.rectangle(img, (x1, y1), (x2, y2), colour, 2 if level else 1, cv2.LINE_AA)
+            label = str(tid)
+            (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, size, 1)
+            top = max(th + 8, y1)
+            cv2.rectangle(img, (x1, top - th - 8), (x1 + tw + 12, top), colour, -1)
+            ink = (255, 255, 255) if level == "Critical" else (26, 29, 24)
+            cv2.putText(img, label, (x1 + 6, top - 4), cv2.FONT_HERSHEY_SIMPLEX, size, ink, 1, cv2.LINE_AA)
         if skeleton:
             for a, b in EDGES:
                 if keypoints[a, 2] >= conf and keypoints[b, 2] >= conf:

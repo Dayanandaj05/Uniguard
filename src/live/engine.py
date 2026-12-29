@@ -412,7 +412,7 @@ class Engine:
             "people": len(tracked["track_ids"]), "frames": len(frames), "tracked_frames": n, "delay_s": now - job.ready})
         self._decided_generation = job.generation
         self.history.append({"wall": now, "time": self.decisions[-1]["time"], "violence": score,
-                             "fall": window["fall_score"], "suspicious": window.get("suspicious_score", 0.0)})
+                             "fall": window["fall_score"], "suspicious": window.get("suspicious_score", 0.0), "help": self.signs.help_share()})
         reports = {name: dict(info, threshold=self._threshold(name, info)) for name, info in window["modules"].items()}
         self._add_signs(reports, tracked)
         while self.rule_events:

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,106 +9,71 @@
   <script type="module" src="/static/js/main.js"></script>
 </head>
 <body>
-  <svg width="0" height="0" class="sprite" aria-hidden="true">
-    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/></symbol>
-    <symbol id="i-watch" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
-    <symbol id="i-potential" viewBox="0 0 24 24"><path d="M12 3.5 21.500 20h-19L12 3.500Z"/><path d="M12 10v4.500M12 17.200v.1"/></symbol>
-    <symbol id="i-critical" viewBox="0 0 24 24"><path d="M8.200 3h7.600L21 8.200v7.600L15.800 21H8.200L3 15.800V8.200L8.200 3Z"/><path d="M12 7.500v5.500M12 16.300v.1"/></symbol>
-    <symbol id="i-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.500 6H14a2 2 0 0 1 2 2v1.500l5-3v11l-2-1.200M15 17.700A2 2 0 0 1 14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.500-1.900"/></symbol>
-    <symbol id="i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.200l3.500 2"/></symbol>
-  </svg>
-
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <span class="brand">UniGuard</span>
     <nav aria-label="Screens">
-      <a href="#demo" data-screen="demo" class="only-demo">Demo</a>
-      <a href="#monitor" data-screen="monitor" class="not-demo">Monitor</a>
+      <a href="#live" data-screen="live">Live</a>
       <a href="#incidents" data-screen="incidents">Incidents</a>
       <a href="#review" data-screen="review" class="not-demo">Review recording</a>
-      <a href="#performance" data-screen="performance">Performance</a>
       <a href="#setup" data-screen="setup" class="not-demo">Camera setup</a>
       <a href="#system" data-screen="system" class="not-demo">System</a>
     </nav>
     <div class="meta">
+      <span id="link" class="link" hidden></span>
       <span id="camera-name" class="not-demo"></span>
       <span id="clock" class="num not-demo"></span>
-      <span id="delay" class="num not-demo"></span>
-      <span id="link" class="link not-demo"></span>
-      <button type="button" id="sound" aria-pressed="false" title="Alarm sound (M)">Sound off</button>
-      <button type="button" id="theme" title="Switch between dark and light">Light theme</button>
-      <button type="button" id="full" title="Full screen (F)">Full screen</button>
+      <label class="only-demo"><span class="visually-hidden">Video</span><select id="clip"></select></label>
+      <button type="button" id="upload" class="text only-demo" title="Key U">Upload video</button>
+      <input type="file" id="file" accept="video/*,.mkv,.avi" multiple hidden>
+      <button type="button" id="sound" class="text" aria-pressed="false" title="Alarm sound (M)">Sound off</button>
+      <button type="button" id="theme" class="text" title="Switch between light and dark">Dark theme</button>
+      <button type="button" id="full" class="square" title="Full screen (F)" aria-label="Full screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+      </button>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <section id="screen-demo" class="screen" aria-label="Demo" hidden>
-      <div class="d-left">
-        <div id="d-stage" data-kind="wait">
-          <img id="d-live" alt="Video with detected people" draggable="false">
-          <div id="d-box" hidden></div>
-          <div id="d-banner" role="status" aria-live="assertive">
-            <svg class="icon"><use href="#i-wait"></use></svg><h1 id="d-title">Connecting</h1>
-          </div>
-          <div id="d-progress" hidden></div>
+    <section id="screen-live" class="screen" aria-label="Live">
+      <div class="l-main">
+        <div id="stage">
+          <img id="live" alt="Video with detected people" draggable="false" hidden>
+          <canvas id="still" hidden></canvas>
+          <p id="paused" hidden>Picture paused. Watching continues.</p>
+          <div id="box" hidden></div>
         </div>
-        <div class="d-tools">
-          <button type="button" id="d-replay" title="Key R">Replay</button>
-          <button type="button" id="d-skeleton" aria-pressed="true">Skeleton</button>
-          <button type="button" id="d-heat" aria-pressed="false" title="After a violence alert">Heatmap</button>
-          <button type="button" id="d-zone" aria-pressed="false">Draw zone</button>
-          <span id="d-source" class="muted"></span>
+        <div class="controls" role="group" aria-label="Picture">
+          <button type="button" id="pause" aria-pressed="false">Pause</button>
+          <button type="button" id="t-boxes" aria-pressed="true">Boxes</button>
+          <button type="button" id="t-skeleton" aria-pressed="false">Skeleton</button>
+          <button type="button" id="t-heat" aria-pressed="false" title="For about 10 s after a violence alert">Heatmap</button>
+          <button type="button" id="t-zones" aria-pressed="true">Zones</button>
+          <button type="button" id="t-blur" aria-pressed="false" title="Only people being followed">Blur faces</button>
+          <button type="button" id="draw" class="only-demo" aria-pressed="false">Draw zone</button>
+          <span id="source" class="muted"></span>
         </div>
+        <figure class="timeline" aria-label="Scores over the last minute. A dashed line is the alert limit.">
+          <div id="rows"></div>
+          <div class="axis num"><span>-60s</span><span>-30s</span><span>Now</span></div>
+        </figure>
       </div>
-      <aside class="d-side">
-        <div id="d-tests" role="group" aria-label="Tests"></div>
-        <button type="button" id="d-upload" class="primary" title="Key U"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>Upload video</span></button>
-        <input type="file" id="d-file" accept="video/*,.mkv,.avi" multiple hidden>
-        <div id="d-why" hidden></div>
-        <div id="d-added"></div>
+      <aside class="l-side">
+        <div id="state" data-kind="plain" role="status" aria-live="assertive">
+          <h1 id="state-title">Starting</h1>
+          <p id="state-sub">Connecting</p>
+          <div id="progress" hidden></div>
+        </div>
+        <div id="why" class="why"></div>
+        <div id="actions" class="decide" hidden></div>
+        <section id="earlier" class="earlier" hidden></section>
       </aside>
-    </section>
-    <section id="screen-monitor" class="screen" aria-label="Monitor">
-      <div id="band" class="band off" role="status" aria-live="assertive">
-        <svg class="icon"><use href="#i-wait"></use></svg>
-        <div><h1 id="band-title">Connecting</h1><p id="band-do">Not watching yet.</p></div>
-      </div>
-      <div id="demo" class="demo" role="group" aria-label="Demo scenes" hidden></div>
-      <div class="monitor">
-        <div class="col-video">
-          <div class="video">
-            <img id="live" alt="Live camera picture with detected people" hidden>
-            <p id="no-picture">No picture</p>
-          </div>
-          <p id="scene" class="muted" hidden></p>
-          <p id="unknown" class="muted" hidden></p>
-          <fieldset class="toggles">
-            <legend class="visually-hidden">Picture layers</legend>
-            <label><input type="checkbox" id="t-skeleton"> Skeleton</label>
-            <label><input type="checkbox" id="t-heat"> Heatmap (for about 10 s after a violence alert)</label>
-            <label><input type="checkbox" id="t-blur"> Blur faces (only of people being followed)</label>
-          </fieldset>
-          <figure class="timeline">
-            <figcaption>Scores over the last 5 minutes. A dashed line is the alert threshold of the same colour.</figcaption>
-            <svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Score timeline"></svg>
-            <div class="axis"><span>5 minutes ago</span><span class="key"><span><i class="violence"></i>Violence</span><span><i class="fall"></i>Fall</span><span id="key-suspicious"><i class="suspicious"></i>Suspicious</span></span><span>now</span></div>
-          </figure>
-        </div>
-        <aside class="col-side">
-          <section id="current" aria-label="Current incident"></section>
-          <section aria-labelledby="recent-h">
-            <h2 id="recent-h">Recent incidents</h2>
-            <ul id="recent" class="list"></ul>
-          </section>
-        </aside>
-      </div>
     </section>
 
     <section id="screen-incidents" class="screen" aria-label="Incidents" hidden></section>
-    <section id="screen-review" class="screen" aria-label="Review recording" hidden></section>
-    <section id="screen-performance" class="screen" aria-label="Performance" hidden></section>
-    <section id="screen-setup" class="screen" aria-label="Camera setup" hidden></section>
-    <section id="screen-system" class="screen" aria-label="System" hidden></section>
+    <section id="screen-review" class="screen page" aria-label="Review recording" hidden></section>
+    <section id="screen-setup" class="screen page" aria-label="Camera setup" hidden></section>
+    <section id="screen-system" class="screen page" aria-label="System" hidden></section>
   </main>
   <p id="toast" role="alert" hidden></p>
 </body>

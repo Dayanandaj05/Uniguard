@@ -46,3 +46,14 @@ export const NOT_WATCHING = {
   STOPPED: ["off", "Stopped", "Nothing is being watched now."],
   "NO CAMERA": ["off", "No camera connected", "You can still review recordings. Start UniGuard with a source to watch live."],
 };
+
+// Scores are shown from 0 to 100, rounded down: a score just under 1 must not read as certain.
+export const score = (v) => Math.floor(v * 100);
+
+export function who(ids) {
+  const list = String(ids || "").split(",").filter((t) => t && t !== "None");
+  if (!list.length) return "Could not tell who";
+  if (list.length === 1) return `Person ${list[0]}`;
+  if (list.length > 3) return `People ${list.slice(0, 3).join(", ")} and others`;
+  return `People ${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
+}

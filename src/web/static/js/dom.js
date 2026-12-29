@@ -21,15 +21,9 @@ export function svg(tag, attrs = {}) {
   return el;
 }
 
-export function icon(name) {
-  const el = svg("svg", { class: "icon", "aria-hidden": "true" });
-  el.append(svg("use", { href: `#i-${name}` }));
-  return el;
-}
-
 export function chip(level) {
   const name = { Critical: "critical", Potential: "potential", Watch: "watch" }[level] || "off";
-  return h("span", { class: `chip ${name}` }, icon(name), level);
+  return h("span", { class: `chip ${name}` }, level);
 }
 
 export async function api(path, options) {

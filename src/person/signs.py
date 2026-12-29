@@ -353,6 +353,13 @@ class DistressMonitor:
     def _status_down(self, p: Person, t: float, state: "bool | None") -> None:
         p.status["down"] = {"seconds": p.timers["down"].update(t, state), "how": "lying and hardly moving"}
 
+    def help_share(self) -> float:
+        """For the timeline only: the longest call for help being held now, as a share of the time it needs (1 = enough)."""
+        newest = max((p.seen for p in self.people), default=0.0)
+        held = [p.status["help"]["seconds"] for p in self.people if p.seen == newest and "help" in p.status]
+        hold = self.cfg.hold_s["help"]
+        return min(max(held, default=0.0) / hold, 1.25) if self.cfg.on.get("help") else 0.0
+
     def report(self) -> list[dict[str, Any]]:
         """Everybody with at least one sign that has lasted long enough, worst first."""
         out = []
