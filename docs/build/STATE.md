@@ -91,3 +91,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - 30 Dec ~05:30: cycle 4 check: no violence recall lost on dark/compressed/low-res validation clips. 13 awkward uploads all
   end in an answer or a plain refusal (scripts/odd_videos.py; a 2 fps video used to hang, fixed). Still waiting: `gate_idle`
   for show-3 (restart it if it is not listed by scripts/jobs.sh list).
+- 30 Dec ~06:05: show-3 promoted (started once from ./show, five clips right). Gate: 351 tests, 15/15, 15 min nothing late.
+- NEXT: cycle 5+: rank by benefit to the guard (CYCLES.md). Candidates: "Checking who" lasts about 8 s (could it be shorter?);
+  two weak distress signs on real video; getting up read as a fall on tuning clips; simpler code.
