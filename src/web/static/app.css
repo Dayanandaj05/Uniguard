@@ -185,3 +185,6 @@ progress { width: 100%; max-width: 480px; accent-color: var(--ink); }
   .why { flex: none; overflow: visible; }
   .i-list { max-height: 50vh; border-right: 0; }
 }
+
+.reviewer { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }
+.reviewer input { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; padding: 6px 8px; }

@@ -30,11 +30,12 @@ from src.rules.zones import CameraRules, load as load_rules, save as save_rules,
 
 STATIC = Path(__file__).resolve().parent / "static"
 LOCAL = ("127.0.0.1", "localhost")
-EVIDENCE = ("clip", "key_frame", "person", "heatmap")
+EVIDENCE = ("clip", "key_frame", "person", "person2", "heatmap")
 
 
 class Verdict(BaseModel):
     verdict: str
+    reviewer: str = ""
 
 
 class Scene(BaseModel):
@@ -193,10 +194,12 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
         pause = 1 / min(max(fps, 1), 30)
 
         async def stream() -> AsyncIterator[bytes]:
-            shown = None
+            shown, began = None, 0.0
             while not await request.is_disconnected():
                 newest = op.engine.latest[0] if op.engine is not None and op.engine.latest is not None else None
-                if fps > 12 and newest is not None and newest == shown and op.engine.camera_state() not in ("OFFLINE", "STOPPED"):
+                # A browser shows a part only when the next one arrives, so a still picture is sent again twice a second.
+                if fps > 12 and newest is not None and newest == shown and time.monotonic() - began < 0.5 \
+                        and op.engine.camera_state() not in ("OFFLINE", "STOPPED"):
                     await asyncio.sleep(0.005)  # smooth playback: wait for the next picture, never send one twice
                     continue
                 shown = newest
@@ -271,6 +274,12 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
                               if row["module"] == "Violence" else None)
         return row
 
+    @app.get("/api/incidents/{incident}/export")
+    def export(incident: int) -> JSONResponse:
+        """The whole record: the alert, its limit, model and settings, evidence checksums, review and every change."""
+        row = dict(existing(incident), history=op.store.history(incident))
+        return JSONResponse(row, headers={"Content-Disposition": f'attachment; filename="incident-{incident}.json"'})
+
     @app.post("/api/incidents/{incident}/acknowledge")
     def acknowledge(incident: int) -> dict[str, Any]:
         existing(incident)
@@ -281,7 +290,7 @@ def create_app(op: Operator, allowed_hosts: tuple[str, ...] = LOCAL) -> FastAPI:
     def review(incident: int, body: Verdict) -> dict[str, Any]:
         existing(incident)
         try:
-            op.store.review(incident, body.verdict)
+            op.store.review(incident, body.verdict, body.reviewer)
         except ValueError:
             raise HTTPException(422, 'The verdict must be "confirmed" or "false alarm".')
         return op.store.get(incident)

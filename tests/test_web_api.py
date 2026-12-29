@@ -122,3 +122,24 @@ def test_body_points_behind_a_sign_are_drawn_on_the_picture() -> None:
     drawn = overlay.draw(frame, people, {}, boxes=False, marks={"1": [9, 10]})
     assert tuple(drawn[200, 200]) == overlay.MARK and tuple(drawn[200, 400]) == overlay.MARK
     assert not overlay.draw(frame, people, {}, boxes=False).any()
+
+
+def test_history_cannot_be_altered_and_keeps_every_change(tmp_path) -> None:
+    import sqlite3
+
+    import pytest
+
+    from src.live.store import IncidentStore
+
+    store = IncidentStore(tmp_path)
+    one = store.add(camera="c", level="Potential", status="open")
+    store.update(one, level="Critical")
+    store.review(one, "confirmed", "  A Guard  ")
+    assert store.get(one)["reviewer"] == "A Guard"
+    changes = [c["changes"] for c in store.history(one)]
+    assert changes[0]["level"] == "Potential" and changes[1] == {"level": "Critical"} and changes[-1]["review"] == "confirmed"
+    for statement in ("UPDATE history SET changes = '{}'", "DELETE FROM history"):
+        with pytest.raises(sqlite3.DatabaseError), store.db:
+            store.db.execute(statement)
+    store.clear()
+    assert store.history(one)  # a demo reset forgets incidents, not what happened

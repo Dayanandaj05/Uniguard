@@ -1,7 +1,7 @@
 // The Live screen: the picture, a one-minute timeline, and one panel that says what is happening.
 // The same screen serves a real camera and the demo, where recorded videos are chosen from a menu.
 import { api, clockTime, h, svg, toast } from "./dom.js";
-import { NOT_WATCHING, action, headline, shortName, who, why } from "./words.js";
+import { NOT_WATCHING, action, headline, shortName, subject, why } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
 const RANK = { Normal: 0, Watch: 1, Potential: 2, Critical: 3 };
@@ -247,7 +247,7 @@ function panel(found) {
     const top = found.find((r) => r.level === "Critical") || found[0];
     const names = [...new Set(found.map(shortName))];
     const length = seconds(top);
-    const sub = [who(top.person), length >= 1 ? `for ${length} seconds` : ""].filter(Boolean).join(", ");
+    const sub = [subject(top), length >= 1 ? `for ${length} seconds` : ""].filter(Boolean).join(", ");
     return [top.level === "Critical" ? "critical" : "potential", names.join(" + "),
       state === "DELAYED" ? `${sub}. Decisions are late.` : sub];
   }
@@ -278,7 +278,9 @@ function explain(found) {
       hidden.length ? h("p", {}, `Cannot judge distress for ${hidden.length === 1 ? "one person" : `${hidden.length} people`}: body hidden or too small.`) : null,
       h("p", { class: "muted" }, "It can miss events. Keep looking.")];
   }
-  const pictures = [["key_frame", "Key moment"], ["person", "Person"], ["heatmap", "Where the model looked"]]
+  const named = main.module === "Violence" && main.evidence.person2;   // two people moved the score: show both
+  const pictures = (named ? [["person", `Person ${main.who.named[0]}`], ["person2", `Person ${main.who.named[1]}`]]
+    : [["key_frame", "Key moment"], ["person", "Person"], ["heatmap", "Where the model looked"]])
     .filter(([name]) => main.evidence[name]).slice(0, 2);
   return [
     h("h2", {}, "Why it was flagged"),

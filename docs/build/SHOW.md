@@ -39,7 +39,13 @@ reason and pictures.
 | Staggering | not built | no open labelled video |
 | Facial emotion | off | no better than chance |
 
-**Known limits.** Exercise such as jumping jacks looks exactly like calling for help. Sitting on the floor with a hand at the face reads as a protective posture. Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
+**New since show-1.** The body points behind a distress sign are lit in amber. For violence, each followed person is hidden
+and the picture scored again: somebody is named only if that lowers the score clearly more than hiding other areas, otherwise
+"Could not tell who" (on 139 flagged validation fight clips it named somebody in 41). Every change to an incident is kept in a
+history that cannot be edited; "Export record" gives the alert with its limit, model, settings, evidence checksums and reviewer.
+
+**Known limits.** The hiding test shows what moves the score, not who did something; the demo fight clip ends "Could not tell
+who". Exercise such as jumping jacks looks exactly like calling for help. Sitting on the floor with a hand at the face reads as a protective posture. Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
 tested on your own camera. Telegram is a practice mode. Person numbers can change when someone is lost and found again.
 Decisions are made every 2.5 s, not every second: one decision costs about 0.9 s on this Mac.
 

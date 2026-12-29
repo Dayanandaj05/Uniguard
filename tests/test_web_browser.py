@@ -95,10 +95,20 @@ def test_confirm_false_alarm_and_acknowledge_key(served: Served, page) -> None:
 
 
 def test_a_long_list_of_tracker_ids_is_shortened(served: Served, page) -> None:
-    n = served.add_incident(person="30,27,61,64,95")
+    n = served.add_incident("Distress", category="fall", person="30,27,61,64,95")
     served.show("LIVE", "Critical", n)
     page.goto(served.url)
     expect(page.locator("#state-sub")).to_contain_text("Several people")
+
+
+def test_violence_names_nobody_unless_the_hiding_test_did(served: Served, page) -> None:
+    n = served.add_incident(who={"named": [], "score": 0.97, "hidden_score": 0.96, "elsewhere_score": 0.96,
+                                 "people_tested": ["27", "30"]})
+    served.show("LIVE", "Critical", n)
+    page.goto(served.url)
+    expect(page.locator("#state-sub")).to_contain_text("Could not tell who")
+    expect(page.locator("#why")).to_contain_text("not possible to tell who")
+    expect(page.locator("#state")).not_to_contain_text("27")
 
 
 def test_two_tabs_see_the_same_thing(served: Served, page) -> None:

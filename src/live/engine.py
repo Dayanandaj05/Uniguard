@@ -9,6 +9,7 @@ Scores and alert decisions are the file pipeline's (`src/app/pipeline.WindowDeci
 """
 from __future__ import annotations
 
+import hashlib
 import datetime as dt
 import logging
 import threading
@@ -35,6 +36,7 @@ from src.rules.zones import CameraRules, load as load_rules
 from src.live.notify import Notifier
 from src.live.sources import CaptureSource, Source
 from src.live.store import IncidentStore
+from src.xai.occlusion import blame
 from src.live.tracklog import Tracked, on_every_frame, step_tracker, window_tracks
 from src.live.windows import WindowClock
 from src.live.worker import Worker
@@ -491,6 +493,11 @@ class Engine:
             return None
         return th.get("fall_video", th["fall"]) if info.get("category") == "fall" else None
 
+    def _settings(self) -> dict[str, Any]:
+        """What was in force when an alert was raised."""
+        return {"thresholds": dict(self.models.thresholds), "sensitivity": self.rules.rules.sensitivity,
+                "window_s": self.size, "stride_s": self.stride, "sign_seconds": dict(self.signs.cfg.hold_s)}
+
     def _apply(self, change: Change, job: Job, times: list[float]) -> None:
         """Write one incident change to the log and ask for evidence and a message when it opens or gets worse."""
         incident, now = change.incident, dt.datetime.now().isoformat(timespec="seconds")
@@ -504,7 +511,7 @@ class Engine:
             incident.row = self.store.add(
                 camera=self.cfg["camera"]["name"], module=module_name(incident.module), started=now,
                 stream_start=incident.started, attribution=incident.attribution, evidence={},
-                model_version=self.models.version, **values)
+                model_version=self.models.version, settings=self._settings(), **values)
             self.counts["alerts"] += 1
             if hasattr(self.source, "begun"):
                 self.alert_after[incident.row] = round(job.end - self.source.begun(job.end), 1)
@@ -561,10 +568,38 @@ class Engine:
                 picks, cams = self.models.heat([f for _, f in item.job.frames])
                 item.heat = Heat(np.asarray([item.job.frames[p][0] for p in picks]), cams)
                 self.live_heat = (item.job.end, cams.max(0).astype(np.float32))
+                self._who(item, picks)
         finally:  # evidence is saved even when the heatmap fails
             self.timings["explain"].append(time.perf_counter() - began)
             self._queue_save(item)
             self._busy.discard("explain")
+
+    def _who(self, item: Pending, picks: Sequence[int]) -> None:
+        """Hide each person, score again: name them only if that lowers the score more than hiding elsewhere does.
+        The names replace the heuristic ones in the evidence; if nobody can be named, nobody is shown."""
+        frames = [f for _, f in item.job.frames]
+        records = self.records.between(item.job.start - 0.25, item.job.end + 0.25)
+        stamps = np.asarray([ts for ts, _ in records])
+        people: dict[str, dict[int, list[tuple[int, int, int, int]]]] = {}
+        for n in sorted({int(p) for p in picks}):
+            if not len(stamps):
+                break
+            nearest = int(np.argmin(np.abs(stamps - item.job.frames[n][0])))
+            record = records[nearest][1]
+            if abs(stamps[nearest] - item.job.frames[n][0]) > 0.25:
+                continue
+            h, w = frames[n].shape[:2]
+            scale = w / record.shape[1]
+            for tid, (box, _) in record.people.items():
+                x1, y1, x2, y2 = (int(v * scale) for v in box)
+                people.setdefault(tid, {})[n] = [(max(x1, 0), max(y1, 0), min(x2, w), min(y2, h))]
+        found = blame(frames, people, lambda f: float(self.models.violence(f)[0]))
+        item.alert["who"] = {"named": found["named"], "score": round(found["score"], 4),
+                             "hidden_score": None if found["hidden_score"] is None else round(found["hidden_score"], 4),
+                             "elsewhere_score": round(min(found["random_scores"]), 4) if found["random_scores"] else None,
+                             "people_tested": found["tested"]}
+        item.alert["track_id"] = ",".join(found["named"])
+        item.alert["attribution"] = {"attribution_label": "hiding test" if found["named"] else "could not tell who"}
 
     def _fit(self, heat: Heat) -> Heat:
         """Full-frame heatmaps shrunk to the size of the buffered frames."""
@@ -609,7 +644,11 @@ class Engine:
         span = clip[-1][0] - clip[0][0]
         fps = (len(clip) - 1) / span if span > 0 else self.ev["fps"]  # the clip must play in real time
         files = write_evidence(self.store.evidence_folder(p.incident), p.alert, clip, records, scale, fps, heat)
-        self.store.update(p.incident, evidence=files)
+        folder = self.store.evidence_folder(p.incident)
+        sums = {name: hashlib.sha256((folder / name).read_bytes()).hexdigest()
+                for name in files.values() if (folder / name).is_file()}
+        extra = {"who": p.alert["who"]} if "who" in p.alert else {}
+        self.store.update(p.incident, evidence=files, checksums=sums, **extra)
 
     # ---- status -----------------------------------------------------------
     def camera_state(self, now: float | None = None) -> str:

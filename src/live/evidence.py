@@ -104,6 +104,13 @@ def write_evidence(folder: Path, alert: dict[str, Any], clip: Sequence[tuple[flo
         if crop.size:
             cv2.imwrite(str(folder / "person.jpg"), crop)
             out["person"] = "person.jpg"
+    second = ids[1] if len(ids) == 2 and alert.get("module") == "Violence" else None
+    if second in boxes and boxes[second][key] is not None:
+        x1, y1, x2, y2 = (max(0, int(v)) for v in boxes[second][key])
+        crop = frames[key][y1:y2, x1:x2]
+        if crop.size:
+            cv2.imwrite(str(folder / "person2.jpg"), crop)
+            out["person2"] = "person2.jpg"
     here = cam(times[key])
     if here is not None:
         full = overlay(cv2.cvtColor(frames[key], cv2.COLOR_BGR2RGB), here)

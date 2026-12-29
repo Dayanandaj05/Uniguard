@@ -55,15 +55,33 @@ export function who(ids) {
   return `People ${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
 }
 
+// Who an alert is about. For violence only the hiding test may name anybody.
+export function subject(incident) {
+  if (incident.module !== "Violence") return who(incident.person);
+  if (!incident.who || !incident.who.named) return Object.keys(incident.evidence || {}).length ? "Could not tell who" : "Checking who";
+  return who(incident.who.named.join(","));
+}
+
+function hiding(found) {
+  if (!found || !found.named) return "";
+  if (!found.people_tested.length) return " No person could be followed, so it is not possible to tell who.";
+  if (!found.named.length) return " Hiding people did not lower it clearly more than hiding other areas, so it is not possible to tell who.";
+  const [full, hidden] = pair(found.score, found.hidden_score);
+  const [, elsewhere] = pair(found.score, found.elsewhere_score);
+  return ` Hiding ${who(found.named.join(",")).replace(/^P/, "p")} lowers it from ${full} to ${hidden}; `
+    + `hiding other areas of the same size leaves it at ${elsewhere} or more.`;
+}
+
 // One plain sentence for why. The stored reason (with model names) stays in the incident record.
 export function why(incident) {
   if (incident.module === "Violence" && incident.peak_score !== null && incident.threshold !== null) {
     const [seen, limit] = pair(incident.peak_score, incident.threshold);
-    return `The violence score reached ${seen} out of 100. The alert limit is ${limit}.`;
+    return `The violence score reached ${seen} out of 100. The alert limit is ${limit}.` + hiding(incident.who);
   }
   if (incident.category === "fall" && incident.peak_score !== null) {
     const name = incident.person && incident.person !== "None" ? who(incident.person) : "Someone";
-    return `${name} appears to have fallen. The fall score reached ${Math.floor(incident.peak_score * 100)} out of 100.`;
+    const limit = incident.threshold === null ? "" : ` The alert limit is ${Math.floor(incident.threshold * 100)}.`;
+    return `${name} appears to have fallen. The fall score reached ${Math.floor(incident.peak_score * 100)} out of 100.${limit}`;
   }
   const text = String(incident.reason || "").replace(/\bID (\d+)/g, "Person $1").replace(/ the zone 'zone'/, " the marked zone");
   return text.charAt(0).toUpperCase() + text.slice(1).replace(/([^.])$/, "$1.");

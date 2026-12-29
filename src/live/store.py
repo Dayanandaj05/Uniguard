@@ -11,9 +11,9 @@ from typing import Any, Mapping
 
 FIELDS = ("camera", "category", "module", "level", "started", "ended", "stream_start", "stream_end", "peak_score",
           "threshold", "person", "attribution", "reason", "evidence", "model_version", "review", "reviewed_at",
-          "acknowledged_at", "status", "notified")
+          "acknowledged_at", "status", "notified", "who", "settings", "checksums", "reviewer")
 REVIEWS = ("confirmed", "false alarm")
-JSON_FIELDS = ("evidence",)
+JSON_FIELDS = ("evidence", "who", "settings", "checksums")
 
 
 class IncidentStore:
@@ -32,6 +32,21 @@ class IncidentStore:
             for name in FIELDS:  # a database from an older version gains the new columns
                 if name not in have:
                     self.db.execute(f"ALTER TABLE incidents ADD COLUMN {name}")
+            # every change ever made, in order; the database itself refuses to alter or remove a line
+            self.db.execute("CREATE TABLE IF NOT EXISTS history (seq INTEGER PRIMARY KEY AUTOINCREMENT, incident, at, changes)")
+            for verb in ("UPDATE", "DELETE"):
+                self.db.execute(f"CREATE TRIGGER IF NOT EXISTS history_no_{verb.lower()} BEFORE {verb} ON history "
+                                "BEGIN SELECT RAISE(ABORT, 'history is append-only'); END")
+
+    def _record(self, incident: int, values: Mapping[str, Any]) -> None:
+        """Called with the lock held, inside the same transaction as the change itself."""
+        self.db.execute("INSERT INTO history (incident, at, changes) VALUES (?, ?, ?)",
+                        (incident, time.strftime("%Y-%m-%dT%H:%M:%S"), json.dumps(dict(values))))
+
+    def history(self, incident: int) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self.db.execute("SELECT at, changes FROM history WHERE incident = ? ORDER BY seq", (incident,)).fetchall()
+        return [{"at": r["at"], "changes": json.loads(r["changes"])} for r in rows]
 
     def add(self, **values: Any) -> int:
         names = [n for n in values if n in FIELDS]
@@ -41,6 +56,7 @@ class IncidentStore:
         with self._lock, self.db:
             cursor = self.db.execute(f"INSERT INTO incidents ({', '.join(names)}) "
                                      f"VALUES ({', '.join('?' * len(names))})", row)
+            self._record(int(cursor.lastrowid), values)
         return int(cursor.lastrowid)
 
     def update(self, incident: int, **values: Any) -> None:
@@ -50,6 +66,7 @@ class IncidentStore:
         with self._lock, self.db:
             self.db.execute(f"UPDATE incidents SET {', '.join(f'{n} = ?' for n in values)} WHERE id = ?",
                             (*row, incident))
+            self._record(incident, values)
 
     def _row(self, row: sqlite3.Row) -> dict[str, Any]:
         out = dict(row)
@@ -76,13 +93,14 @@ class IncidentStore:
             self.update(incident, acknowledged_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
         return True
 
-    def review(self, incident: int, verdict: str) -> bool:
+    def review(self, incident: int, verdict: str, reviewer: str = "") -> bool:
         """The operator's verdict. It is only recorded; no model or threshold ever changes because of it."""
         if verdict not in REVIEWS:
             raise ValueError(f"verdict must be one of {REVIEWS}")
         if not self.acknowledge(incident):
             return False
-        self.update(incident, review=verdict, reviewed_at=time.strftime("%Y-%m-%dT%H:%M:%S"))
+        self.update(incident, review=verdict, reviewed_at=time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    reviewer=reviewer.strip()[:60] or "not named")
         return True
 
     def evidence_folder(self, incident: int) -> Path:

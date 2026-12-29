@@ -130,6 +130,9 @@ class Served:
                   "threshold": 0.946, "person": "27,30", "attribution": "heuristic attribution",
                   "reason": "violence score 0.97 (VideoMAE-Base (fine-tuned))", "evidence": {},
                   "model_version": "demo-new", "status": "open"}
+        if module == "Violence":  # what the hiding test found
+            values["who"] = {"named": ["27", "30"], "score": 0.97, "hidden_score": 0.2, "elsewhere_score": 0.96,
+                             "people_tested": ["27", "30", "31"]}
         return self.store.add(**(values | more))
 
     def show(self, state: str = "LIVE", level: str = "Normal", incident: int | None = None) -> None:
