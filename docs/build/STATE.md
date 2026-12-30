@@ -104,3 +104,5 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - 30 Dec ~08:40: wave start fix tried: 260 -> 294 of 320 starts alert, but 3 vs 2 alerts on staged falls, so NOT adopted by
   its rule (Daya's decision, HUMAN_TODO). Help holds at low tracking rates (26 of 32 at 4 fps, scripts/help_frame_rate.py).
 - NEXT: cycle 5+: simpler code (unused parts left by the new interface), wording, speed. No further tuning without a new rule.
+- 30 Dec ~09:15: show-5 promoted (plain evidence banner). Committed after it: "(best guess)" wording, not yet gated.
+- NEXT: cycle 5+: read every guard-facing word once more (incident Details, Telegram text, notices); then speed of "Checking who".

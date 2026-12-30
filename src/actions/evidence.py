@@ -51,7 +51,7 @@ def banner_lines(alert: Mapping[str, Any], ids: list[str], note: str, early: boo
     elif not ids:
         who = "No person identified"
     else:
-        who = f"Person {' and '.join(ids)}" + (f" ({found})" if found else "")
+        who = f"Person {' and '.join(ids)}" + (f" ({'best guess' if found == 'heuristic attribution' else found})" if found else "")
     return [head, who + (f". {note[:1].upper()}{note[1:]}" if note else "")]
 
 

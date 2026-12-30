@@ -247,5 +247,5 @@ def test_evidence_banner_uses_plain_words_and_never_model_names() -> None:
              "attribution": {"attribution_label": "could not tell who"}}
     assert banner_lines(alert, [], "", False) == ["Violence: critical alert", "Could not tell who"]
     fall = {"module": "Distress", "cue": "fall", "level": "Potential", "attribution": {"attribution_label": "heuristic attribution"}}
-    assert banner_lines(fall, ["2"], "", False) == ["Fall: potential alert", "Person 2 (heuristic attribution)"]
+    assert banner_lines(fall, ["2"], "", False) == ["Fall: potential alert", "Person 2 (best guess)"]
     assert banner_lines(fall, ["2"], "", True)[0] == "Before the event"
