@@ -50,7 +50,8 @@ Show-3 also answers "who" about 8 s after the alert, and takes any video you upl
 Show-4: a distress alert also says how long the sign must last. A 2-hour run with a lost camera, frozen picture, crash and
 full storage recovered from all four and caught 23 of 23 staged events.
 
-**Known limits.** Dark, heavily compressed and low-resolution copies of 256 validation clips lost no violence recall (optimistic: same kind of footage as training). The hiding test shows what moves the score, not who did something; the demo fight clip ends "Could not tell
+**Known limits.** Close other programs before showing: in one of four trial starts, with macOS busy, the calling-for-help clip
+was still at "Watch" (no alert) after 14 s. If that happens, press 4 to play it again. Dark, heavily compressed and low-resolution copies of 256 validation clips lost no violence recall (optimistic: same kind of footage as training). The hiding test shows what moves the score, not who did something; the demo fight clip ends "Could not tell
 who". Exercise such as jumping jacks looks exactly like calling for help. Sitting on the floor with a hand at the face reads as a protective posture. Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
 tested on your own camera. Telegram is a practice mode. Person numbers can change when someone is lost and found again.
 Decisions are made every 2.5 s, not every second: one decision costs about 0.9 s on this Mac.

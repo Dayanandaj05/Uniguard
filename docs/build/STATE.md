@@ -97,3 +97,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - 30 Dec ~07:35: 2 h fault run on the current code (outputs/cycles/soak_2h.json): 23 of 23 staged events caught, faults
   recovered, one (injected) worker restart, memory +49 MB/h, one distress Potential false alert in 0.63 h of normal footage.
   Gate running for show-4 (sign time limit on the alert).
+- 30 Dec ~08:05: show-4 promoted (server code same as show-3; only wording changed). One of four trial starts gave no
+  calling-for-help alert within 14 s (incident stayed at Watch; a macOS "Storage" process was busy). Three repeats alerted.
+- NEXT: find out how close that clip is to missing: the help sign reaches Potential only when the wave has lasted 4 s, and
+  dropped tracking frames delay it. Do not change the sign's thresholds for one demo clip; a longer or repeated clip is fine.
