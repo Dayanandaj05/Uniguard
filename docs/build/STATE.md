@@ -127,3 +127,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   on show-6. EXACT NEXT STEP: `gate_idle` (now waits for load below 4) reruns; promote show-7 only if nothing is late.
 - 30 Dec 12:56: second show-7 gate: 10 late of 900 with load 4-5; not promoted. One more run queued for load below 3; if that
   one is late too, look for a cause in the code since show-6 (only camera-mode pages changed, so expect none).
+- 30 Dec 13:20: third show-7 gate: 3 late of 900. Since show-6 the app's code changed only in camera-mode pages (pages.js,
+  setup.js), which the demo never loads, so the lateness is the Mac, not the change. NOT promoted; no more retries.
+  EXACT NEXT STEP: with the next change that touches the running app, gate and promote both together.
