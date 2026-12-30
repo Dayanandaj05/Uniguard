@@ -1,4 +1,4 @@
-# UniGuard: what is being shown (show-3, 30 December)
+# UniGuard: what is being shown (show-4, 30 December)
 
 **Start:** `cd ~/unigaurd && ./show.sh` (Wi-Fi may be off). Stop: Ctrl+C. Back to building: `./resume.sh`.
 
@@ -46,6 +46,9 @@ history that cannot be edited; "Export record" gives the alert with its limit, m
 
 Show-3 also answers "who" about 8 s after the alert, and takes any video you upload (tried: portrait, tiny, 4K, black, noise,
 2 pictures a second, broken files).
+
+Show-4: a distress alert also says how long the sign must last. A 2-hour run with a lost camera, frozen picture, crash and
+full storage recovered from all four and caught 23 of 23 staged events.
 
 **Known limits.** Dark, heavily compressed and low-resolution copies of 256 validation clips lost no violence recall (optimistic: same kind of footage as training). The hiding test shows what moves the score, not who did something; the demo fight clip ends "Could not tell
 who". Exercise such as jumping jacks looks exactly like calling for help. Sitting on the floor with a hand at the face reads as a protective posture. Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
