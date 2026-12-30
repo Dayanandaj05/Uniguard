@@ -157,3 +157,9 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   so it cannot be judged. Wording already plain on screen; the raw text is shown only as "Model reason". No change.
   EXACT NEXT STEP (cycle 13, on a free Mac, no Roblox): the help clip has sometimes given no alert within 14 s of a trial
   start; cold-start show-7 five times, time the first alert of each of the five clips, and record the spread.
+- Cycle 13 result (31 Dec, show-7): five cold starts with the Mac free, every clip alerted every time (help 6.1-6.5 s,
+  violence/fall/zone 8.7-9.1 s; normal quiet). Five more with 8 busy processes (load about 12): again all alerted (help
+  7.2-9.6 s, others 9.2-11.1 s). The one-off missing help alert at 14 s was not reproduced. No change.
+  outputs/cycles/start_timing_idle.json and start_timing_loaded.json.
+  EXACT NEXT STEP (cycle 14): the same five-clip timing from the second play of each clip (switch scenes back and forth ten
+  times without restarting), to check no alert is lost or carried over between scenes during a live demo.
