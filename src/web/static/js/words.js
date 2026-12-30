@@ -74,6 +74,12 @@ function hiding(found) {
 
 const SIGN_KEYS = { "Calling for help": "help", "Person down, not moving": "down", "Protective posture": "protective" };
 
+// A stored reason for reading: no model names, "person" for the tracker's "ID".
+export function plain(reason) {
+  const text = String(reason || "").replace(/ \(VideoMAE(?:[^()]|\([^()]*\))*\)/, "").replace(/\bID (\d+)/g, "person $1");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 // One plain sentence for why. The stored reason (with model names) stays in the incident record.
 export function why(incident) {
   if (incident.module === "Violence" && incident.peak_score !== null && incident.threshold !== null) {

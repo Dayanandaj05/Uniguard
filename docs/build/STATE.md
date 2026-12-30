@@ -130,3 +130,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - 30 Dec 13:20: third show-7 gate: 3 late of 900. Since show-6 the app's code changed only in camera-mode pages (pages.js,
   setup.js), which the demo never loads, so the lateness is the Mac, not the change. NOT promoted; no more retries.
   EXACT NEXT STEP: with the next change that touches the running app, gate and promote both together.
+- EXACT NEXT STEP (cycle 9): run "Review recording" end to end in the browser (live.py with no source, upload
+  demo/tests/violence.mp4 and fall.mp4), fix what is broken, then gate and promote it together with the System page fix.
+- Cycle 9 result: Review recording works end to end on violence.mp4 and fall.mp4; flagged moments now in plain words.
+  EXACT NEXT STEP: `gate_idle` runs (waits for load below 3); if nothing is late, tag show-7 at HEAD, move ./show, trial start.
