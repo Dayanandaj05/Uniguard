@@ -41,6 +41,20 @@ def _write(path: Path, frames: list[np.ndarray], fps: float) -> None:
     writer.release()
 
 
+def banner_lines(alert: Mapping[str, Any], ids: list[str], note: str, early: bool) -> list[str]:
+    """The two lines burned into evidence, in the operator's words. Model names and scores stay in the record."""
+    what = str(alert.get("cue") or alert.get("module") or "Alert")
+    head = "Before the event" if early else f"{what[:1].upper()}{what[1:]}: {str(alert['level']).lower()} alert"
+    found = alert.get("attribution", {}).get("attribution_label", "")
+    if found == "could not tell who":
+        who = "Could not tell who"
+    elif not ids:
+        who = "No person identified"
+    else:
+        who = f"Person {' and '.join(ids)}" + (f" ({found})" if found else "")
+    return [head, who + (f". {note[:1].upper()}{note[1:]}" if note else "")]
+
+
 def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[str, Any], ids: list[str],
          heat: np.ndarray | None) -> np.ndarray:
     img = frame.copy()
@@ -81,15 +95,12 @@ def _tag(frame: np.ndarray, i: int, tracked: Mapping[str, Any], alert: Mapping[s
         for j in hot:
             if k[j, 2] >= 0.3:
                 cv2.circle(img, (int(k[j, 0]), int(k[j, 1])), 5, (0, 255, 255), -1, cv2.LINE_AA)
-    note = "heatmap: model focus" if heat is not None else \
-        "yellow: trigger joints" if JOINTS.get(alert.get("cue", "")) else ""
+    note = "colours show where the model looked" if heat is not None else \
+        "yellow dots are the body points used" if JOINTS.get(alert.get("cue", "")) else ""
     if not any(t in tracked["track_ids"] and tracked["boxes"][tracked["track_ids"].index(t)][i] is not None
                for t in ids) and ids:
         note = f"ID {', '.join(ids) or '-'} not tracked in this frame"
-    head = f"{alert.get('module', '')} module: {alert['level']} - {alert.get('rule_fired', '')}"
-    lines = ["before the event" if early else head,
-             f"{'person chosen' if ids else 'found by'}: {alert.get('attribution', {}).get('attribution_label', 'n/a')}"
-             + (f"; {note}" if note else "")]
+    lines = banner_lines(alert, ids, note, early)
     banner = np.full((44, img.shape[1], 3), 25, np.uint8)
     for n, text in enumerate(lines):
         fit = (img.shape[1] - 12) / (len(text) * 20.0)  # Hershey simplex is about 20 px a character at scale 1

@@ -238,3 +238,14 @@ def test_alert_record_and_telegram_dry_run_no_network_and_no_token_leak(
         with pytest.raises(RuntimeError) as exc_info:
             send_telegram_alert(msg, dry_run=False)
         assert secret_token not in str(exc_info.value)
+
+
+def test_evidence_banner_uses_plain_words_and_never_model_names() -> None:
+    from src.actions.evidence import banner_lines
+
+    alert = {"module": "Violence", "level": "Critical", "rule_fired": "violence score 1.00 (VideoMAE-Base)",
+             "attribution": {"attribution_label": "could not tell who"}}
+    assert banner_lines(alert, [], "", False) == ["Violence: critical alert", "Could not tell who"]
+    fall = {"module": "Distress", "cue": "fall", "level": "Potential", "attribution": {"attribution_label": "heuristic attribution"}}
+    assert banner_lines(fall, ["2"], "", False) == ["Fall: potential alert", "Person 2 (heuristic attribution)"]
+    assert banner_lines(fall, ["2"], "", True)[0] == "Before the event"
