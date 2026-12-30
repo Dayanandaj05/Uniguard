@@ -153,3 +153,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   unique normal footage. Report: outputs/cycles/soak_4h.json. Not repeated: the 6 h run passed on 27 Dec.
   EXACT NEXT STEP (cycle 12, on a free Mac): look at the clip and frame behind that one Distress alert (read only; MEVA is
   used footage, so no tuning on it) and check whether the reason shown to a person is clear; fix wording only.
+- Cycle 12 result: the alert's pictures had been removed by the run's storage-full test and the moment did not alert again,
+  so it cannot be judged. Wording already plain on screen; the raw text is shown only as "Model reason". No change.
+  EXACT NEXT STEP (cycle 13, on a free Mac, no Roblox): the help clip has sometimes given no alert within 14 s of a trial
+  start; cold-start show-7 five times, time the first alert of each of the five clips, and record the spread.
