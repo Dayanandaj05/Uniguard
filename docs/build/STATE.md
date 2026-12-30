@@ -147,3 +147,9 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   ./show = show-7, clean tree apart from untracked files that were there before. EXACT NEXT STEP after resume (cycle 11):
   on the charger with the Mac free, `scripts/jobs.sh start soak6 scripts/soak.sh --hours 6`, report to
   outputs/cycles/soak_6h.json.
+- Cycle 11 result (30 Dec 23:36, stopped early for Roblox, clean stop): 3.9 of 6 h. 23/23 violence and 23/23 distress
+  staged events caught, 8/8 faults recovered, 2 injected worker restarts, decision delay steady at about 1.0 s. Memory about
+  1.5 GB at start, 2.2-2.6 GB from minute 40 on with no further climb. False alerts: 1 Distress Potential in 0.63 h of
+  unique normal footage. Report: outputs/cycles/soak_4h.json. Not repeated: the 6 h run passed on 27 Dec.
+  EXACT NEXT STEP (cycle 12, on a free Mac): look at the clip and frame behind that one Distress alert (read only; MEVA is
+  used footage, so no tuning on it) and check whether the reason shown to a person is clear; fix wording only.
