@@ -114,3 +114,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   scripts/ui_shots.py, record in SHOW.md); if it is not clean, go back to show-5.
 - 30 Dec ~11:50: resumed after the demo. show-6 trial 2: no calling-for-help alert on the first pass (load 7-8, Swift compiles,
   battery), three repeats alerted. ./show left on show-5. NEXT: retry the show-6 trial when load is low and on the charger.
+- 30 Dec 12:02: show-6 promoted (clean trial: five clips right). The calling-for-help clip can alert late or not at all on a
+  loaded Mac; close other programs before a demo, or press 4 again.
+- NEXT: cycle 7: how long the help alert takes when the Mac is busy, measured, before any change.

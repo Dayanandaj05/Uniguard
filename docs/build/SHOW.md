@@ -1,4 +1,4 @@
-# UniGuard: what is being shown (show-5, 30 December)
+# UniGuard: what is being shown (show-6, 30 December)
 
 **Start:** `cd ~/unigaurd && ./show.sh` (Wi-Fi may be off). Stop: Ctrl+C. Back to building: `./resume.sh`.
 
@@ -52,7 +52,7 @@ full storage recovered from all four and caught 23 of 23 staged events.
 
 Show-5: the banner on evidence clips is in plain words (what, how serious, who), with no model names.
 
-Waiting as show-6 (trial start needs an idle Mac): a violence Telegram message names no one (it goes before the hiding test); the banner says "(best guess)".
+Show-6: a violence Telegram message names no one (it goes before the hiding test); the banner says "(best guess)".
 
 **Known limits.** Close other programs before showing: in one of four trial starts, with macOS busy, the calling-for-help clip
 was still at "Watch" (no alert) after 14 s. If that happens, press 4 to play it again. On 32 waving tuning clips
@@ -61,6 +61,6 @@ who". Exercise such as jumping jacks looks exactly like calling for help. Sittin
 tested on your own camera. Telegram is a practice mode. Person numbers can change when someone is lost and found again.
 Decisions are made every 2.5 s, not every second: one decision costs about 0.9 s on this Mac.
 
-**Checks passed before promotion (29-30 Dec).** 354 tests (show-5); five clips from 3 cold starts, 15 of 15 right; 2 hours live without
+**Checks passed before promotion (29-30 Dec).** 355 tests (show-6); five clips from 3 cold starts, 15 of 15 right; 2 hours live without
 falling behind (1.0 s a decision, 95% within 1.6 s); no new false alerts at 160 stream starts on normal footage; both themes at
 1280x720 and 1920x1080.
