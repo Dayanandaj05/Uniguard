@@ -1,4 +1,4 @@
-# UniGuard: what is being shown (show-4, 30 December)
+# UniGuard: what is being shown (show-5, 30 December)
 
 **Start:** `cd ~/unigaurd && ./show.sh` (Wi-Fi may be off). Stop: Ctrl+C. Back to building: `./resume.sh`.
 
@@ -49,6 +49,8 @@ Show-3 also answers "who" about 8 s after the alert, and takes any video you upl
 
 Show-4: a distress alert also says how long the sign must last. A 2-hour run with a lost camera, frozen picture, crash and
 full storage recovered from all four and caught 23 of 23 staged events.
+
+Show-5: the banner on evidence clips is in plain words (what, how serious, who), with no model names.
 
 **Known limits.** Close other programs before showing: in one of four trial starts, with macOS busy, the calling-for-help clip
 was still at "Watch" (no alert) after 14 s. If that happens, press 4 to play it again. On 32 waving tuning clips
