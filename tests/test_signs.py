@@ -235,3 +235,14 @@ def test_known_false_alarm_jumping_jacks_read_as_calling_for_help() -> None:
         y = 25 - 65 * np.sin(2 * np.pi * t / 1.2)
         return body(wrists=((-50, y), (50, y)))
     assert signs_after(8.0, jacks) == ["help"]
+
+
+def test_two_weak_signs_together_raise_the_level() -> None:
+    def both(t):  # crouched with a hand at the head; the other hand starts waving after 3 seconds
+        other = (50 + 25 * np.sin(2 * np.pi * t), -35) if t >= 3 else (25, 60)
+        return crouched((other, (8, -20)))
+
+    assert play(3.0, both).report() == []
+    found = play(6.5, both).report()
+    assert set(found[0]["signs"]) == {"help", "protective"}
+    assert all(s["points"] == 1 for s in found[0]["signs"].values()) and found[0]["level"] == "Potential"

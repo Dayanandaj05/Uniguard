@@ -310,3 +310,11 @@ def test_recorded_clips_are_chosen_from_the_menu_or_keys(served: Served, page, s
     expect(page.locator("#clip")).to_have_value("0")
     page.wait_for_timeout(300)
     assert chosen == [(1, False), (0, False), (0, not stay)] and not page.errors
+
+
+def test_a_distress_alert_states_how_long_the_sign_must_last(served: Served, page) -> None:
+    n = served.add_incident("Distress", "Potential", "Calling for help", peak_score=None, threshold=None, person="1",
+                            reason="Waving for 7 seconds", settings={"sign_seconds": {"help": 2.0}})
+    served.show("LIVE", "Potential", n)
+    page.goto(served.url)
+    expect(page.locator("#why")).to_contain_text("Waving for 7 seconds. It counts after 2 seconds.")

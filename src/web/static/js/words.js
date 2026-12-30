@@ -72,6 +72,8 @@ function hiding(found) {
     + `hiding other areas of the same size leaves it at ${elsewhere} or more.`;
 }
 
+const SIGN_KEYS = { "Calling for help": "help", "Person down, not moving": "down", "Protective posture": "protective" };
+
 // One plain sentence for why. The stored reason (with model names) stays in the incident record.
 export function why(incident) {
   if (incident.module === "Violence" && incident.peak_score !== null && incident.threshold !== null) {
@@ -83,8 +85,10 @@ export function why(incident) {
     const limit = incident.threshold === null ? "" : ` The alert limit is ${Math.floor(incident.threshold * 100)}.`;
     return `${name} appears to have fallen. The fall score reached ${Math.floor(incident.peak_score * 100)} out of 100.${limit}`;
   }
+  const counts = incident.settings?.sign_seconds?.[SIGN_KEYS[incident.category]];
+  const limit = counts ? ` It counts after ${counts} seconds.` : "";
   const text = String(incident.reason || "").replace(/\bID (\d+)/g, "Person $1").replace(/ the zone 'zone'/, " the marked zone");
-  return text.charAt(0).toUpperCase() + text.slice(1).replace(/([^.])$/, "$1.");
+  return text.charAt(0).toUpperCase() + text.slice(1).replace(/([^.])$/, "$1.") + limit;
 }
 
 // Two scores out of 100, with as many decimals as it takes to show which is larger.
