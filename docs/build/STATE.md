@@ -121,3 +121,5 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   (outputs/cycles/help_frame_rate.json, KTH tuning), so skipped tracking frames do not explain late alerts on a busy Mac;
   late decisions do. No change made.
 - NEXT: nothing with a measurable gain is queued. Open for Daya: the wave start fix (HUMAN_TODO); own-camera test.
+- EXACT NEXT STEP (cycle 8): screenshot the camera-mode screens (Review recording, Camera setup, System) from
+  `live.py --source file:demo/tests/help.mp4 --loop --port 8701`, light and dark; fix what is wrong or unreadable.

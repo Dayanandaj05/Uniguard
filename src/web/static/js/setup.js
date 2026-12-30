@@ -66,7 +66,7 @@ function sensitivity() {
         [["quiet", "Quiet: fewer false alarms, misses more"], ["balanced", "Balanced"], ["sensitive", "Sensitive: catches more, more false alarms"]]
           .map(([value, label]) => h("option", { value, selected: value === now }, label)))),
     cost(now).length ? h("ul", { class: "list" }, cost(now)) : null,
-    h("p", { class: "note" }, "For comparing the settings only: measured on clips used during development. In new places expect worse, above all for falls (see Performance)."));
+    h("p", { class: "note" }, "For comparing the settings only: measured on clips used during development. In new places expect worse, above all for falls."));
 }
 
 const SIGNS = [["help", "Calling for help", "a raised hand waving, both hands held up, or arms raised and lowered again and again", 2, 60],

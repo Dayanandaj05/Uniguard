@@ -318,3 +318,12 @@ def test_a_distress_alert_states_how_long_the_sign_must_last(served: Served, pag
     served.show("LIVE", "Potential", n)
     page.goto(served.url)
     expect(page.locator("#why")).to_contain_text("Waving for 7 seconds. It counts after 2 seconds.")
+
+
+def test_system_page_shows_what_is_running(served: Served, page) -> None:
+    page.goto(served.url + "/#system")
+    screen = page.locator("#screen-system")
+    expect(screen).to_contain_text("Models loaded")
+    expect(screen).to_contain_text("Alert settings")
+    expect(screen).not_to_contain_text("is not defined")
+    assert not page.errors

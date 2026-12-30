@@ -6,6 +6,19 @@ const table = (heads, rows) => h("div", { class: "scroll" }, h("table", {},
   h("tbody", {}, rows.map((cells) => h("tr", {}, cells.map((c) => h("td", {}, c)))))));
 const pairs = (entries) => h("dl", { class: "pairs" }, entries.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, String(v))]));
 
+// Settings are named as in the config files; here they are read by a person.
+const NAMES = { fall_video: "falls, video model (decides)", fall: "falls, body-point model", close_after_s: "close after quiet (seconds)", watch_modules: "only watched, never an alarm",
+  send: "messages really sent", min_level: "lowest level messaged", max_per_hour: "most messages an hour",
+  opening_seconds: "first looks after (seconds)", stride_seconds: "new window every (seconds)", seconds: "window length (seconds)", min_frames: "fewest frames in a window",
+  before_s: "clip before alert (seconds)", after_s: "clip after alert (seconds)", fps: "clip frames per second",
+  width: "clip width (pixels)", jpeg_quality: "picture quality (0 to 100)", offline_after_s: "offline after no picture (seconds)",
+  delayed_after_s: "late after (seconds)", frozen_after_s: "frozen after (seconds)", frozen_diff: "frozen if change below",
+  black_after_s: "black after (seconds)", black_level: "black if brightness below", reconnect_first_s: "first reconnect wait (seconds)",
+  reconnect_max_s: "longest reconnect wait (seconds)", read_timeout_s: "give up reading after (seconds)" };
+const words = (text) => NAMES[text] || text.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+const value = (v) => (Array.isArray(v) ? v.join(", ") : typeof v === "boolean" ? (v ? "yes" : "no")
+  : typeof v === "number" ? +v.toFixed(3) : v);
+
 async function load(id, title, path, build) {
   const screen = document.getElementById(id);
   try {
