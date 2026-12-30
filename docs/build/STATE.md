@@ -123,3 +123,5 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - NEXT: nothing with a measurable gain is queued. Open for Daya: the wave start fix (HUMAN_TODO); own-camera test.
 - EXACT NEXT STEP (cycle 8): screenshot the camera-mode screens (Review recording, Camera setup, System) from
   `live.py --source file:demo/tests/help.mp4 --loop --port 8701`, light and dark; fix what is wrong or unreadable.
+- 30 Dec 12:31: show-7 gate failed on a loaded Mac (load 11-16, macOS maintenance): 103 late samples of 900. ./show stays
+  on show-6. EXACT NEXT STEP: `gate_idle` (now waits for load below 4) reruns; promote show-7 only if nothing is late.
