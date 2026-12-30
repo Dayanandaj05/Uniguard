@@ -143,3 +143,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - EXACT NEXT STEP (cycle 11): the 6-hour fault run on the current code, `scripts/jobs.sh start soak6 scripts/soak.sh --hours 6`,
   only on the charger (./show.sh suspends it for a demo); then save its report to outputs/cycles/soak_6h.json.
 - 30 Dec 14:20: six-hour run stopped after 20 min (Daya was using Roblox); restarts when the Mac is free and on the charger.
+- 30 Dec ~16:05: PAUSED at Daya's word (packing up). Six-hour run stopped at about 45 min (live, no tracebacks; not a result).
+  ./show = show-7, clean tree apart from untracked files that were there before. EXACT NEXT STEP after resume (cycle 11):
+  on the charger with the Mac free, `scripts/jobs.sh start soak6 scripts/soak.sh --hours 6`, report to
+  outputs/cycles/soak_6h.json.
