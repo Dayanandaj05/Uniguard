@@ -1,4 +1,4 @@
-# UniGuard: what is being shown (show-5, 30 December)
+# UniGuard: what is being shown (show-6, 30 December)
 
 **Start:** `cd ~/unigaurd && ./show.sh` (Wi-Fi may be off). Stop: Ctrl+C. Back to building: `./resume.sh`.
 
@@ -51,6 +51,8 @@ Show-4: a distress alert also says how long the sign must last. A 2-hour run wit
 full storage recovered from all four and caught 23 of 23 staged events.
 
 Show-5: the banner on evidence clips is in plain words (what, how serious, who), with no model names.
+
+Show-6: a violence Telegram message names no one (it goes before the hiding test); the banner says "(best guess)".
 
 **Known limits.** Close other programs before showing: in one of four trial starts, with macOS busy, the calling-for-help clip
 was still at "Watch" (no alert) after 14 s. If that happens, press 4 to play it again. On 32 waving tuning clips
