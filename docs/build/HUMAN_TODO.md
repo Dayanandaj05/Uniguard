@@ -1,5 +1,10 @@
 # Things only Daya can do
 
+## Your decision (30 Dec): the wave start fix
+- Waving alerted from 260 of 320 starting moments; with the fix, 294. It also alerted on 3 of 161 staged-fall clips instead
+  of 2 (a person who has fallen, so arguably not a wrong alert). The rule written beforehand said no more alerts in any set,
+  so it is NOT switched on. `scripts/lifts_fix.py`, `outputs/cycles/lifts_fix.json`. Say so if you want it anyway.
+
 ## After the staff demo
 - Decide whether to fix the calling-for-help start bug (`docs/build/DEMO_REHEARSAL.md`); the sign figures must then be measured again.
 

@@ -101,3 +101,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   calling-for-help alert within 14 s (incident stayed at Watch; a macOS "Storage" process was busy). Three repeats alerted.
 - NEXT: find out how close that clip is to missing: the help sign reaches Potential only when the wave has lasted 4 s, and
   dropped tracking frames delay it. Do not change the sign's thresholds for one demo clip; a longer or repeated clip is fine.
+- 30 Dec ~08:40: wave start fix tried: 260 -> 294 of 320 starts alert, but 3 vs 2 alerts on staged falls, so NOT adopted by
+  its rule (Daya's decision, HUMAN_TODO). Help holds at low tracking rates (26 of 32 at 4 fps, scripts/help_frame_rate.py).
+- NEXT: cycle 5+: simpler code (unused parts left by the new interface), wording, speed. No further tuning without a new rule.
