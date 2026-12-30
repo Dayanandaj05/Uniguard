@@ -94,3 +94,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - 30 Dec ~06:05: show-3 promoted (started once from ./show, five clips right). Gate: 351 tests, 15/15, 15 min nothing late.
 - NEXT: cycle 5+: rank by benefit to the guard (CYCLES.md). Candidates: "Checking who" lasts about 8 s (could it be shorter?);
   two weak distress signs on real video; getting up read as a fall on tuning clips; simpler code.
+- 30 Dec ~07:35: 2 h fault run on the current code (outputs/cycles/soak_2h.json): 23 of 23 staged events caught, faults
+  recovered, one (injected) worker restart, memory +49 MB/h, one distress Potential false alert in 0.63 h of normal footage.
+  Gate running for show-4 (sign time limit on the alert).
