@@ -125,3 +125,5 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   `live.py --source file:demo/tests/help.mp4 --loop --port 8701`, light and dark; fix what is wrong or unreadable.
 - 30 Dec 12:31: show-7 gate failed on a loaded Mac (load 11-16, macOS maintenance): 103 late samples of 900. ./show stays
   on show-6. EXACT NEXT STEP: `gate_idle` (now waits for load below 4) reruns; promote show-7 only if nothing is late.
+- 30 Dec 12:56: second show-7 gate: 10 late of 900 with load 4-5; not promoted. One more run queued for load below 3; if that
+  one is late too, look for a cause in the code since show-6 (only camera-mode pages changed, so expect none).
