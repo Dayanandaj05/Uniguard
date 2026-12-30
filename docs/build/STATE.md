@@ -134,3 +134,5 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   demo/tests/violence.mp4 and fall.mp4), fix what is broken, then gate and promote it together with the System page fix.
 - Cycle 9 result: Review recording works end to end on violence.mp4 and fall.mp4; flagged moments now in plain words.
   EXACT NEXT STEP: `gate_idle` runs (waits for load below 3); if nothing is late, tag show-7 at HEAD, move ./show, trial start.
+- 30 Dec 13:56: show-7 promoted (gate: 15/15, 788 live, 0 late; clean trial start). All three camera-mode screens checked.
+  NEXT: nothing queued beyond Daya's items (HUMAN_TODO: wave start fix, own camera).
