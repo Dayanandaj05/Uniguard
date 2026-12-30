@@ -112,3 +112,5 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - 30 Dec ~11:05: Daya is demoing show-5 (`./show.sh`). Start nothing while docs/build/PAUSE exists or a demo is on.
   EXACT NEXT STEP, after `./resume.sh` with Roblox closed: trial-start show-6 (checkout in ./show, demo_day.sh --no-open,
   scripts/ui_shots.py, record in SHOW.md); if it is not clean, go back to show-5.
+- 30 Dec ~11:50: resumed after the demo. show-6 trial 2: no calling-for-help alert on the first pass (load 7-8, Swift compiles,
+  battery), three repeats alerted. ./show left on show-5. NEXT: retry the show-6 trial when load is low and on the charger.
