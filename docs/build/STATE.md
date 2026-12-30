@@ -163,3 +163,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   outputs/cycles/start_timing_idle.json and start_timing_loaded.json.
   EXACT NEXT STEP (cycle 14): the same five-clip timing from the second play of each clip (switch scenes back and forth ten
   times without restarting), to check no alert is lost or carried over between scenes during a live demo.
+- Cycle 14 result: one start, 50 scene switches in mixed order (seed 42): 50 of 50 right (own alert, or none for normal),
+  nothing carried over 1.2 s after a switch. outputs/cycles/switching.json. No change.
+  EXACT NEXT STEP (cycle 15): upload videos from demo_videos/ during a running show-7 demo, then switch back to the five
+  scenes; check the upload is answered and the scenes still behave.
