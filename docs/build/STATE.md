@@ -136,3 +136,9 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   EXACT NEXT STEP: `gate_idle` runs (waits for load below 3); if nothing is late, tag show-7 at HEAD, move ./show, trial start.
 - 30 Dec 13:56: show-7 promoted (gate: 15/15, 788 live, 0 late; clean trial start). All three camera-mode screens checked.
   NEXT: nothing queued beyond Daya's items (HUMAN_TODO: wave start fix, own camera).
+- EXACT NEXT STEP (cycle 10): exercise Camera setup in the browser (draw a zone, save, delete; object rules; sensitivity;
+  sign switches) on a temporary rules file, never the real one; fix what is broken; gate and promote if the app changes.
+- Cycle 10 result: Camera setup works (zone save/remove, sensitivity, sign switches, object rules; temporary rules file). No
+  change to the app.
+- EXACT NEXT STEP (cycle 11): the 6-hour fault run on the current code, `scripts/jobs.sh start soak6 scripts/soak.sh --hours 6`,
+  only on the charger (./show.sh suspends it for a demo); then save its report to outputs/cycles/soak_6h.json.
