@@ -117,3 +117,7 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - 30 Dec 12:02: show-6 promoted (clean trial: five clips right). The calling-for-help clip can alert late or not at all on a
   loaded Mac; close other programs before a demo, or press 4 again.
 - NEXT: cycle 7: how long the help alert takes when the Mac is busy, measured, before any change.
+- Cycle 7 result: typical time from start of waving to the alert is 5.6 s at full rate and 5.8 s at 4 frames a second
+  (outputs/cycles/help_frame_rate.json, KTH tuning), so skipped tracking frames do not explain late alerts on a busy Mac;
+  late decisions do. No change made.
+- NEXT: nothing with a measurable gain is queued. Open for Daya: the wave start fix (HUMAN_TODO); own-camera test.

@@ -20,10 +20,12 @@ from src.person.signs import Settings, follow  # noqa: E402
 OUT = ROOT / "outputs/cycles/help_frame_rate.json"
 
 
-def alerted(clip: dict, every: int) -> bool:
-    hit = []
-    follow(clip, Settings(), lambda m, t: hit.extend(r for r in m.report() if "help" in r["signs"] and r["level"] != "Watch"), every)
-    return bool(hit)
+def alerted(clip: dict, every: int) -> "float | None":
+    """Seconds into the clip at the first calling-for-help alert, or None."""
+    hit: list[float] = []
+    follow(clip, Settings(), lambda m, t: hit.extend(
+        t for r in m.report() if "help" in r["signs"] and r["level"] != "Watch"), every)
+    return hit[0] if hit else None
 
 
 def main() -> None:
@@ -32,9 +34,12 @@ def main() -> None:
     others = [load(p) for p in files if "handwaving" not in p.name]
     rows = []
     for every in (1, 2, 3, 4, 6):
+        at = [alerted(c, every) for c in waving]
+        times = sorted(t for t in at if t is not None)
         rows.append({"every": every, "frames_per_second": round(float(waving[0]["fps"]) / every, 1),
-                     "waving_alerted": sum(alerted(c, every) for c in waving), "waving": len(waving),
-                     "others_alerted": sum(alerted(c, every) for c in others), "others": len(others)})
+                     "waving_alerted": len(times), "waving": len(waving),
+                     "alert_after_s": {"median": round(times[len(times) // 2], 1), "slowest": round(times[-1], 1)},
+                     "others_alerted": sum(alerted(c, every) is not None for c in others), "others": len(others)})
         print(rows[-1], flush=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"data_source": "KTH tuning people 1-8, saved tracks, every Nth frame kept", "rows": rows}, indent=1))
