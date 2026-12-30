@@ -525,7 +525,10 @@ class Engine:
                  "cue": incident.category if distress else "",
                  "event_s": change.info.get("event_s") if distress else None,
                  "mark": change.info.get("mark"), "expert_scores": {}, "timestamp": now, "attribution": {"attribution_label": incident.attribution}}
-        self.to_notify.put((incident.row, dict(alert)))
+        message = dict(alert)
+        if incident.module == "violence":  # nobody is named before the hiding test has run
+            message.update(track_id=None, attribution={"attribution_label": "see the incident on screen"})
+        self.to_notify.put((incident.row, message))
         if incident.module == "suspicious" and self.decider.heat is not None:
             alert["heat"] = self.decider.heat
         if incident.module != "violence":  # only the violence heatmap needs the window's frames again

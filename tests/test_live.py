@@ -381,3 +381,13 @@ def test_a_very_slow_video_still_gives_enough_pictures_for_a_decision(tmp_path: 
         got.append(item)
     assert len(got) == 24 and [round(ts, 3) for _, ts in got[:3]] == [0.0, 0.125, 0.25]  # 3 seconds at 8 a second
     assert np.array_equal(got[0][0], got[3][0]) and not np.array_equal(got[3][0], got[4][0])
+
+
+def test_a_violence_message_names_nobody(running) -> None:
+    engine, _, models = running
+    sent: list[dict] = []
+    engine.notifier.offer = lambda row, record: sent.append(dict(record)) or "dry run"
+    models.score = 0.95
+    assert wait(lambda: sent)
+    assert sent[0]["module"] == "Violence" and sent[0]["track_id"] is None
+    assert sent[0]["attribution"]["attribution_label"] == "see the incident on screen"
