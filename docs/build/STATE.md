@@ -142,3 +142,4 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   change to the app.
 - EXACT NEXT STEP (cycle 11): the 6-hour fault run on the current code, `scripts/jobs.sh start soak6 scripts/soak.sh --hours 6`,
   only on the charger (./show.sh suspends it for a demo); then save its report to outputs/cycles/soak_6h.json.
+- 30 Dec 14:20: six-hour run stopped after 20 min (Daya was using Roblox); restarts when the Mac is free and on the charger.
