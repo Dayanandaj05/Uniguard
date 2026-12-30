@@ -167,3 +167,8 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   nothing carried over 1.2 s after a switch. outputs/cycles/switching.json. No change.
   EXACT NEXT STEP (cycle 15): upload videos from demo_videos/ during a running show-7 demo, then switch back to the five
   scenes; check the upload is answered and the scenes still behave.
+- Cycle 15 result: all 14 demo videos uploaded into one running show-7 demo, then the five scenes: 19 of 19 behaved, no page
+  errors. violence_3 alerts at the lower level ("Possible violence"), which is a violence alert, not a miss. Videos were
+  chosen because they work, so this says nothing about accuracy. outputs/cycles/uploads.json.
+  EXACT NEXT STEP (cycle 16): nothing in the app is known to be broken. Waiting on Daya: wave start fix (HUMAN_TODO) and a
+  test with Daya's own camera. Next automatic cycle: re-run the full 6 h fault test on a free Mac on the charger.
