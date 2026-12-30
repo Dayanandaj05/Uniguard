@@ -109,3 +109,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - 30 Dec ~10:50: show-6 passed the gate (784 live, nothing late) but its trial start ran late with Roblox and Firefox open, so
   ./show is back on show-5. NEXT: when Roblox is closed, `git -C show checkout --detach refs/tags/show-6`, start
   show/scripts/demo_day.sh --no-open, check the five clips with scripts/ui_shots.py, and record it in SHOW.md.
+- 30 Dec ~11:05: Daya is demoing show-5 (`./show.sh`). Start nothing while docs/build/PAUSE exists or a demo is on.
+  EXACT NEXT STEP, after `./resume.sh` with Roblox closed: trial-start show-6 (checkout in ./show, demo_day.sh --no-open,
+  scripts/ui_shots.py, record in SHOW.md); if it is not clean, go back to show-5.
