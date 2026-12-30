@@ -106,3 +106,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - NEXT: cycle 5+: simpler code (unused parts left by the new interface), wording, speed. No further tuning without a new rule.
 - 30 Dec ~09:15: show-5 promoted (plain evidence banner). Committed after it: "(best guess)" wording, not yet gated.
 - NEXT: cycle 5+: read every guard-facing word once more (incident Details, Telegram text, notices); then speed of "Checking who".
+- 30 Dec ~10:50: show-6 passed the gate (784 live, nothing late) but its trial start ran late with Roblox and Firefox open, so
+  ./show is back on show-5. NEXT: when Roblox is closed, `git -C show checkout --detach refs/tags/show-6`, start
+  show/scripts/demo_day.sh --no-open, check the five clips with scripts/ui_shots.py, and record it in SHOW.md.
