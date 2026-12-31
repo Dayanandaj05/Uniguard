@@ -1,4 +1,4 @@
-# UniGuard: what is being shown (show-7, 30 December)
+# UniGuard: what is being shown (show-8, 31 December)
 
 **Start:** `cd ~/unigaurd && ./show.sh` (Wi-Fi may be off). Stop: Ctrl+C. Back to building: `./resume.sh`.
 
@@ -57,9 +57,11 @@ Show-6: a violence Telegram message names no one (it goes before the hiding test
 Show-7: with a real camera, the System page works again (it was broken) and Review recording words flagged moments
 plainly.
 
-**Reliability, 31 December (show-7).** Six hours on looped footage: 71 of 71 staged events caught, 12 of 12 faults
+**Reliability, 31 December (measured on show-7, before the wave fix).** Six hours on looped footage: 71 of 71 staged events caught, 12 of 12 faults
 recovered, 0.9 s a decision from first hour to last, memory flat. 50 clip switches, all right. Five fresh starts, and five with
 the Mac kept busy: every clip alerted (help within 10 s, others within 11 s). Say this about reliability, not accuracy.
+
+Show-8: a wave that starts with the arm half raised is now counted (your decision); 67 of 68 on the clips kept aside.
 
 **Known limits.** Close other programs before showing. Once, on a busy Mac, the calling-for-help clip was still at "Watch"
 after 14 s (not seen again in ten starts). If that happens, press 4 to play it again. On 32 waving tuning clips
@@ -68,6 +70,6 @@ who". Exercise such as jumping jacks looks exactly like calling for help. Sittin
 tested on your own camera. Telegram is a practice mode. Person numbers can change when someone is lost and found again.
 Decisions are made every 2.5 s, not every second: one decision costs about 0.9 s on this Mac.
 
-**Checks passed before promotion (29-30 Dec).** 356 tests (show-7); five clips from 3 cold starts, 15 of 15 right; 2 hours live without
+**Checks passed before promotion (29-30 Dec).** 357 tests (show-8); 15 minutes live with nothing late (31 Dec); five clips from 3 cold starts, 15 of 15 right; 2 hours live without
 falling behind (1.0 s a decision, 95% within 1.6 s); no new false alerts at 160 stream starts on normal footage; both themes at
 1280x720 and 1920x1080.

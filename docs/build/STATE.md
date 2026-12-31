@@ -182,3 +182,5 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
 - Cycle 18 (31 Dec): Daya chose to switch on the wave start fix (rule had failed: 3 vs 2 of 161 staged-fall clips). Tuning
   figures reproduce the tested ones; kept-aside sets re-used once: KTH waving 66 -> 67 of 68, no change in false alarms
   (outputs/distress/final_lifts_fix.json). 357 tests. EXACT NEXT STEP: gate (`gate_idle`, free Mac), then show-8.
+- 31 Dec 10:22: show-8 promoted (gate: 15/15, 788 live, 0 late; clean trial start, five clips right). EXACT NEXT STEP
+  (cycle 19): waiting on Daya's own-camera test; fix what it shows.
