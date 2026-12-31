@@ -1,5 +1,11 @@
 # UniGuard status
-Updated: 2026-12-29 (staff demo ready). Keep this short: newest results first; move finished items to DONE.
+Updated: 2027-01-01 (show-8). Keep this short: newest results first; move finished items to DONE.
+
+CYCLES 30-31 DEC (branch `cycles`; show copy `./show` on tag `show-8`; start `./show.sh`; read `docs/build/SHOW.md`). New screens;
+occlusion "who" test with "Could not tell who"; history and export per incident; System page fixed. Six-hour run on show-7:
+71 of 71 staged events, 12 of 12 faults, memory flat (`outputs/cycles/soak_6h.json`). Wave start fix switched on by Daya's choice
+although its rule failed (3 vs 2 alerts on 161 staged-fall tuning clips): kept-aside waving 67 of 68, second use
+(`outputs/distress/final_lifts_fix.json`). NEXT: Daya's own-camera test (`scripts/live.sh --source webcam:0`), then report and slides.
 
 DEMO REWORKED 29 DEC (branch `demo-live`; read `docs/build/DEMO_DAY.md`). Same start: `scripts/demo_day.sh`. Five tests that stay on until
 another is chosen, live upload (videos in `demo_videos/`, built by `scripts/make_demo_videos.py`), zones drawn on the picture, little text;
