@@ -206,6 +206,8 @@ class Lifts:
 
     def __init__(self) -> None:
         self.extreme: float | None = None
+        self.low: float | None = None  # lowest and highest places seen before the first whole swing
+        self.high: float | None = None
         self.way, self.count, self.first, self.last, self.top = 0, 0, 0.0, -9.0, -9.0
 
     def update(self, t: float, place: "tuple[float, ...] | None", upright: bool, cfg: Settings) -> float:
@@ -215,6 +217,13 @@ class Lifts:
         if place is None or place[2] < cfg.sure or not upright:
             return self._seconds(cfg)
         y = place[1]
+        if self.way == 0:  # an arm first seen at middle height: the first swing is measured between the two ends seen
+            self.low = y if self.low is None else min(self.low, y)
+            self.high = y if self.high is None else max(self.high, y)
+            if self.high - self.low >= cfg.lift:
+                self.way, self.extreme = (1 if y >= (self.low + self.high) / 2 else -1), y
+                self.top = max(self.top, self.high)
+                return self._seconds(cfg)
         if self.extreme is None:
             self.extreme = y
         elif (y - self.extreme) * self.way > 0 or self.way == 0 and abs(y - self.extreme) >= cfg.lift:

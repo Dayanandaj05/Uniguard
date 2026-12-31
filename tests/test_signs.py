@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from src.person.signs import DistressMonitor, Settings
+from src.person.signs import DistressMonitor, Settings, Lifts
 
 SHAPE, FPS = (480, 640), 10
 
@@ -187,6 +187,13 @@ def test_arms_raised_and_lowered_again_and_again_are_a_call_for_help_but_reachin
     assert not play(8.0, lambda t: signal(t) if t < 1.6 else body()).report()
     one = lambda t: body(wrists=((-50, 90), (50, 25 - 65 * np.sin(2 * np.pi * t / 1.6))))
     assert "raised and lowered" not in str(play(7.0, one).report())  # one arm swinging is no signal
+
+
+def test_a_wave_first_seen_at_middle_height_is_counted() -> None:
+    cfg, arm = Settings(), Lifts()
+    for i in range(80):  # starts half way, swings less than a whole lift to either side of that place
+        arm.update(i / 10, (0.0, 0.6 * cfg.lift * np.sin(2 * np.pi * i / 16), 1.0), True, cfg)
+    assert arm.count >= cfg.lifts
 
 
 # ---- look-alikes: ordinary things that must not raise a distress sign ----
