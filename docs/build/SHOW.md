@@ -57,8 +57,12 @@ Show-6: a violence Telegram message names no one (it goes before the hiding test
 Show-7: with a real camera, the System page works again (it was broken) and Review recording words flagged moments
 plainly.
 
-**Known limits.** Close other programs before showing: in one of four trial starts, with macOS busy, the calling-for-help clip
-was still at "Watch" (no alert) after 14 s. If that happens, press 4 to play it again. On 32 waving tuning clips
+**Reliability, 31 December (show-7).** Six hours on looped footage: 71 of 71 staged events caught, 12 of 12 faults
+recovered, 0.9 s a decision from first hour to last, memory flat. 50 clip switches, all right. Five fresh starts, and five with
+the Mac kept busy: every clip alerted (help within 10 s, others within 11 s). Say this about reliability, not accuracy.
+
+**Known limits.** Close other programs before showing. Once, on a busy Mac, the calling-for-help clip was still at "Watch"
+after 14 s (not seen again in ten starts). If that happens, press 4 to play it again. On 32 waving tuning clips
 it alerts on 28 at full tracking rate and 26 at about 4 frames a second. Dark, heavily compressed and low-resolution copies of 256 validation clips lost no violence recall (optimistic: same kind of footage as training). The hiding test shows what moves the score, not who did something; the demo fight clip ends "Could not tell
 who". Exercise such as jumping jacks looks exactly like calling for help. Sitting on the floor with a hand at the face reads as a protective posture. Demo clips were chosen to work and prove nothing about accuracy. Theft is off (failed in a new shop). Never
 tested on your own camera. Telegram is a practice mode. Person numbers can change when someone is lost and found again.

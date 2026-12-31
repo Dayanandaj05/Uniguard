@@ -172,3 +172,8 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   chosen because they work, so this says nothing about accuracy. outputs/cycles/uploads.json.
   EXACT NEXT STEP (cycle 16): nothing in the app is known to be broken. Waiting on Daya: wave start fix (HUMAN_TODO) and a
   test with Daya's own camera. Next automatic cycle: re-run the full 6 h fault test on a free Mac on the charger.
+- Cycle 16 result (31 Dec 07:51): full 6.0 h run on show-7 code passed. 36/36 distress and 35/35 violence staged events, 12/12
+  faults recovered, 3 injected restarts, 0.92 s decision delay first and last fifth, memory flat about 3.1 GB, ended cleanly.
+  False alerts on 0.63 h unique normal footage: 1 Distress Potential and 1 Watch. outputs/cycles/soak_6h.json.
+  EXACT NEXT STEP (cycle 17): waiting on Daya (wave start fix in HUMAN_TODO, own-camera test). Without that: compare the
+  numbers in docs/viva/NUMBERS.md and FUNCTIONS.md with what show-7 does now and fix any stale line (docs only).
