@@ -24,7 +24,7 @@ reason and pictures.
 **Numbers you may say** (judged clip by clip, `docs/viva/NUMBERS.md`)
 - Violence, 300 CCTV clips from another source: **92%** right, **86%** of fights caught, **2%** false alarms.
 - Falls, 5,739 CCTV clips: **51%** caught, **5%** false alarms. Not solved. **No** false fall alert in 10.8 hours of normal video.
-- Calling for help with both arms: **66 of 68**, plain background.
+- Calling for help with both arms: **67 of 68**, plain background (second use, after the fix; first 66).
 
 **Distress signs**
 | Sign | State | Why |

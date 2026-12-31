@@ -1,6 +1,8 @@
 # Things only Daya can do
 
-## Your decision (30 Dec): the wave start fix
+## Decided 31 Dec: the wave start fix is ON
+Daya chose to switch it on although the pre-set rule failed (below). Kept-aside clips, second use: 66 -> 67 of 68 caught.
+
 - Waving alerted from 260 of 320 starting moments; with the fix, 294. It also alerted on 3 of 161 staged-fall clips instead
   of 2 (a person who has fallen, so arguably not a wrong alert). The rule written beforehand said no more alerts in any set,
   so it is NOT switched on. `scripts/lifts_fix.py`, `outputs/cycles/lifts_fix.json`. Say so if you want it anyway.

@@ -51,7 +51,7 @@ Figures marked (kept aside) come from footage not used until every model and thr
 25. **Can it be deployed?** No. It is a prototype that shows alerts to a person, who decides.
 26. **What does it see of distress besides falls?** Three rules on body points: calling for help, lying without moving, and
     hands held over the face or head. Each must last a set time, and the alert says which one and for how long.
-27. **How good are they?** (kept aside) Calling for help with both arms: 66 of 68 caught, none of 203 other clips flagged, but on
+27. **How good are they?** (kept aside) Calling for help with both arms: 67 of 68 caught (second use of those clips, after a fix; first 66), none of 203 other clips flagged, but on
     a plain background with one person. Lying still: 3 of 8; it misses people filmed from above or end-on. Hands over the
     face: unknown on real people, because no public clips exist; 2 of 10 simulated ones.
 28. **Why only 4% of the MCAD waves?** They are greetings of about two seconds. The rule is built to ignore those, so that a

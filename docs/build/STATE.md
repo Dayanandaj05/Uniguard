@@ -179,3 +179,6 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   numbers in docs/viva/NUMBERS.md and FUNCTIONS.md with what show-7 does now and fix any stale line (docs only).
 - Cycle 17 result: NUMBERS.md and FUNCTIONS.md compared with show-7; one line added for the latest stability run, nothing else
   stale found by that comparison (a skim, not a re-measurement). EXACT NEXT STEP (cycle 18): waiting on Daya's two items.
+- Cycle 18 (31 Dec): Daya chose to switch on the wave start fix (rule had failed: 3 vs 2 of 161 staged-fall clips). Tuning
+  figures reproduce the tested ones; kept-aside sets re-used once: KTH waving 66 -> 67 of 68, no change in false alarms
+  (outputs/distress/final_lifts_fix.json). 357 tests. EXACT NEXT STEP: gate (`gate_idle`, free Mac), then show-8.
