@@ -177,3 +177,5 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   False alerts on 0.63 h unique normal footage: 1 Distress Potential and 1 Watch. outputs/cycles/soak_6h.json.
   EXACT NEXT STEP (cycle 17): waiting on Daya (wave start fix in HUMAN_TODO, own-camera test). Without that: compare the
   numbers in docs/viva/NUMBERS.md and FUNCTIONS.md with what show-7 does now and fix any stale line (docs only).
+- Cycle 17 result: NUMBERS.md and FUNCTIONS.md compared with show-7; one line added for the latest stability run, nothing else
+  stale found by that comparison (a skim, not a re-measurement). EXACT NEXT STEP (cycle 18): waiting on Daya's two items.
