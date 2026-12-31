@@ -186,3 +186,5 @@ Do not change models, thresholds or scoring code. Results are in docs/build/FINA
   (cycle 19): waiting on Daya's own-camera test; fix what it shows.
 - 31 Dec: PAUSED at Daya's word, "continue soon". Nothing of mine running; ./show = show-8. EXACT NEXT STEP after resume
   (cycle 19): Daya's own-camera test with `scripts/live.sh --source webcam:0`; fix what it shows.
+- 1 Jan: STOPPED at Daya's word. Nothing running; ./show = show-8. EXACT NEXT STEP when resumed: Daya's own-camera test
+  (`scripts/live.sh --source webcam:0`) and fix what it shows; or start the report and slides.
